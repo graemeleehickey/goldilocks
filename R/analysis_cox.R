@@ -121,23 +121,21 @@ assert_cox_estimable <- function(fit) {
 
 #' @title Fit a Cox Wald test using an available survival calculation
 #'
-#' @description Uses the lower-overhead `coxph.fit()` calculation when its
-#'   arguments are compatible with the installed version of `survival`, and
-#'   otherwise uses [survival::coxph()]. The `engine` and `compatibility`
-#'   arguments support equivalence testing of the two calculations.
+#' @description Uses [survival::coxph.fit()] and falls back to
+#'   [survival::coxph()] if that calculation fails or returns an unexpected
+#'   result structure. The `engine` argument supports comparison of the two
+#'   calculations.
 #'
 #' @noRd
 cox_wald_test <- function(
   data,
-  engine = c("auto", "fast", "public"),
-  compatibility = coxph_fit_compatibility()
+  engine = c("auto", "fast", "public")
 ) {
   cox_wald_from_outcomes(
     time = data$time,
     event = data$event,
     treatment = data$treatment,
-    engine = engine,
-    compatibility = compatibility
+    engine = engine
   )
 }
 
@@ -146,7 +144,6 @@ cox_wald_test <- function(
 #' @inheritParams analyse_logrank
 #' @param engine A character value selecting the automatic, faster, or exported
 #'   Cox calculation.
-#' @param compatibility The result of `coxph_fit_compatibility()`.
 #'
 #' @return A list with the estimated log hazard ratio (`estimate`) and its
 #'   standard error (`std_error`).
@@ -157,29 +154,15 @@ cox_wald_from_outcomes <- function(
   time,
   event,
   treatment,
-  engine = c("auto", "fast", "public"),
-  compatibility = coxph_fit_compatibility()
+  engine = c("auto", "fast", "public")
 ) {
   engine <- match.arg(engine)
   if (engine == "public") {
     return(cox_wald_with_coxph(time, event, treatment))
   }
 
-  fast_available <- isTRUE(compatibility$compatible) &&
-    is.function(compatibility$fitter)
-  if (!fast_available) {
-    if (engine == "fast") {
-      stop(
-        "The survival::coxph.fit() fast path is unavailable: ",
-        compatibility$reason,
-        call. = FALSE
-      )
-    }
-    return(cox_wald_with_coxph(time, event, treatment))
-  }
-
   fast_fit <- tryCatch(
-    cox_wald_with_coxph_fit(time, event, treatment, compatibility$fitter),
+    cox_wald_with_coxph_fit(time, event, treatment),
     error = identity
   )
   if (!inherits(fast_fit, "error")) {
@@ -192,82 +175,23 @@ cox_wald_from_outcomes <- function(
   cox_wald_with_coxph(time, event, treatment)
 }
 
-#' @title Check availability of the lower-overhead Cox calculation
-#'
-#' @description Records the installed `survival` version and verifies every
-#'   unexported fitter argument used by the package. Installations outside the
-#'   supported compatibility boundary use the exported fallback.
-#'
-#' @noRd
-coxph_fit_compatibility <- local({
-  cached <- NULL
-
-  function(refresh = FALSE) {
-    if (!refresh && !is.null(cached)) {
-      return(cached)
-    }
-
-    version <- as.character(utils::packageVersion("survival"))
-    fitter <- tryCatch(
-      getFromNamespace("coxph.fit", "survival"),
-      error = function(e) NULL
-    )
-    required_arguments <- c(
-      "x",
-      "y",
-      "strata",
-      "offset",
-      "init",
-      "control",
-      "weights",
-      "method",
-      "rownames",
-      "resid",
-      "nocenter"
-    )
-    version_supported <- utils::compareVersion(version, "3.2-0") >= 0L
-    missing_arguments <- if (is.function(fitter)) {
-      setdiff(required_arguments, names(formals(fitter)))
-    } else {
-      required_arguments
-    }
-    compatible <- version_supported &&
-      is.function(fitter) &&
-      length(missing_arguments) == 0L
-    reason <- if (!version_supported) {
-      paste0("survival ", version, " predates the guarded fast path")
-    } else if (!is.function(fitter)) {
-      "survival::coxph.fit() could not be resolved"
-    } else if (length(missing_arguments) > 0L) {
-      paste0(
-        "survival::coxph.fit() lacks required argument(s): ",
-        paste(missing_arguments, collapse = ", ")
-      )
-    } else {
-      paste0("compatible survival ", version, " signature")
-    }
-
-    cached <<- list(
-      compatible = compatible,
-      fitter = if (compatible) fitter else NULL,
-      version = version,
-      reason = reason
-    )
-    cached
-  }
-})
-
 #' Fit a Cox Wald test from outcome vectors with `coxph.fit()`
 #'
 #' @inheritParams analyse_logrank
-#' @param fitter A compatible `survival::coxph.fit()` function.
+#' @param fitter The fitting function, defaulting to [survival::coxph.fit()].
+#'   Supplied explicitly when testing handling of invalid results.
 #'
 #' @return A list with the estimated log hazard ratio (`estimate`) and its
 #'   standard error (`std_error`).
 #'
 #' @keywords internal
 #' @noRd
-cox_wald_with_coxph_fit <- function(time, event, treatment, fitter) {
+cox_wald_with_coxph_fit <- function(
+  time,
+  event,
+  treatment,
+  fitter = survival::coxph.fit
+) {
   y <- survival::Surv(time, event)
   x <- matrix(
     as.double(treatment),

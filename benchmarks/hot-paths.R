@@ -97,17 +97,9 @@ prob_to_cum_haz_internal <- getFromNamespace(
   "goldilocks"
 )
 cox_wald_test_internal <- getFromNamespace("cox_wald_test", "goldilocks")
-coxph_fit_compatibility_internal <- getFromNamespace(
-  "coxph_fit_compatibility",
-  "goldilocks"
-)
-cox_compatibility <- coxph_fit_compatibility_internal()
 message(
-  "Direct Cox calculation: ",
-  if (cox_compatibility$compatible) "enabled" else "disabled",
-  " (",
-  cox_compatibility$reason,
-  ")"
+  "Cox calculations use survival ",
+  as.character(utils::packageVersion("survival"))
 )
 
 iterations <- as.integer(Sys.getenv("GOLDILOCKS_BENCHMARK_ITERATIONS", "5"))
@@ -617,7 +609,7 @@ benchmark_results <- bench::mark(
       single_arm = FALSE
     )
   },
-  cox_guarded_auto = {
+  cox_auto = {
     cox_wald_test_internal(cox_data)
   },
   cox_public_fallback = {

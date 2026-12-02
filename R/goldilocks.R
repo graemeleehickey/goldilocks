@@ -24,7 +24,7 @@
 #'   Goldilocks approach to sample size selection. *Journal of Biopharmaceutical
 #'   Statistics*, 2014; **24(3)**: 685–705.
 #'
-#' @importFrom utils getFromNamespace globalVariables
+#' @importFrom utils globalVariables
 NULL
 
 

@@ -634,6 +634,53 @@ test_that("sim_trials produces identical seeded PSOCK results", {
   )
 })
 
+test_that("Cox simulations and paths agree between sequential and PSOCK runs", {
+  common <- list(
+    hazard_treatment = 0.06,
+    hazard_control = 0.1,
+    N_total = 120,
+    lambda = 2,
+    method = "cox",
+    alternative = "less",
+    N_trials = 2,
+    N_impute = 4,
+    N_mcmc = NULL,
+    prop_loss = 0.1,
+    imputed_final = TRUE,
+    seed = 117,
+    ncores = 2
+  )
+  for (name in c(
+    "sim_trials", "sim_trial_paths", "sim_horizon_trials", "sim_horizon_paths"
+  )) {
+    settings <- if (grepl("horizon", name)) {
+      list(
+        endpoint_schedule = data.frame(N = 60, horizon = 12),
+        final_horizon = 18
+      )
+    } else {
+      list(end_of_study = 12, interim_look = 60)
+    }
+    paths <- grepl("paths$", name)
+    args <- c(common, settings)
+    if (!paths) args$return_trace <- TRUE
+    simulate <- getExportedValue("goldilocks", name)
+    sequential <- do.call(simulate, c(args, list(backend = "sequential")))
+    psock <- do.call(simulate, c(args, list(backend = "psock")))
+
+    expect_equal(nrow(sequential$failures), 0L, info = name)
+    expect_equal(nrow(psock$failures), 0L, info = name)
+    if (paths) {
+      expect_length(psock$trials, 2L)
+      expect_identical(psock$trials, sequential$trials, info = name)
+    } else {
+      expect_equal(nrow(psock$sims), 2L, info = name)
+      expect_identical(psock$sims, sequential$sims, info = name)
+      expect_identical(psock$traces, sequential$traces, info = name)
+    }
+  }
+})
+
 test_that("PSOCK workers load the package namespace and compiled routines", {
   namespace <- environment(sim_trials)
   package_path <- getNamespaceInfo(namespace, "path")

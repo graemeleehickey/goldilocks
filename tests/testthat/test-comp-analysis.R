@@ -180,7 +180,7 @@ test_that("analyse_comp_data errors clearly for non-estimable Cox tests", {
   }
 })
 
-test_that("guarded Cox engines match coxph estimates and standard errors", {
+test_that("Cox engines match coxph estimates and standard errors", {
   set.seed(4291)
   data <- data.frame(
     time = c(rexp(50, rate = 0.06), rexp(50, rate = 0.04)),
@@ -199,13 +199,7 @@ test_that("guarded Cox engines match coxph estimates and standard errors", {
   )
   expect_equal(public_fit, automatic_fit)
 
-  compatibility <- coxph_fit_compatibility(refresh = TRUE)
-  if (compatibility$compatible) {
-    expect_equal(
-      cox_wald_test(data, engine = "fast"),
-      public_fit
-    )
-  }
+  expect_equal(cox_wald_test(data, engine = "fast"), public_fit)
 })
 
 test_that("cox_wald_test matches public coxph for tied event times", {
@@ -233,49 +227,26 @@ test_that("cox_wald_test matches public coxph for tied event times", {
   )
 })
 
-test_that("Cox compatibility resolver records and validates survival", {
-  compatibility <- coxph_fit_compatibility(refresh = TRUE)
-
-  expect_named(
-    compatibility,
-    c("compatible", "fitter", "version", "reason")
-  )
-  expect_type(compatibility$compatible, "logical")
-  expect_length(compatibility$compatible, 1L)
-  expect_match(compatibility$version, "^[0-9]+\\.[0-9]+")
-  expect_type(compatibility$reason, "character")
-  if (compatibility$compatible) {
-    expect_type(compatibility$fitter, "closure")
-  } else {
-    expect_null(compatibility$fitter)
-  }
-})
-
-test_that("Cox auto engine falls back when the fast path is incompatible", {
+test_that("Cox auto engine falls back when coxph.fit fails", {
   set.seed(7701)
   data <- data.frame(
     time = rexp(100, rate = 0.04),
     event = rbinom(100, size = 1, prob = 0.65),
     treatment = rep(0:1, each = 50)
   )
-  unavailable <- list(
-    compatible = FALSE,
-    fitter = NULL,
-    version = "test",
-    reason = "simulated incompatible signature"
+  local_mocked_bindings(
+    cox_wald_with_coxph_fit = function(...) {
+      stop("simulated Cox fitting failure")
+    }
   )
 
   expect_equal(
-    cox_wald_test(data, compatibility = unavailable),
+    cox_wald_test(data),
     cox_wald_test(data, engine = "public")
   )
   expect_error(
-    cox_wald_test(
-      data,
-      engine = "fast",
-      compatibility = unavailable
-    ),
-    "fast path is unavailable.*simulated incompatible signature"
+    cox_wald_test(data, engine = "fast"),
+    "simulated Cox fitting failure"
   )
 })
 
@@ -286,25 +257,21 @@ test_that("Cox auto engine rejects malformed fast-path results safely", {
     event = rbinom(100, size = 1, prob = 0.65),
     treatment = rep(0:1, each = 50)
   )
-  malformed <- list(
-    compatible = TRUE,
-    fitter = function(...) {
-      list(coefficients = 0, var = matrix(1))
-    },
-    version = "test",
-    reason = "simulated malformed result"
+  original <- cox_wald_with_coxph_fit
+  local_mocked_bindings(
+    cox_wald_with_coxph_fit = function(time, event, treatment) {
+      original(time, event, treatment, fitter = function(...) {
+        list(coefficients = 0, var = matrix(1))
+      })
+    }
   )
 
   expect_equal(
-    cox_wald_test(data, compatibility = malformed),
+    cox_wald_test(data),
     cox_wald_test(data, engine = "public")
   )
   expect_error(
-    cox_wald_test(
-      data,
-      engine = "fast",
-      compatibility = malformed
-    ),
+    cox_wald_test(data, engine = "fast"),
     "incompatible result structure"
   )
 })

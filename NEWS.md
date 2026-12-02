@@ -42,6 +42,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## Bug fixes
 
+* Simplified Cox model fitting by removing the compatibility check and its cache, while retaining the existing safeguards.
 * Bayesian survival analyses now use numerically stable comparisons when endpoint event risks approach one. Zero-margin comparisons use cumulative hazards directly; nonzero margins retain the risk-difference scale, and single-arm comparisons use the corresponding cumulative-hazard threshold. The correction applies to interim predictive and final analyses, with regression tests for extreme risks, margins, and strict comparisons. Regenerate saved Bayesian survival paths to use the corrected calculations.
 * Applying stopping rules to saved paths now skips looks with `Fn = 0`, `Sn = 1`, and `Qn = 1`. Failed calculations at these disabled looks no longer exclude trials with valid final analyses. Skipped looks are omitted from the returned decision trace.
 * Frequentist risk-difference analyses (`method = "riskdiff-wald"` or `"riskdiff-fm"`) require `-1 < h0 < 1`, rejecting the degenerate boundary null values. Bayesian probability-scale margins retain their existing inclusive bounds.

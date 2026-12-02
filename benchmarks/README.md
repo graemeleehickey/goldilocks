@@ -76,19 +76,9 @@ regression in simulation hot paths.
 
 ### Cox Model Fitting
 
-The Cox benchmark exercises 1,000 subjects with tied event times through both
-the package's guarded automatic path and its forced public `survival::coxph()`
-fallback. The automatic path checks the installed `survival` version and
-`coxph.fit()` signature once, validates each returned coefficient/variance
-structure, and falls back to `coxph()` after any incompatibility. Access to the
-unexported fitter is confined to that compatibility boundary.
+The Cox benchmark compares the package's automatic calculation with `survival::coxph()` using 1,000 subjects with tied event times. The automatic calculation calls `survival::coxph.fit()` directly, checks the returned coefficient and variance structure, and falls back to `coxph()` if the call fails or returns an unexpected structure. It does not cache a compatibility assessment or check the installed version and argument names before fitting.
 
-The public formula interface can take roughly eight to twelve times as long as
-the low-level fitter for one small Cox model. Because an adaptive trial may fit
-hundreds or thousands of imputed Cox models, compare `cox_guarded_auto` with
-`cox_public_fallback` before changing the compatibility boundary. Exact timing
-depends on the installed `survival` version and hardware; the script prints the
-detected fast-path status and reason with its results.
+An adaptive trial may fit hundreds or thousands of imputed Cox models. Compare `cox_auto` with `cox_public_fallback` when assessing changes to this calculation. Exact timing depends on the installed `survival` version and hardware; the script prints the version used.
 
 ### Running
 
