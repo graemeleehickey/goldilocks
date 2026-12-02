@@ -20,7 +20,11 @@ plot_sim_ocs(x, effect, xlab = "True treatment effect")
   with one row per simulation scenario and columns `power`,
   `stop_success`, `stop_futility`, `stop_max_N`, and `mean_N`. When
   present, `stop_immediate_success` is plotted separately from
-  `stop_success`, which retains its historical expected-success meaning.
+  `stop_success`, which retains its historical expected-success meaning,
+  unless the stored design disables immediate success in every included
+  scenario. An enabled rule remains visible even with zero observed
+  stops. Without threshold metadata, the presence of the column
+  determines whether to show it.
 
 - effect:
 

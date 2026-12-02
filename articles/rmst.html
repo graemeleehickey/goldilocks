@@ -186,17 +186,17 @@ assess operating characteristics precisely.</p>
 <span>  seed <span class="op">=</span> <span class="fl">1411</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="va">sims</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 44</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 36</span></span></span>
 <span><span class="co">#&gt;   scenario backend     seed n_requested n_analyzed n_failed n_used failure_rate</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 1        sequential  <span style="text-decoration: underline;">1</span>411          20         20        0     20            0</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 36 more variables: failure_rate_mcse &lt;dbl&gt;, failure_rate_mc_lower &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 28 more variables: failure_rate_mcse &lt;dbl&gt;, failure_rate_mc_lower &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   failure_rate_mc_upper &lt;dbl&gt;, power &lt;dbl&gt;, power_mcse &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   power_mc_lower &lt;dbl&gt;, power_mc_upper &lt;dbl&gt;, stop_immediate_success &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   stop_immediate_success_mcse &lt;dbl&gt;, stop_immediate_success_mc_lower &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   stop_immediate_success_mc_upper &lt;dbl&gt;, stop_success &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   power_mc_lower &lt;dbl&gt;, power_mc_upper &lt;dbl&gt;, stop_success &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   stop_success_mcse &lt;dbl&gt;, stop_success_mc_lower &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   stop_success_mc_upper &lt;dbl&gt;, stop_any_success &lt;dbl&gt;, …</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   stop_success_mc_upper &lt;dbl&gt;, stop_futility &lt;dbl&gt;, stop_futility_mcse &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   stop_futility_mc_lower &lt;dbl&gt;, stop_futility_mc_upper &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   stop_max_N &lt;dbl&gt;, stop_max_N_mcse &lt;dbl&gt;, stop_max_N_mc_lower &lt;dbl&gt;, …</span></span></span>
 <span><span class="va">sims</span><span class="op">$</span><span class="va">failures</span></span>
 <span><span class="co">#&gt; [1] trial       error_class message    </span></span>
 <span><span class="co">#&gt; &lt;0 rows&gt; (or 0-length row.names)</span></span></code></pre></div>

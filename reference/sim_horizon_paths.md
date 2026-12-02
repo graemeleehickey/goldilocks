@@ -419,15 +419,15 @@ paths <- sim_horizon_paths(
 )
 result <- apply_horizon_rules(paths, schedule, return_trace = TRUE)
 summarise_sims(result)
-#> # A tibble: 1 × 50
+#> # A tibble: 1 × 42
 #>   scenario backend     seed n_requested n_analyzed n_failed n_used failure_rate
 #>   <chr>    <chr>      <dbl>       <int>      <int>    <int>  <int>        <dbl>
 #> 1 1        sequential   123           2          2        0      2            0
-#> # ℹ 42 more variables: failure_rate_mcse <dbl>, failure_rate_mc_lower <dbl>,
+#> # ℹ 34 more variables: failure_rate_mcse <dbl>, failure_rate_mc_lower <dbl>,
 #> #   failure_rate_mc_upper <dbl>, power <dbl>, power_mcse <dbl>,
-#> #   power_mc_lower <dbl>, power_mc_upper <dbl>, stop_immediate_success <dbl>,
-#> #   stop_immediate_success_mcse <dbl>, stop_immediate_success_mc_lower <dbl>,
-#> #   stop_immediate_success_mc_upper <dbl>, stop_success <dbl>,
+#> #   power_mc_lower <dbl>, power_mc_upper <dbl>, stop_success <dbl>,
 #> #   stop_success_mcse <dbl>, stop_success_mc_lower <dbl>,
-#> #   stop_success_mc_upper <dbl>, stop_any_success <dbl>, …
+#> #   stop_success_mc_upper <dbl>, stop_futility <dbl>, stop_futility_mcse <dbl>,
+#> #   stop_futility_mc_lower <dbl>, stop_futility_mc_upper <dbl>,
+#> #   stop_max_N <dbl>, stop_max_N_mcse <dbl>, stop_max_N_mc_lower <dbl>, …
 ```

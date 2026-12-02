@@ -57,3 +57,10 @@ sample sizes recorded in `traces`, so reached looks at which no trial
 stopped still appear. The flowchart requires the `N_max` column and is
 rendered with
 [`DiagrammeR::grViz()`](https://rich-iannone.github.io/DiagrammeR/reference/grViz.html).
+
+Immediate-success categories, nodes, and labels are omitted when the
+stored design disables that rule at every look. An enabled rule remains
+visible even with zero observed stops. Without threshold metadata,
+existing immediate-success columns remain visible; observed immediate
+successes are never hidden. The input data and denominators are
+unchanged.

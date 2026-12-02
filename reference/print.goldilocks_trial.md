@@ -3,6 +3,8 @@
 Prints the final trial summary and reports how many interim looks were
 completed for a `goldilocks_trial` object returned by
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md).
+The printed summary omits the immediate-success indicator when that rule
+is disabled; the returned object retains it.
 
 ## Usage
 

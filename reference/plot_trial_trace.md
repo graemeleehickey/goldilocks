@@ -4,7 +4,10 @@ Draws three base-R panels showing the predictive probability of success
 if accrual stops now, the predictive probability of success at the
 maximum sample size, and enrollment and observed events by treatment
 arm. Thresholds and early stopping decisions are marked on the
-probability panels.
+probability panels. Immediate-success thresholds and labels are omitted
+when that rule is disabled throughout the design. An enabled rule
+remains visible even with zero observed stops. Raw trace fields are
+unchanged.
 
 ## Usage
 

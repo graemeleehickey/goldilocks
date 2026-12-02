@@ -331,17 +331,17 @@ behavior in which generation and analysis used one partition.</p></dd>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="apply_horizon_rules.html">apply_horizon_rules</a></span><span class="op">(</span><span class="va">paths</span>, <span class="va">schedule</span>, return_trace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 50</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 42</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   scenario backend     seed n_requested n_analyzed n_failed n_used failure_rate</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 1        sequential   123           2          2        0      2            0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 42 more variables: failure_rate_mcse &lt;dbl&gt;, failure_rate_mc_lower &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 34 more variables: failure_rate_mcse &lt;dbl&gt;, failure_rate_mc_lower &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   failure_rate_mc_upper &lt;dbl&gt;, power &lt;dbl&gt;, power_mcse &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   power_mc_lower &lt;dbl&gt;, power_mc_upper &lt;dbl&gt;, stop_immediate_success &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   stop_immediate_success_mcse &lt;dbl&gt;, stop_immediate_success_mc_lower &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   stop_immediate_success_mc_upper &lt;dbl&gt;, stop_success &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   power_mc_lower &lt;dbl&gt;, power_mc_upper &lt;dbl&gt;, stop_success &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   stop_success_mcse &lt;dbl&gt;, stop_success_mc_lower &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   stop_success_mc_upper &lt;dbl&gt;, stop_any_success &lt;dbl&gt;, …</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   stop_success_mc_upper &lt;dbl&gt;, stop_futility &lt;dbl&gt;, stop_futility_mcse &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   stop_futility_mc_lower &lt;dbl&gt;, stop_futility_mc_upper &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   stop_max_N &lt;dbl&gt;, stop_max_N_mcse &lt;dbl&gt;, stop_max_N_mc_lower &lt;dbl&gt;, …</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

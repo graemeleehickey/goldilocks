@@ -14,6 +14,10 @@ Both respect the interim calendar date.
 
 ### New features
 
+- Summaries and plots now omit immediate-success information when the
+  stored design disables that rule at every look. Enabled rules remain
+  visible even when no trial stops for immediate success. Raw simulation
+  results and diagnostic fields are preserved.
 - [`sim_trial_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial_paths.md)
   evaluates every planned interim look regardless of hypothetical
   stopping decisions. It retains unthresholded predictive scores for the
