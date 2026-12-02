@@ -45,4 +45,6 @@ The marginal view uses terminal sample sizes observed in
 and flowchart views also include sample sizes recorded in \code{traces}, so
 reached looks at which no trial stopped still appear. The flowchart
 requires the \code{N_max} column and is rendered with \code{\link[DiagrammeR:grViz]{DiagrammeR::grViz()}}.
+
+Immediate-success categories, nodes, and labels are omitted when the stored design disables that rule at every look. An enabled rule remains visible even with zero observed stops. Without threshold metadata, existing immediate-success columns remain visible; observed immediate successes are never hidden. The input data and denominators are unchanged.
 }

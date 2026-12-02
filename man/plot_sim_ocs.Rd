@@ -11,7 +11,7 @@ plot_sim_ocs(x, effect, xlab = "True treatment effect")
 per simulation scenario and columns \code{power}, \code{stop_success},
 \code{stop_futility}, \code{stop_max_N}, and \code{mean_N}. When present,
 \code{stop_immediate_success} is plotted separately from \code{stop_success}, which
-retains its historical expected-success meaning.}
+retains its historical expected-success meaning, unless the stored design disables immediate success in every included scenario. An enabled rule remains visible even with zero observed stops. Without threshold metadata, the presence of the column determines whether to show it.}
 
 \item{effect}{A required numeric vector containing one finite
 treatment-effect value per row of \code{x}, or a single character string naming

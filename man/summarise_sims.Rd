@@ -33,6 +33,10 @@ confidence limits, with columns ending in \verb{_mcse}, \verb{_mc_lower}, and
 \verb{_mc_upper}. Probability intervals use the Wilson method; the mean
 sample-size interval uses a t distribution.
 
+Immediate-success and combined-success columns, including their Monte Carlo summaries, are omitted when the stored design disables immediate success at every look (\code{Qn = 1}) or has no interim looks. Expected-success columns remain. Comparisons retain the columns if any included scenario enables immediate success, even with zero observed stops. Raw simulation results are unchanged.
+
+Presentation uses the effective thresholds retained with the result, including the candidate rules applied to saved paths. If thresholds are unavailable, existing immediate-success columns remain visible; observed immediate successes are never hidden. The \code{immediate_success_display} attribute records the display choice by scenario for downstream plots and row subsets.
+
 These intervals describe uncertainty from using a finite number of
 simulated trials under fixed design and data-generating assumptions. They
 are \strong{not clinical confidence intervals}, treatment-effect intervals, or

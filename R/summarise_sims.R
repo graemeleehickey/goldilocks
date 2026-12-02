@@ -28,6 +28,10 @@
 #'   `_mc_upper`. Probability intervals use the Wilson method; the mean
 #'   sample-size interval uses a t distribution.
 #'
+#'   Immediate-success and combined-success columns, including their Monte Carlo summaries, are omitted when the stored design disables immediate success at every look (`Qn = 1`) or has no interim looks. Expected-success columns remain. Comparisons retain the columns if any included scenario enables immediate success, even with zero observed stops. Raw simulation results are unchanged.
+#'
+#'   Presentation uses the effective thresholds retained with the result, including the candidate rules applied to saved paths. If thresholds are unavailable, existing immediate-success columns remain visible; observed immediate successes are never hidden. The `immediate_success_display` attribute records the display choice by scenario for downstream plots and row subsets.
+#'
 #'   These intervals describe uncertainty from using a finite number of
 #'   simulated trials under fixed design and data-generating assumptions. They
 #'   are **not clinical confidence intervals**, treatment-effect intervals, or
@@ -93,9 +97,8 @@ summarise_sims <- function(data, max_mcse = NULL) {
     "futility_and_success_at_max"
   )
   validate_max_mcse(max_mcse, precision_metrics)
-  include_immediate_metrics <-
-    "stop_immediate_success" %in%
-    names(data) ||
+  display_immediate <- any(data$.goldilocks_show_immediate_success)
+  include_immediate_metrics <- display_immediate ||
     any(names(max_mcse) %in% immediate_probability_metrics)
   probability_metrics <- c(
     "power",
@@ -159,6 +162,7 @@ summarise_sims <- function(data, max_mcse = NULL) {
       "mean_N" = mean(.data$N_enrolled),
       "sd_N" = sd(.data$N_enrolled),
       "stop_and_fail" = mean(.data$.goldilocks_stop_and_fail),
+      ".goldilocks_show_immediate_success" = any(.data$.goldilocks_show_immediate_success),
       ".goldilocks_n_requested" = simulation_summary_requested(
         .data$.goldilocks_requested
       ),
@@ -174,6 +178,9 @@ summarise_sims <- function(data, max_mcse = NULL) {
       .groups = "drop"
     )
 
+  immediate_display <- stats::setNames(
+    out$.goldilocks_show_immediate_success, as.character(out$scenario)
+  )
   out$.goldilocks_n_analyzed <- out$.goldilocks_n_used
   out$.goldilocks_n_failed <- ifelse(
     is.na(out$.goldilocks_n_requested),
@@ -317,6 +324,12 @@ summarise_sims <- function(data, max_mcse = NULL) {
   }
   attr(out, "mc_conf_level") <- 0.95
   warn_simulation_precision(out, max_mcse)
+  if (!display_immediate) {
+    out[intersect(names(out), unlist(lapply(
+      immediate_probability_metrics, simulation_mc_column_names
+    )))] <- NULL
+  }
+  attr(out, "immediate_success_display") <- immediate_display
 
   out
 }
@@ -602,6 +615,7 @@ normalize_simulation_summary_component <- function(x, scenario) {
   check_ungrouped_simulations(data)
   if (complete) {
     metadata <- simulation_result_metadata(x, scenario)
+    data$.goldilocks_show_immediate_success <- show_immediate_success(x)
     data$.goldilocks_requested <- metadata$n_requested
     data$.goldilocks_backend <- metadata$backend
     data$.goldilocks_seed <- metadata$seed
@@ -633,6 +647,7 @@ check_ungrouped_simulations <- function(data) {
 #'
 #' @noRd
 add_simulation_summary_markers <- function(data) {
+  data$.goldilocks_show_immediate_success <- simulation_immediate_success_display(data)
   data$.goldilocks_requested <- NA_integer_
   data$.goldilocks_backend <- NA_character_
   data$.goldilocks_seed <- NA_real_

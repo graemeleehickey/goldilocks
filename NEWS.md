@@ -6,6 +6,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## New features
 
+* Summaries and plots now omit immediate-success information when the stored design disables that rule at every look. Enabled rules remain visible even when no trial stops for immediate success. Raw simulation results and diagnostic fields are preserved.
 * `sim_trial_paths()` evaluates every planned interim look regardless of hypothetical stopping decisions. It retains unthresholded predictive scores for the current and maximum cohorts, plus final analyses and calendar metrics for each possible stopping cohort and maximum *N*.
 * `apply_stopping_rules()` evaluates candidate `Fn`, `Sn`, `Qn`, and `prob_ha` values using saved trial paths. It preserves strict boundary comparisons and the priority of immediate success, expected success, binding futility, and continuation. Results support the existing operating-characteristic summaries, calendar-time summaries, and simulation plots, with optional per-look traces.
 * `sim_horizon_trials()` simulates nondecreasing endpoint horizons by interim enrollment size and skips unreached looks. An expected-success stop fixes the enrolled cohort and its endpoint for final analysis; a failed final analysis does not restart enrollment or extend the endpoint.

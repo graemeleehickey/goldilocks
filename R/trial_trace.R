@@ -87,6 +87,7 @@ get_trial_trace <- function(x) {
 #' @description Prints the final trial summary and reports how many interim
 #'   looks were completed for a `goldilocks_trial` object returned by
 #'   [sim_trial()].
+#'   The printed summary omits the immediate-success indicator when that rule is disabled; the returned object retains it.
 #'
 #' @param x A `goldilocks_trial` result returned by [sim_trial()] when
 #'   `return_trace = TRUE`.
@@ -98,7 +99,9 @@ get_trial_trace <- function(x) {
 #' @export
 print.goldilocks_trial <- function(x, ...) {
   cat("Goldilocks adaptive trial\n")
-  print(x$summary, ...)
+  summary <- x$summary
+  if (!show_immediate_success(x)) summary$stop_immediate_success <- NULL
+  print(summary, ...)
   cat("\nInterim looks completed: ", nrow(x$trace), "\n", sep = "")
   invisible(x)
 }
@@ -169,6 +172,7 @@ summarise_trial_trace <- function(x) {
 #'   maximum sample size, and enrollment and observed events by treatment arm.
 #'   Thresholds and early stopping decisions are marked on the probability
 #'   panels.
+#'   Immediate-success thresholds and labels are omitted when that rule is disabled throughout the design. An enabled rule remains visible even with zero observed stops. Raw trace fields are unchanged.
 #'
 #' @param x A required `goldilocks_trial` result from [sim_trial()], a
 #'   `goldilocks_interim` result from [evaluate_interim()], or an interim trace
@@ -192,6 +196,7 @@ plot_trial_trace <- function(x) {
   graphics::par(mfrow = c(3, 1), mar = c(5.1, 4, 2.5, 1))
 
   look <- trace$look
+  show_immediate <- show_immediate_success(x)
   immediate_success_threshold <- if (
     "immediate_success_threshold" %in% names(trace)
   ) {
@@ -229,7 +234,7 @@ plot_trial_trace <- function(x) {
     pch = 1,
     lty = 2
   )
-  graphics::lines(
+  if (show_immediate) graphics::lines(
     look,
     immediate_success_threshold,
     type = "b",
@@ -244,7 +249,7 @@ plot_trial_trace <- function(x) {
     pch = 17,
     cex = 1.2
   )
-  graphics::points(
+  if (show_immediate) graphics::points(
     look[immediate_stop_rows],
     trace$ppp_stop_now[immediate_stop_rows],
     col = "#CC79A7",
@@ -258,6 +263,7 @@ plot_trial_trace <- function(x) {
     pch = 4,
     cex = 1.2
   )
+  legend_rows <- c(TRUE, TRUE, show_immediate, TRUE, show_immediate, TRUE)
   graphics::legend(
     "bottomright",
     legend = c(
@@ -267,7 +273,7 @@ plot_trial_trace <- function(x) {
       "Stop accrual for expected success",
       "Declare immediate success",
       "Other stopping look"
-    ),
+    )[legend_rows],
     col = c(
       "#0072B2",
       "#D55E00",
@@ -275,9 +281,9 @@ plot_trial_trace <- function(x) {
       "#009E73",
       "#CC79A7",
       "#D55E00"
-    ),
-    pch = c(16, 1, 2, 17, 8, 4),
-    lty = c(1, 2, 3, NA, NA, NA),
+    )[legend_rows],
+    pch = c(16, 1, 2, 17, 8, 4)[legend_rows],
+    lty = c(1, 2, 3, NA, NA, NA)[legend_rows],
     bty = "n",
     cex = 0.8
   )
@@ -411,6 +417,8 @@ plot_trial_trace <- function(x) {
 #'   reached looks at which no trial stopped still appear. The flowchart
 #'   requires the `N_max` column and is rendered with [DiagrammeR::grViz()].
 #'
+#'   Immediate-success categories, nodes, and labels are omitted when the stored design disables that rule at every look. An enabled rule remains visible even with zero observed stops. Without threshold metadata, existing immediate-success columns remain visible; observed immediate successes are never hidden. The input data and denominators are unchanged.
+#'
 #' @return For bar-chart types, the simulation result data frame, invisibly. For
 #'   `type = "flowchart"`, a `DiagrammeR` `grViz` htmlwidget.
 #'
@@ -432,7 +440,7 @@ plot_sim_stopping <- function(
     )
   }
   trace_sizes <- sim_stopping_trace_sizes(x)
-  has_immediate_success <- "stop_immediate_success" %in% names(sims)
+  has_immediate_success <- show_immediate_success(x)
   stop_immediate_success <- if (has_immediate_success) {
     !is.na(sims$stop_immediate_success) & sims$stop_immediate_success != 0
   } else {
@@ -631,7 +639,7 @@ sim_stopping_trace_sizes <- function(simulation_result) {
 #' @param trace_sizes A numeric vector of sample sizes observed in retained
 #'   interim traces.
 #' @param include_immediate_success Whether to include the immediate-success
-#'   branch. Legacy results without that stopping indicator omit the branch.
+#'   branch, as determined by the design or available legacy fields.
 #'
 #' @return A `DiagrammeR` `grViz` htmlwidget.
 #'
@@ -639,7 +647,7 @@ sim_stopping_trace_sizes <- function(simulation_result) {
 plot_sim_stopping_flowchart <- function(
   sims,
   trace_sizes,
-  include_immediate_success = "stop_immediate_success" %in% names(sims)
+  include_immediate_success = show_immediate_success(sims)
 ) {
   if (!requireNamespace("DiagrammeR", quietly = TRUE)) {
     stop(

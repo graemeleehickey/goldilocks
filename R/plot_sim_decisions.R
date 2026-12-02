@@ -20,6 +20,7 @@
 #'   maximum-sample-size prediction is strictly below its threshold. A legacy
 #'   trace without `immediate_success_threshold` is treated as if that threshold
 #'   were one, which disables immediate success.
+#'   Disabled immediate-success boundaries and shaded regions are omitted. The legend retains immediate success if it is enabled anywhere in the displayed design, even with zero observed stops. Observed immediate-success decisions remain visible, and the returned traces are unchanged.
 #'
 #' @return The simulation traces, invisibly.
 #'
@@ -118,6 +119,8 @@ plot_sim_decisions <- function(x) {
   }
 
   looks <- sort(unique(traces$look))
+  show_immediate <- show_immediate_success(x)
+  legend_rows <- c(TRUE, show_immediate, TRUE, TRUE)
   panel_columns <- ceiling(sqrt(length(looks)))
   panel_rows <- ceiling(length(looks) / panel_columns)
   decision_labels <- c(
@@ -164,6 +167,7 @@ plot_sim_decisions <- function(x) {
   for (i in seq_along(looks)) {
     look <- looks[i]
     rows <- traces[traces$look == look, , drop = FALSE]
+    show_immediate_at_look <- show_immediate_success(list(trace = rows))
     success_threshold <- unique(rows$success_threshold)
     immediate_success_threshold <- unique(
       rows$immediate_success_threshold
@@ -230,7 +234,7 @@ plot_sim_decisions <- function(x) {
       col = grDevices::adjustcolor("#009E73", alpha.f = 0.14),
       border = NA
     )
-    graphics::rect(
+    if (show_immediate_at_look) graphics::rect(
       0,
       immediate_success_threshold,
       1,
@@ -243,7 +247,7 @@ plot_sim_decisions <- function(x) {
       col = "#009E73",
       lty = 2
     )
-    graphics::abline(
+    if (show_immediate_at_look) graphics::abline(
       h = immediate_success_threshold,
       col = "#CC79A7",
       lty = 3
@@ -284,8 +288,8 @@ plot_sim_decisions <- function(x) {
     if (i == 1L) {
       graphics::legend(
         "topright",
-        legend = decision_labels,
-        col = decision_colours,
+        legend = decision_labels[legend_rows],
+        col = decision_colours[legend_rows],
         pch = 16,
         bty = "n",
         cex = 0.8

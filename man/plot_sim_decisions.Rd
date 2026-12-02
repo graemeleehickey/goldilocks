@@ -32,6 +32,7 @@ applies below or at the expected-success threshold when the
 maximum-sample-size prediction is strictly below its threshold. A legacy
 trace without \code{immediate_success_threshold} is treated as if that threshold
 were one, which disables immediate success.
+Disabled immediate-success boundaries and shaded regions are omitted. The legend retains immediate success if it is enabled anywhere in the displayed design, even with zero observed stops. Observed immediate-success decisions remain visible, and the returned traces are unchanged.
 }
 \examples{
 traces <- data.frame(

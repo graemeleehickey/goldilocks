@@ -8,7 +8,7 @@
 #'   per simulation scenario and columns `power`, `stop_success`,
 #'   `stop_futility`, `stop_max_N`, and `mean_N`. When present,
 #'   `stop_immediate_success` is plotted separately from `stop_success`, which
-#'   retains its historical expected-success meaning.
+#'   retains its historical expected-success meaning, unless the stored design disables immediate success in every included scenario. An enabled rule remains visible even with zero observed stops. Without threshold metadata, the presence of the column determines whether to show it.
 #' @param effect A required numeric vector containing one finite
 #'   treatment-effect value per row of `x`, or a single character string naming
 #'   such a numeric column in `x`.
@@ -37,8 +37,7 @@
 #'
 #' @export
 plot_sim_ocs <- function(x, effect, xlab = "True treatment effect") {
-  has_immediate_success <- is.data.frame(x) &&
-    "stop_immediate_success" %in% names(x)
+  has_immediate_success <- is.data.frame(x) && show_immediate_success(x)
   probability_columns <- c(
     "power",
     if (has_immediate_success) "stop_immediate_success" else character(),

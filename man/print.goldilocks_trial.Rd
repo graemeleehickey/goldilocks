@@ -20,4 +20,5 @@ The input object, invisibly.
 Prints the final trial summary and reports how many interim
 looks were completed for a \code{goldilocks_trial} object returned by
 \code{\link[=sim_trial]{sim_trial()}}.
+The printed summary omits the immediate-success indicator when that rule is disabled; the returned object retains it.
 }
