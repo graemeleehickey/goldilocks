@@ -395,6 +395,11 @@ imputation is fitted to available data through month 18. Both respect
 the look's calendar date. The schedule changes only if the trial reaches
 the corresponding look. It is not selected using interim outcomes.
 
+Looks with `Fn = 0`, `Sn = 1`, and `Qn = 1` are skipped before
+predictive calculations and omitted from the returned trace. If every
+interim look is skipped, `ppp_success` is `NA`, and the trial proceeds
+to its maximum-sample final analysis.
+
 Later interim calculations are skipped after a stop. The selected
 cohort's final analysis and the maximum-\\N\\ final analysis are
 retained, including the counterfactual futility comparison. For the same

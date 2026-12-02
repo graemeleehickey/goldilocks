@@ -597,6 +597,11 @@ order:
 4.  **Continue to enroll** new subjects, or if at maximum sample size,
     proceed to final analysis.
 
+Looks with `Fn = 0`, `Sn = 1`, and `Qn = 1` are skipped before
+predictive calculations and omitted from the returned trace. If every
+interim look is skipped, `ppp_success` is `NA`, and the trial proceeds
+to its maximum-sample final analysis.
+
 With `Sn = Qn = 1`, both success-stopping rules are disabled. A failed
 current-cohort prediction then leaves its probability and Monte Carlo
 diagnostics as `NA`, while a valid maximum-cohort prediction still
