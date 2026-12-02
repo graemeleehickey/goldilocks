@@ -138,7 +138,6 @@ test_that("fully disabled looks do not require interim calculations", {
   }
 
   for (rules in list(
-    list(Fn = .05, Sn = 1, Qn = 1),
     list(Fn = 0, Sn = .9, Qn = 1),
     list(Fn = 0, Sn = .9, Qn = .9)
   )) {
@@ -311,4 +310,68 @@ test_that("posterior count diagnostics reclassify at each candidate threshold", 
     )
     expect_equal(summary$trace$inner_mc_uncertain_stop_now, sum(expected))
   }
+})
+
+test_that("futility-only replay permits an unavailable current prediction", {
+  paths <- rule_fixture()
+  paths$trials[[1]]$interims[[1]]$scores$current <- structure(
+    numeric(), failure = list(message = "current prediction unavailable")
+  )
+  for (return_trace in c(FALSE, TRUE)) {
+    expect_silent(out <- apply_stopping_rules(
+      paths, Fn = .3, Sn = 1, Qn = 1, return_trace = return_trace
+    ))
+    expect_equal(nrow(out$failures), 0L)
+    expect_equal(out$sims$stopping_reason, "futility")
+    expect_equal(out$sims$N_enrolled, 40)
+    expect_true(is.na(out$sims$ppp_success))
+    if (return_trace) {
+      expect_true(is.na(out$traces$ppp_stop_now))
+      expect_true(is.na(out$traces$ppp_stop_now_mcse))
+      expect_equal(out$traces$ppp_success_at_max, .25)
+      expect_equal(out$traces$ppp_success_at_max_draws, 4L)
+      expect_equal(out$traces$ppp_success_at_max_mcse, sqrt(.25 * .75 / 4))
+      expect_equal(out$traces$decision, "stop_futility")
+    }
+  }
+  expect_silent(out <- apply_stopping_rules(
+    paths, Fn = .25, Sn = 1, Qn = 1, return_trace = TRUE
+  ))
+  expect_equal(out$sims$stopping_reason, "maximum_sample_size")
+  expect_equal(out$sims$N_enrolled, 80)
+  expect_true(all(out$traces$decision == "continue"))
+  expect_true(is.na(out$traces$ppp_stop_now[1]))
+  expect_error(
+    apply_stopping_rules(paths, Fn = .3, Sn = .9, Qn = 1),
+    "current prediction unavailable"
+  )
+  paths$trials[[1]]$interims[[1]]$scores$maximum <- structure(
+    numeric(), failure = list(message = "maximum prediction unavailable")
+  )
+  expect_error(
+    apply_stopping_rules(paths, Fn = .3, Sn = 1, Qn = 1),
+    "maximum prediction unavailable"
+  )
+})
+
+test_that("direct horizon decisions permit the same futility-only evidence", {
+  evidence <- rule_fixture()$trials[[1]]$interims[[1]]
+  evidence$scores$current <- structure(
+    numeric(), failure = list(message = "current prediction unavailable")
+  )
+  rules <- list(Fn = .3, Sn = 1, Qn = 1, prob_ha = .95)
+  expect_equal(horizon_interim_decision(evidence, rules, 1), "stop_futility")
+  rules$Fn <- .25
+  expect_equal(horizon_interim_decision(evidence, rules, 1), "continue")
+  rules$Sn <- .9
+  expect_error(
+    horizon_interim_decision(evidence, rules, 1), "current prediction unavailable"
+  )
+  rules$Sn <- 1
+  evidence$scores$maximum <- structure(
+    numeric(), failure = list(message = "maximum prediction unavailable")
+  )
+  expect_error(
+    horizon_interim_decision(evidence, rules, 1), "maximum prediction unavailable"
+  )
 })

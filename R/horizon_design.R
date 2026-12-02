@@ -226,10 +226,17 @@ horizon_interim_decision <- function(evidence, rules, i) {
   if (is.null(evidence)) {
     stop("Required success prediction failed")
   }
-  require_path_scores(evidence$scores$current, "Success prediction")
-  now <- mean(evidence$scores$current > rules$prob_ha)
+  success_enabled <- rules$Sn[i] < 1 || rules$Qn[i] < 1
+  has_current <- require_path_scores(
+    evidence$scores$current, "Success prediction", required = success_enabled
+  )
+  now <- if (has_current) {
+    mean(evidence$scores$current > rules$prob_ha)
+  } else {
+    NA_real_
+  }
   maximum <- NA_real_
-  if (now <= rules$Sn[i] && rules$Fn[i] > 0) {
+  if (rules$Fn[i] > 0 && (!success_enabled || now <= rules$Sn[i])) {
     require_path_scores(evidence$scores$maximum, "Futility prediction")
     maximum <- mean(evidence$scores$maximum > rules$prob_ha)
   }

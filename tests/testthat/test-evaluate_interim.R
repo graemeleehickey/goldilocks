@@ -34,6 +34,46 @@ interim_args <- function() {
   )
 }
 
+test_that("futility-only observed interims tolerate current-cohort fit failures", {
+  maximum_score <- .1
+  fail_maximum <- FALSE
+  analyse <- function(n) {
+    if (n == 8) stop("current prediction unavailable")
+    if (fail_maximum) stop("maximum prediction unavailable")
+    list(success = maximum_score)
+  }
+  local_mocked_bindings(
+    analyse_comp_survival = function(outcome, ...) analyse(length(outcome$time)),
+    analyse_binary_counts = function(counts, ...) {
+      analyse(counts$n_control + counts$n_treatment)
+    }
+  )
+  for (method in c("logrank", "bayes-bin")) {
+    args <- c(interim_args(), list(method = method, Fn = .05, Sn = 1, Qn = 1))
+    maximum_score <- .1
+    fail_maximum <- FALSE
+    out <- do.call(evaluate_interim, args)
+    expect_equal(out$trace$decision, "stop_futility")
+    expect_true(is.na(out$trace$ppp_stop_now))
+    expect_true(all(is.na(out$monte_carlo[1, c(
+      "successes", "draws", "estimate", "mcse", "lower", "upper"
+    )])))
+    expect_equal(out$trace$ppp_success_at_max, 0)
+    expect_equal(out$trace$ppp_success_at_max_draws, 3L)
+
+    maximum_score <- 1
+    out <- do.call(evaluate_interim, args)
+    expect_equal(out$trace$decision, "continue")
+    expect_equal(out$trace$ppp_success_at_max, 1)
+
+    args$Sn <- .9
+    expect_error(do.call(evaluate_interim, args), "current prediction unavailable")
+    args$Sn <- 1
+    fail_maximum <- TRUE
+    expect_error(do.call(evaluate_interim, args), "maximum prediction unavailable")
+  }
+})
+
 test_that("evaluate_interim returns an auditable one-look result", {
   input <- interim_fixture()
   before <- input

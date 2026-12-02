@@ -47,6 +47,8 @@ Only calculations needed by a candidate determine whether its trial is evaluable
 
 Looks with \code{Fn = 0}, \code{Sn = 1}, and \code{Qn = 1} are skipped and omitted from the returned trace, as in \code{\link[=apply_stopping_rules]{apply_stopping_rules()}}.
 
+With \code{Sn = Qn = 1}, a failed current-cohort prediction is optional: its probability and Monte Carlo diagnostics are \code{NA}, while a valid maximum-cohort prediction still determines whether to stop for futility or continue.
+
 Under a generating scenario where every endpoint null hypothesis is true, the fraction of trials declaring success at any selected endpoint estimates the overall type I error. Calibrate the schedule and thresholds together. If some endpoint hypotheses are false, overall success includes legitimate findings; assessing false positives then requires identifying success at a truly null endpoint. A success at an earlier endpoint does not by itself reject the final-horizon null.
 }
 \seealso{

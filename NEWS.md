@@ -43,6 +43,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## Bug fixes
 
+* Futility-only decisions (`Sn = Qn = 1`) now remain available when the current-cohort prediction fails but the maximum-cohort prediction is valid. This applies to ordinary simulations, observed interim analyses, and saved trial paths. Unavailable current-cohort predictions are reported as `NA`.
 * Fixed conditional event-time imputation when survival probabilities are very small. The calculation uses remaining cumulative hazard, with the equivalent conditional-survival and inverse-CDF derivations explained in the help and technical vignette. The correction also applies to final analyses that impute event times; seeded results may change.
 * Simplified Cox model fitting by removing the compatibility check and its cache, while retaining the existing safeguards.
 * Bayesian survival analyses now use numerically stable comparisons when endpoint event risks approach one. Zero-margin comparisons use cumulative hazards directly; nonzero margins retain the risk-difference scale, and single-arm comparisons use the corresponding cumulative-hazard threshold. The correction applies to interim predictive and final analyses, with regression tests for extreme risks, margins, and strict comparisons. Regenerate saved Bayesian survival paths to use the corrected calculations.

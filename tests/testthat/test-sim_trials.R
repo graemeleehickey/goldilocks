@@ -1,3 +1,29 @@
+test_that("ordinary futility-only simulations retain sparse-event trials", {
+  args <- list(
+    hazard_treatment = .01, hazard_control = .01, N_total = 100,
+    lambda = 100, interim_look = 10, end_of_study = 12,
+    prior_surv = c(100, 12000), N_impute = 10, N_trials = 1,
+    seed = 120, method = "logrank", alternative = "less", backend = "sequential",
+    Fn = .05, Sn = 1, Qn = 1
+  )
+  set.seed(341)
+  before <- .Random.seed
+  plain <- suppressWarnings(do.call(sim_trials, args))
+  traced <- suppressWarnings(do.call(sim_trials, c(args, list(return_trace = TRUE))))
+  expect_identical(.Random.seed, before)
+  expect_identical(plain$sims, traced$sims)
+  expect_equal(nrow(traced$failures), 0L)
+  expect_equal(traced$sims$N_enrolled, 10)
+  expect_equal(traced$sims$stopping_reason, "futility")
+  expect_true(is.na(traced$sims$ppp_success))
+  expect_true(is.na(traced$traces$ppp_stop_now))
+  expect_equal(traced$traces$ppp_success_at_max, 0)
+  expect_equal(traced$traces$ppp_success_at_max_draws, 10L)
+
+  args$Sn <- .9
+  expect_error(do.call(sim_trials, args), "Log-rank")
+})
+
 test_that("sim_trials-logrank", {
   hc <- prob_to_haz(c(0.20, 0.30), 12, 36)
   ht <- prob_to_haz(c(0.05, 0.15), 12, 36)

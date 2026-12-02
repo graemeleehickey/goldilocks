@@ -21,6 +21,8 @@
 #'   maximum-\eqn{N} final analysis makes the counterfactual comparison unavailable,
 #'   without invalidating an otherwise known adaptive outcome.
 #'
+#'   With `Sn = Qn = 1`, a failed current-cohort prediction is optional: its probability and Monte Carlo diagnostics are `NA`, while a valid maximum-cohort prediction still determines whether to stop for futility or continue.
+#'
 #'   Candidate results from the same simulated trials are paired by `trial`. Use paired
 #'   uncertainty calculations for differences; marginal Monte Carlo intervals
 #'   do not describe uncertainty in a difference. Screen candidate rules using one
@@ -218,17 +220,17 @@ validate_trial_paths <- function(paths) {
   invisible(TRUE)
 }
 
-require_path_scores <- function(scores, stage) {
+require_path_scores <- function(scores, stage, required = TRUE) {
   failure <- attr(scores, "failure", exact = TRUE)
-  if (!is.null(failure)) {
-    stop(stage, ": ", failure$message, call. = FALSE)
-  }
-  if (
-    !length(scores) || any(!is.finite(scores)) || any(scores < 0 | scores > 1)
-  ) {
+  available <- is.null(failure) && length(scores) > 0L &&
+    all(is.finite(scores)) && all(scores >= 0 & scores <= 1)
+  if (!available && required) {
+    if (!is.null(failure)) {
+      stop(stage, ": ", failure$message, call. = FALSE)
+    }
     stop(stage, ": predictive scores are unavailable", call. = FALSE)
   }
-  invisible(TRUE)
+  invisible(available)
 }
 
 replay_trial_path <- function(path, args, rules, return_trace) {
@@ -257,18 +259,24 @@ replay_trial_path <- function(path, args, rules, return_trace) {
         call. = FALSE
       )
     }
-    require_path_scores(
+    success_enabled <- rules$Sn[i] < 1 || rules$Qn[i] < 1
+    has_current <- require_path_scores(
       evidence$scores$current,
-      paste("Current-cohort prediction at look", i)
+      paste("Current-cohort prediction at look", i),
+      required = success_enabled
     )
-    ppp_success <- sum(evidence$scores$current > rules$prob_ha) / args$N_impute
+    ppp_success <- if (has_current) {
+      sum(evidence$scores$current > rules$prob_ha) / args$N_impute
+    } else {
+      NA_real_
+    }
     maximum <- evidence$scores$maximum
     has_maximum <- length(maximum) == args$N_impute &&
       is.null(attr(maximum, "failure", exact = TRUE)) &&
       all(is.finite(maximum)) &&
       all(maximum >= 0 & maximum <= 1)
     # Success takes precedence; a disabled or unused futility calculation is optional.
-    if (ppp_success <= rules$Sn[i] && rules$Fn[i] > 0) {
+    if (rules$Fn[i] > 0 && (!success_enabled || ppp_success <= rules$Sn[i])) {
       require_path_scores(
         maximum,
         paste("Maximum-cohort prediction at look", i)

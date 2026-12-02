@@ -72,7 +72,8 @@ evaluate_interim_decision <- function(
     binary_imputation = binary_imputation,
     check_futility = check_futility,
     rmst_tau = rmst_tau,
-    prior_surv_final = prior_surv_final
+    prior_surv_final = prior_surv_final,
+    isolate_errors = Sn == 1 && Qn == 1
   )
   summarise_interim_evidence(
     evidence,
@@ -95,12 +96,18 @@ summarise_interim_evidence <- function(
   mc_conf_level,
   check_futility
 ) {
-  current <- classify_analysis_scores(
+  has_current <- require_path_scores(
     evidence$scores$current,
-    prob_ha,
-    mc_conf_level
+    "Current-cohort prediction",
+    required = Sn < 1 || Qn < 1
   )
+  current <- if (has_current) {
+    classify_analysis_scores(evidence$scores$current, prob_ha, mc_conf_level)
+  } else {
+    list(successes = NA_integer_, uncertain = NA_integer_)
+  }
   maximum <- if (check_futility) {
+    require_path_scores(evidence$scores$maximum, "Maximum-cohort prediction")
     classify_analysis_scores(evidence$scores$maximum, prob_ha, mc_conf_level)
   } else {
     list(successes = 0L, uncertain = 0L)
@@ -113,17 +120,25 @@ summarise_interim_evidence <- function(
   warning_state <- evidence$diagnostics
   warning_state$messages <- warning_state$warnings
 
-  ppp_now_mc <- monte_carlo_probability_summary(
-    successes = current_successes,
-    draws = N_impute,
-    threshold = Sn,
-    direction = "greater",
-    confidence = mc_conf_level
-  )
+  ppp_now_mc <- if (has_current) {
+    monte_carlo_probability_summary(
+      successes = current_successes,
+      draws = N_impute,
+      threshold = Sn,
+      direction = "greater",
+      confidence = mc_conf_level
+    )
+  } else {
+    list(
+      estimate = NA_real_, mcse = NA_real_, lower = NA_real_, upper = NA_real_,
+      successes = NA_integer_, draws = NA_integer_, threshold = Sn,
+      direction = "greater", point_crossed = NA, bound_crossed = NA
+    )
+  }
   ppp_max_mc <- if (check_futility) {
     monte_carlo_probability_summary(
       successes = maximum_successes,
-      draws = N_impute,
+      draws = length(evidence$scores$maximum),
       threshold = Fn,
       direction = "less",
       confidence = mc_conf_level
@@ -289,7 +304,7 @@ summarise_interim_evidence <- function(
 #'   binding futility is tested only when neither success decision applies.
 #'
 #' @param ppp_success Predictive probability of completed-data success among
-#'   currently enrolled participants.
+#'   currently enrolled participants, or `NA` when this prediction is unavailable and both success-stopping rules are disabled.
 #' @param ppp_success_at_max Predictive probability of success at the maximum
 #'   sample size, or `NA` when futility is disabled.
 #' @param Sn Expected-success threshold.
@@ -310,8 +325,8 @@ select_interim_decision <- function(
   Fn,
   check_futility
 ) {
-  immediate_success_crossed <- ppp_success > Qn
-  expected_success_crossed <- ppp_success > Sn && ppp_success <= Qn
+  immediate_success_crossed <- Qn < 1 && ppp_success > Qn
+  expected_success_crossed <- Sn < 1 && ppp_success > Sn && ppp_success <= Qn
   futility_crossed <- !immediate_success_crossed &&
     !expected_success_crossed &&
     isTRUE(check_futility && ppp_success_at_max < Fn)

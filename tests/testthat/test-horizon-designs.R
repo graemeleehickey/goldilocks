@@ -23,6 +23,34 @@ horizon_test_schedule <- function() {
   data.frame(N = c(40, 60), horizon = c(12, 18))
 }
 
+test_that("futility-only horizon simulations retain sparse-event trials", {
+  args <- horizon_test_args(
+    hazard_treatment = .01, hazard_control = .01, N_total = 100,
+    endpoint_schedule = data.frame(N = 10, horizon = 12), final_horizon = 12,
+    lambda = 100, prior_surv = c(100, 12000), method = "logrank",
+    N_impute = 10, N_trials = 1, seed = 120, backend = "sequential"
+  )
+  paths <- suppressWarnings(do.call(sim_horizon_paths, args))
+  for (return_trace in c(FALSE, TRUE)) {
+    rules <- list(Fn = .05, Sn = 1, Qn = 1, return_trace = return_trace)
+    direct <- suppressWarnings(do.call(sim_horizon_trials, c(args, rules)))
+    replay <- do.call(apply_horizon_rules, c(list(
+      paths = paths, endpoint_schedule = args$endpoint_schedule
+    ), rules))
+    expect_equal(nrow(direct$failures), 0L)
+    expect_equal(direct$sims$N_enrolled, 10)
+    expect_equal(direct$sims$stopping_reason, "futility")
+    expect_true(is.na(direct$sims$ppp_success))
+    expect_identical(direct$sims, replay$sims)
+    if (return_trace) {
+      expect_identical(direct$traces, replay$traces)
+      expect_true(is.na(direct$traces$ppp_stop_now))
+      expect_equal(direct$traces$ppp_success_at_max, 0)
+      expect_equal(direct$traces$ppp_success_at_max_draws, 10L)
+    }
+  }
+})
+
 test_that("conjugate survival horizon paths ignore the final imputation flag", {
   args <- horizon_test_args(
     method = "bayes-surv",

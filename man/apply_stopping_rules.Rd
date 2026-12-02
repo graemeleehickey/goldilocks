@@ -97,6 +97,8 @@ analyses remain in the saved paths but do not remove an evaluable trial. A missi
 maximum-\eqn{N} final analysis makes the counterfactual comparison unavailable,
 without invalidating an otherwise known adaptive outcome.
 
+With \code{Sn = Qn = 1}, a failed current-cohort prediction is optional: its probability and Monte Carlo diagnostics are \code{NA}, while a valid maximum-cohort prediction still determines whether to stop for futility or continue.
+
 Candidate results from the same simulated trials are paired by \code{trial}. Use paired
 uncertainty calculations for differences; marginal Monte Carlo intervals
 do not describe uncertainty in a difference. Screen candidate rules using one
