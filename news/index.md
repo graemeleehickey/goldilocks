@@ -183,6 +183,8 @@ Both respect the interim calendar date.
 
 ### Bug fixes
 
+- Simplified Cox model fitting by removing the compatibility check and
+  its cache, while retaining the existing safeguards.
 - Bayesian survival analyses now use numerically stable comparisons when
   endpoint event risks approach one. Zero-margin comparisons use
   cumulative hazards directly; nonzero margins retain the
