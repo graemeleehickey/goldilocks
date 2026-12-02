@@ -1,9 +1,9 @@
 ---
-title: "Inspecting adaptive decision paths"
+title: "Inspecting interim decisions"
 author: "Graeme L. Hickey"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Inspecting adaptive decision paths}
+  %\VignetteIndexEntry{Inspecting interim decisions}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -114,7 +114,7 @@ $(N - 1) / \lambda$. For piecewise enrollment rates, the plot instead labels
 the time at which expected cumulative enrollment reaches the milestone.
 Supplying `seed` makes the displayed enrollment trajectories reproducible.
 
-## Plotting the interim decision path
+## Plotting the interim decision history
 
 ```{r trace-plot, fig.width = 7, fig.height = 8}
 plot_trial_trace(trial)
@@ -124,15 +124,7 @@ The first two panels show the two predictive probabilities alongside their decis
 
 ## Summarizing many simulated trials
 
-Interim histories are intended for examining individual trial paths. By
-default, `sim_trials()` retains the trial-level outcomes needed to estimate
-operating characteristics. Set `return_trace = TRUE` to retain the interim
-paths as well. `plot_sim_stopping()` summarizes
-where and why enrollment stopped through marginal, conditional, cumulative, or
-flowchart views, while `plot_sim_decisions()` shows how the two predictive
-probabilities map to the decision regions at each look. Supplying the complete
-traced result ensures that stopping views include reached looks at which no
-trial stopped.
+Interim histories are intended for examining individual trials' decisions. By default, `sim_trials()` retains the trial-level outcomes needed to estimate operating characteristics. Set `return_trace = TRUE` to retain their interim histories as well. `plot_sim_stopping()` summarizes where and why enrollment stopped through marginal, conditional, cumulative, or flowchart views, while `plot_sim_decisions()` shows how the two predictive probabilities map to the decision regions at each look. Supplying the complete traced result ensures that stopping views include reached looks at which no trial stopped.
 
 ```{r simulation-summary, eval = FALSE}
 sims <- sim_trials(
@@ -168,13 +160,7 @@ plot_sim_stopping(sims, type = "flowchart")
 plot_sim_decisions(sims)
 ```
 
-The three simulation plotting functions answer different questions.
-`plot_sim_stopping()` describes the terminal sample-size distribution and can
-re-express the same stopping paths conditionally, cumulatively, or as a flow;
-`plot_sim_decisions()` explains how interim predictive probabilities produced
-those decisions. To compare operating characteristics across a grid of true
-treatment effects, summarize the scenarios together and supply their numeric
-effect values to `plot_sim_ocs()`:
+The three simulation plotting functions answer different questions. `plot_sim_stopping()` describes the terminal sample-size distribution and can re-express the same stopping outcomes conditionally, cumulatively, or as a flow; `plot_sim_decisions()` explains how interim predictive probabilities produced those decisions. To compare operating characteristics across a grid of true treatment effects, summarize the scenarios together and supply their numeric effect values to `plot_sim_ocs()`:
 
 ```{r simulation-oc-curve, eval = FALSE}
 scenario_oc <- summarise_sims(list(
