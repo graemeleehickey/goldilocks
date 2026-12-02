@@ -280,6 +280,69 @@ test_that("pwe_impute follows the conditional event-time distribution", {
   )
 })
 
+test_that("pwe_impute retains exponential waiting times far into the tail", {
+  n <- 10000L
+  set.seed(3417)
+  expected_time <- 40 - log1p(-runif(n))
+  expected_rng <- .Random.seed
+
+  set.seed(3417)
+  censored <- pwe_impute(rep(40, n), hazard = 1, maxtime = 41)
+  expect_equal(censored$time, pmin(expected_time, 41), tolerance = 1e-12)
+  expect_identical(censored$event, as.numeric(expected_time <= 41))
+  expect_identical(.Random.seed, expected_rng)
+  expect_mc_rate(censored$event, -expm1(-1), "conditional exponential events")
+
+  set.seed(3417)
+  uncensored <- pwe_impute(rep(40, n), hazard = 1)
+  expect_equal(uncensored$time, expected_time, tolerance = 1e-12)
+  expect_true(all(is.finite(uncensored$time)))
+  expect_true(all(uncensored$event == 1))
+})
+
+test_that("pwe_impute handles zero-rate intervals after large past hazards", {
+  observed <- rep(c(1, 1.5, 2, 2.5, 3, 4), 1000)
+  set.seed(3418)
+  waiting_time <- -log1p(-runif(length(observed))) / 0.5
+  expected_time <- pmax(observed, 2) + waiting_time
+  expected_event <- as.numeric(expected_time <= 3)
+
+  set.seed(3418)
+  out <- pwe_impute(
+    time = observed,
+    hazard = c(1e16, 0, 0.5, 0),
+    cutpoints = c(1, 2, 3),
+    maxtime = 4
+  )
+
+  expect_identical(out$event, expected_event)
+  expect_equal(
+    out$time,
+    ifelse(expected_event == 1, expected_time, 4),
+    tolerance = 1e-12
+  )
+  expect_true(all(out$time >= observed & out$time <= 4))
+  expect_true(all(out$event[observed == 4] == 0))
+})
+
+test_that("pwe_impute agrees with inverse-CDF sampling at ordinary hazards", {
+  observed <- rep(c(0, 3, 5, 8, 12, 15, 18, 21, 24), 200)
+  hazard <- c(0.02, 0, 0.08, 0.01)
+  cutpoints <- c(5, 12, 18)
+  Fs <- PWEALL::pwe(observed, hazard, c(0, cutpoints))$dist
+  set.seed(3419)
+  expected_time <- PWEALL::qpwe(
+    Fs + runif(length(observed)) * (1 - Fs),
+    hazard,
+    c(0, cutpoints)
+  )$q
+
+  set.seed(3419)
+  out <- pwe_impute(observed, hazard, cutpoints, maxtime = 24)
+  expect_equal(out$time, pmin(expected_time, 24), tolerance = 1e-12)
+  expect_identical(out$event, as.numeric(expected_time <= 24))
+})
+
 test_that("pwe utilities validate finite non-negative hazard rates", {
   expect_error(
     pwe_impute(time = 5, hazard = -0.01, cutpoints = NULL),

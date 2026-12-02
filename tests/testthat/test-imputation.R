@@ -70,6 +70,31 @@ test_that("impute_data requires exactly one posterior hazard draw", {
   )
 })
 
+test_that("final-stage imputation retains conditional events far into the tail", {
+  n <- 1000L
+  data_in <- data.frame(
+    time = rep(40, n),
+    event = 0,
+    treatment = 1,
+    subject_impute_success = TRUE
+  )
+  set.seed(3420)
+  expected_time <- 40 - log1p(-runif(n))
+
+  set.seed(3420)
+  out <- impute_data(
+    data_in = data_in,
+    hazard = array(1, dim = c(1, 1, 1)),
+    end_of_study = 41,
+    cutpoints = NULL,
+    type = "success",
+    single_arm = TRUE
+  )
+
+  expect_equal(out$time, pmin(expected_time, 41), tolerance = 1e-12)
+  expect_identical(out$event, as.numeric(expected_time <= 41))
+})
+
 test_that("impute_data updates futility rows by index for two-arm data", {
   data_in <- data.frame(
     time = c(2, 4, 6, 8, 10, 12),
