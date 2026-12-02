@@ -93,23 +93,16 @@ administrative censoring.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>If a subject is event-free at time \(s &lt; t\), then the conditional
-probability is</p>
-<p>$$F_{T | s}(t | s) = P(T \le t | T &gt; s) = \frac{F(t) - F(s)}{1 - F(s)}$$</p>
-<p>where \(F(\cdot)\) is the cumulative distribution function of the
-piecewise exponential (PWE) distribution. Equivalently,
-\(F(t) = 1 - S(t)\), where <code>S(t)</code> is the survival function. If
-\(U \sim Unif(0, 1)\), then we can generate an event time (conditional on
-being event free up until \(s\)) as</p>
-<p>$$F^{-1}(U(1 - F(s)) + F(s))$$</p>
-<p>If \(s = 0\), this is equivalent to a direct unconditional sample from
-the PWE distribution.</p>
-<p>PWEALL represents the generating hazard with pieces closed on the left and
-open on the right. Its cumulative distribution is continuous at every
-cutpoint, so this endpoint choice does not affect imputation. For assigning
-realized event times to analysis intervals, <code>goldilocks</code> uses the survival
-counting-process convention, open on the left and closed on the right; an
-event exactly at a cutpoint belongs to the interval ending there.</p>
+    <p>Let \(T\) be the event time, \(S(t) = P(T &gt; t)\) the survival function, and \(F(t) = 1 - S(t)\) the cumulative distribution function. For a subject who remains event-free through time \(s\), the conditional survival probability at \(t \ge s\) is</p>
+<p>$$P(T &gt; t \mid T &gt; s) = \frac{P(T &gt; t, T &gt; s)}{P(T &gt; s)} = \frac{S(t)}{S(s)} = \frac{1 - F(t)}{1 - F(s)}.$$</p>
+<p>The corresponding conditional event probability is therefore</p>
+<p>$$P(T \le t \mid T &gt; s) = 1 - \frac{S(t)}{S(s)} = \frac{F(t) - F(s)}{1 - F(s)}.$$</p>
+<p>Setting this probability equal to \(U \sim \operatorname{Uniform}(0, 1)\) gives the inverse-CDF sampling formula</p>
+<p>$$T = F^{-1}\{F(s) + U[1 - F(s)]\}.$$</p>
+<p>To evaluate the same distribution without subtracting probabilities close to one, write \(S(t) = \exp\{-H(t)\}\), where \(H(t)\) is cumulative hazard. Then \(S(T)/S(s) = 1 - U\) is equivalent to</p>
+<p>$$H(T) - H(s) = \int_s^T \lambda(v)\,dv = -\log(1 - U).$$</p>
+<p>The right-hand side has an exponential distribution with rate one. The function calculates it using <code>-log1p(-U)</code>, then accumulates hazard only over the remaining follow-up after \(s\). Each interval contributes its hazard rate multiplied by the remaining time in that interval; zero-rate intervals contribute nothing. The event occurs when the accumulated hazard reaches the sampled threshold. Accumulating only future exposure also avoids subtracting two large cumulative hazards. If no event occurs by <code>maxtime</code>, the subject is censored at that time.</p>
+<p>When \(s = 0\), this is an unconditional draw from the piecewise-exponential distribution. The distribution is continuous at each cutpoint, so assigning the hazard at that single time does not affect sampling. When assigning realized event times to analysis intervals, <code>goldilocks</code> uses the survival counting-process convention, open on the left and closed on the right; an event exactly at a cutpoint belongs to the interval ending there.</p>
     </div>
 
     <div class="section level2">

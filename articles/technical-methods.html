@@ -500,20 +500,44 @@ sets:</p>
 </ol>
 <p>The first set contributes observed events and exposure to the
 posterior. The second and third sets require prediction.</p>
-<p>For an enrolled subject who is event-free through time <span class="math inline">u</span>, a future event time is drawn from the
-conditional piecewise-exponential distribution</p>
-<p><span class="math display">\Pr(T \le t \mid T &gt; u)
-  = \frac{F(t) - F(u)}{1 - F(u)}, \qquad t &gt; u,</span></p>
-<p>where <span class="math inline">F(t) = 1 - S(t)</span>. Equivalently,
-if <span class="math inline">U \sim \operatorname{Uniform}(0,1)</span>,
-then</p>
-<p><span class="math display">T = F^{-1}\{F(u) + U[1 -
-F(u)]\}.</span></p>
-<p><code><a href="../reference/pwe_impute.html">pwe_impute()</a></code> samples from this conditional distribution.
-For future participants in the maximum-sample-size calculation,
-<code><a href="../reference/pwe_sim.html">pwe_sim()</a></code> draws unconditional event times from the same
-piecewise-exponential model. The number of future participants is <span class="math inline">N_{\max}-n_\ell</span>; their individual future
-enrollment times are not needed for this predictive calculation.</p>
+<p>For a given posterior hazard draw, let <span class="math inline">T</span> denote a subject’s event time, with
+survival function <span class="math inline">S(t)=\Pr(T&gt;t)</span> and
+cumulative distribution function <span class="math inline">F(t)=1-S(t)</span>. If the subject is event-free
+through observed follow-up time <span class="math inline">s</span>, the
+conditional survival probability is</p>
+<p><span class="math display">\Pr(T&gt;t\mid T&gt;s)
+  = \frac{\Pr(T&gt;t,\,T&gt;s)}{\Pr(T&gt;s)}
+  = \frac{S(t)}{S(s)}
+  = \frac{1-F(t)}{1-F(s)}, \qquad t\ge s.</span></p>
+<p>The conditional event probability is consequently</p>
+<p><span class="math display">\Pr(T\le t\mid T&gt;s)
+  = 1-\frac{S(t)}{S(s)}
+  = \frac{F(t)-F(s)}{1-F(s)}.</span></p>
+<p>Setting this probability equal to <span class="math inline">U\sim\operatorname{Uniform}(0,1)</span> gives the
+inverse-CDF sampling formula</p>
+<p><span class="math display">T=F^{-1}\{F(s)+U[1-F(s)]\}.</span></p>
+<p>This has an equivalent cumulative-hazard formulation. Since <span class="math inline">S(t)=\exp\{-H(t)\}</span>, the condition <span class="math inline">S(T)/S(s)=1-U</span> gives</p>
+<p><span class="math display">H(T)-H(s)=\int_s^T\lambda(v)\,dv=-\log(1-U).</span></p>
+<p>Thus, the required amount of hazard after <span class="math inline">s</span> has an exponential distribution with rate
+one. For piecewise-constant hazards, each remaining interval contributes
+its rate multiplied by the remaining exposure in that interval. The
+event time is the point where the accumulated hazard reaches the sampled
+threshold; zero-rate intervals contribute nothing. If the threshold is
+not reached by the analysis endpoint, the outcome is administratively
+censored there.</p>
+<p><code><a href="../reference/pwe_impute.html">pwe_impute()</a></code> uses <code>-log1p(-U)</code> and
+accumulates only the hazard after observed follow-up. This evaluates the
+same conditional distribution without subtracting probabilities close to
+one or subtracting two large cumulative hazards. Interim prediction
+already uses the equivalent target <span class="math inline">H(s)-\log(1-U)</span>, calculated jointly across
+subjects and posterior draws. When final analyses require event-time
+imputation, they use <code><a href="../reference/pwe_impute.html">pwe_impute()</a></code>.</p>
+<p>Future participants have <span class="math inline">s=0</span>, giving
+unconditional draws from the same piecewise-exponential model, as in
+<code><a href="../reference/pwe_sim.html">pwe_sim()</a></code>. Their number in the maximum-sample-size
+calculation is <span class="math inline">N_{\max}-n_\ell</span>; their
+individual future enrollment times are not needed for this predictive
+calculation.</p>
 <p>Let <span class="math inline">\mathcal{D}_{\ell}^{\mathrm{obs}}</span> denote the
 data observed at look <span class="math inline">\ell</span>, and let
 <span class="math inline">\mathcal{D}^{\mathrm{mis}}</span> denote

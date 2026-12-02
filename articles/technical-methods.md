@@ -432,24 +432,51 @@ At an interim analysis, subjects can be separated into three sets:
 The first set contributes observed events and exposure to the posterior.
 The second and third sets require prediction.
 
-For an enrolled subject who is event-free through time u, a future event
-time is drawn from the conditional piecewise-exponential distribution
+For a given posterior hazard draw, let T denote a subject’s event time,
+with survival function S(t)=\Pr(T\>t) and cumulative distribution
+function F(t)=1-S(t). If the subject is event-free through observed
+follow-up time s, the conditional survival probability is
 
-\Pr(T \le t \mid T \> u) = \frac{F(t) - F(u)}{1 - F(u)}, \qquad t \> u,
+\Pr(T\>t\mid T\>s) = \frac{\Pr(T\>t,\\T\>s)}{\Pr(T\>s)} =
+\frac{S(t)}{S(s)} = \frac{1-F(t)}{1-F(s)}, \qquad t\ge s.
 
-where F(t) = 1 - S(t). Equivalently, if U \sim
-\operatorname{Uniform}(0,1), then
+The conditional event probability is consequently
 
-T = F^{-1}\\F(u) + U\[1 - F(u)\]\\.
+\Pr(T\le t\mid T\>s) = 1-\frac{S(t)}{S(s)} = \frac{F(t)-F(s)}{1-F(s)}.
+
+Setting this probability equal to U\sim\operatorname{Uniform}(0,1) gives
+the inverse-CDF sampling formula
+
+T=F^{-1}\\F(s)+U\[1-F(s)\]\\.
+
+This has an equivalent cumulative-hazard formulation. Since
+S(t)=\exp\\-H(t)\\, the condition S(T)/S(s)=1-U gives
+
+H(T)-H(s)=\int_s^T\lambda(v)\\dv=-\log(1-U).
+
+Thus, the required amount of hazard after s has an exponential
+distribution with rate one. For piecewise-constant hazards, each
+remaining interval contributes its rate multiplied by the remaining
+exposure in that interval. The event time is the point where the
+accumulated hazard reaches the sampled threshold; zero-rate intervals
+contribute nothing. If the threshold is not reached by the analysis
+endpoint, the outcome is administratively censored there.
 
 [`pwe_impute()`](https://graemeleehickey.github.io/goldilocks/reference/pwe_impute.md)
-samples from this conditional distribution. For future participants in
-the maximum-sample-size calculation,
-[`pwe_sim()`](https://graemeleehickey.github.io/goldilocks/reference/pwe_sim.md)
-draws unconditional event times from the same piecewise-exponential
-model. The number of future participants is N\_{\max}-n\_\ell; their
-individual future enrollment times are not needed for this predictive
-calculation.
+uses `-log1p(-U)` and accumulates only the hazard after observed
+follow-up. This evaluates the same conditional distribution without
+subtracting probabilities close to one or subtracting two large
+cumulative hazards. Interim prediction already uses the equivalent
+target H(s)-\log(1-U), calculated jointly across subjects and posterior
+draws. When final analyses require event-time imputation, they use
+[`pwe_impute()`](https://graemeleehickey.github.io/goldilocks/reference/pwe_impute.md).
+
+Future participants have s=0, giving unconditional draws from the same
+piecewise-exponential model, as in
+[`pwe_sim()`](https://graemeleehickey.github.io/goldilocks/reference/pwe_sim.md).
+Their number in the maximum-sample-size calculation is
+N\_{\max}-n\_\ell; their individual future enrollment times are not
+needed for this predictive calculation.
 
 Let \mathcal{D}\_{\ell}^{\mathrm{obs}} denote the data observed at look
 \ell, and let \mathcal{D}^{\mathrm{mis}} denote unobserved event times

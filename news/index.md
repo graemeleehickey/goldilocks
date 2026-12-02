@@ -192,6 +192,12 @@ Both respect the interim calendar date.
 
 ### Bug fixes
 
+- Fixed conditional event-time imputation when survival probabilities
+  are very small. The calculation uses remaining cumulative hazard, with
+  the equivalent conditional-survival and inverse-CDF derivations
+  explained in the help and technical vignette. The correction also
+  applies to final analyses that impute event times; seeded results may
+  change.
 - Simplified Cox model fitting by removing the compatibility check and
   its cache, while retaining the existing safeguards.
 - Bayesian survival analyses now use numerically stable comparisons when
