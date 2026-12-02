@@ -18,6 +18,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## Scope and compatibility
 
+* Simplified simulation summaries by removing support for arbitrary grouping. Use `dplyr::ungroup()` before calling `summarise_sims()` or `summarise_calendar_time()`. Comparisons between scenarios and calendar-time summaries by stopping reason remain available.
 * `sim_trial()` and `sim_trial_data()` are the preferred names for simulating one adaptive trial and generating participant-level trial data, respectively. `survival_adapt()` and `sim_comp_data()` remain exported aliases with identical arguments and calculations and no deprecation warnings. Examples, vignettes, and reference links use the new names.
 * Internal analysis and prediction functions use consistent names, with `comp`, `post`, and `cond` abbreviating completed, posterior, and conditional. These renames do not change statistical calculations or simulation results.
 * `prob_to_haz()` is the preferred name for converting cumulative event probabilities to piecewise hazards. `prop_to_haz()` remains an alias with the same arguments and calculations. Examples, vignettes, and reference links use the new name.

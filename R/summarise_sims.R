@@ -4,10 +4,7 @@
 #'   characteristics from a collection of simulated trials and quantifies their
 #'   Monte Carlo uncertainty.
 #'
-#' @param data A required complete result returned by [sim_trials()], a
-#'   simulation `data.frame`, or a list of either form. Named list elements
-#'   identify scenarios. Existing `scenario` columns and grouping variables are
-#'   preserved.
+#' @param data A required complete result returned by [sim_trials()], a simulation `data.frame`, or a list of either form. Named list elements identify scenarios; a single data frame can identify scenarios in a `scenario` column. Grouped and rowwise data frames are not supported. Use [dplyr::ungroup()] on the simulation data frame (the `sims` component for a complete result) before summarising.
 #' @param max_mcse `NULL` (the default), or a named numeric vector of finite,
 #'   positive values giving the largest acceptable Monte Carlo standard error
 #'   for selected estimands. Supported names are `power`,
@@ -148,10 +145,8 @@ summarise_sims <- function(data, max_mcse = NULL) {
       post_prob_ha <= prob_threshold
   )
 
-  group_columns <- unique(c(normalized$group_vars, "scenario"))
-  group_columns <- group_columns[group_columns %in% names(data)]
   out <- data |>
-    group_by(!!!rlang::syms(group_columns)) |>
+    group_by(.data$scenario) |>
     summarise(
       "power" = mean(.data$.goldilocks_power),
       "stop_immediate_success" = mean(
@@ -259,7 +254,7 @@ summarise_sims <- function(data, max_mcse = NULL) {
       "seed"
     )
     out <- out[c(
-      group_columns,
+      "scenario",
       "backend",
       "seed",
       denominator_columns,
@@ -291,12 +286,12 @@ summarise_sims <- function(data, max_mcse = NULL) {
     }
   } else {
     out[internal_columns[5:6]] <- NULL
-    out <- out[c(group_columns, denominator_columns, metric_columns)]
+    out <- out[c("scenario", denominator_columns, metric_columns)]
   }
 
   if ("futility_and_success_at_max" %in% names(data)) {
     counterfactual <- data |>
-      group_by(!!!rlang::syms(group_columns)) |>
+      group_by(.data$scenario) |>
       summarise(
         futility_and_success_at_max_n_used = sum(
           !is.na(.data$futility_and_success_at_max)
@@ -318,10 +313,10 @@ summarise_sims <- function(data, max_mcse = NULL) {
       "futility_and_success_at_max",
       counterfactual$futility_and_success_at_max_n_used
     )
-    out <- dplyr::left_join(out, counterfactual, by = group_columns)
+    out <- dplyr::left_join(out, counterfactual, by = "scenario")
   }
   attr(out, "mc_conf_level") <- 0.95
-  warn_simulation_precision(out, max_mcse, group_columns)
+  warn_simulation_precision(out, max_mcse)
 
   out
 }
@@ -473,17 +468,11 @@ validate_max_mcse <- function(max_mcse, supported) {
 #' @title Warn when Monte Carlo precision targets are not met
 #'
 #' @noRd
-warn_simulation_precision <- function(data, max_mcse, group_columns) {
+warn_simulation_precision <- function(data, max_mcse) {
   if (is.null(max_mcse)) {
     return(invisible(NULL))
   }
-  scenario_labels <- apply(
-    as.data.frame(data[group_columns]),
-    1,
-    function(values) {
-      paste(paste(group_columns, values, sep = "="), collapse = ", ")
-    }
-  )
+  scenario_labels <- paste0("scenario=", data$scenario)
   problems <- character()
   for (metric in names(max_mcse)) {
     observed <- data[[paste0(metric, "_mcse")]]
@@ -529,14 +518,13 @@ warn_simulation_precision <- function(data, max_mcse, group_columns) {
 #' @noRd
 normalize_summarise_sims_input <- function(data) {
   if (is.data.frame(data)) {
-    group_vars <- dplyr::group_vars(data)
+    check_ungrouped_simulations(data)
     if (!"scenario" %in% names(data)) {
       data$scenario <- 1
     }
     data <- add_simulation_summary_markers(data)
     return(list(
       data = data,
-      group_vars = group_vars,
       metadata = NULL,
       has_sim_trials_result = FALSE,
       single_result = NULL
@@ -547,7 +535,6 @@ normalize_summarise_sims_input <- function(data) {
     component <- normalize_simulation_summary_component(data, "1")
     return(list(
       data = component$data,
-      group_vars = component$group_vars,
       metadata = stats::setNames(list(component$metadata), "1"),
       has_sim_trials_result = TRUE,
       single_result = data
@@ -600,7 +587,6 @@ normalize_summarise_sims_input <- function(data) {
 
   list(
     data = bind_rows(lapply(components, `[[`, "data")),
-    group_vars = unique(unlist(lapply(components, `[[`, "group_vars"))),
     metadata = metadata,
     has_sim_trials_result = any(metadata_components),
     single_result = NULL
@@ -611,20 +597,36 @@ normalize_summarise_sims_input <- function(data) {
 #'
 #' @noRd
 normalize_simulation_summary_component <- function(x, scenario) {
-  if (is_complete_sim_trials_result(x)) {
+  complete <- is_complete_sim_trials_result(x)
+  data <- if (complete) x$sims else x
+  check_ungrouped_simulations(data)
+  if (complete) {
     metadata <- simulation_result_metadata(x, scenario)
-    data <- x$sims
     data$.goldilocks_requested <- metadata$n_requested
     data$.goldilocks_backend <- metadata$backend
     data$.goldilocks_seed <- metadata$seed
   } else {
     metadata <- NULL
-    data <- add_simulation_summary_markers(x)
+    data <- add_simulation_summary_markers(data)
   }
-  group_vars <- setdiff(dplyr::group_vars(data), "scenario")
   data$scenario <- scenario
 
-  list(data = data, group_vars = group_vars, metadata = metadata)
+  list(data = data, metadata = metadata)
+}
+
+#' @title Require ungrouped simulation data for summaries
+#'
+#' @noRd
+check_ungrouped_simulations <- function(data) {
+  if (inherits(data, c("grouped_df", "rowwise_df"))) {
+    stop(
+      "Grouped and rowwise simulation data are not supported. ",
+      "Use dplyr::ungroup() on the simulation data frame ",
+      "(the 'sims' component for a complete result) before summarising.",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
 }
 
 #' @title Add neutral simulation-summary metadata markers
@@ -642,6 +644,7 @@ add_simulation_summary_markers <- function(data) {
 #' @noRd
 is_complete_sim_trials_result <- function(x) {
   is.list(x) &&
+    !is.data.frame(x) &&
     is.data.frame(x$sims) &&
     is.call(x$call)
 }

@@ -7,10 +7,7 @@
 summarise_sims(data, max_mcse = NULL)
 }
 \arguments{
-\item{data}{A required complete result returned by \code{\link[=sim_trials]{sim_trials()}}, a
-simulation \code{data.frame}, or a list of either form. Named list elements
-identify scenarios. Existing \code{scenario} columns and grouping variables are
-preserved.}
+\item{data}{A required complete result returned by \code{\link[=sim_trials]{sim_trials()}}, a simulation \code{data.frame}, or a list of either form. Named list elements identify scenarios; a single data frame can identify scenarios in a \code{scenario} column. Grouped and rowwise data frames are not supported. Use \code{\link[dplyr:group_by]{dplyr::ungroup()}} on the simulation data frame (the \code{sims} component for a complete result) before summarising.}
 
 \item{max_mcse}{\code{NULL} (the default), or a named numeric vector of finite,
 positive values giving the largest acceptable Monte Carlo standard error

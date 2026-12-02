@@ -222,6 +222,46 @@ test_that("calendar summaries retain named scenarios", {
   expect_setequal(unique(out$interim_timing$scenario), c("target", "null"))
 })
 
+test_that("calendar summaries reject grouped inputs", {
+  result <- calendar_test_result()
+  result$sims$scenario <- "target"
+  data <- result$sims
+  expected <- summarise_calendar_time(result)
+
+  for (grouped in list(
+    dplyr::group_by(data, stopping_reason),
+    dplyr::group_by(data, scenario),
+    dplyr::rowwise(data)
+  )) {
+    result$sims <- grouped
+    for (input in list(
+      grouped,
+      result,
+      list(ungrouped = data, grouped = grouped),
+      list(ungrouped = data, grouped = result)
+    )) {
+      expect_error(
+        summarise_calendar_time(input),
+        "Use dplyr::ungroup()",
+        fixed = TRUE
+      )
+    }
+    result$sims <- dplyr::ungroup(result$sims)
+    expect_identical(summarise_calendar_time(result), expected)
+  }
+})
+
+test_that("calendar summaries retain a data frame's scenarios", {
+  data <- calendar_test_result()$sims
+  data$scenario <- c("target", "null", "null")
+  expect_warning(out <- summarise_calendar_time(data), "return_trace = TRUE")
+  overall <- out$trial_duration[out$trial_duration$stopping_reason == "overall", ]
+
+  expect_identical(overall$scenario, c("null", "target"))
+  expect_identical(overall$n_trials, c(2L, 1L))
+  expect_equal(overall$analysis_ready_mean, c(27.5, 20))
+})
+
 test_that("duration remains available when interim traces were not retained", {
   result <- calendar_test_result(include_traces = FALSE)
 

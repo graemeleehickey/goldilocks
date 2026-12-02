@@ -12,10 +12,7 @@
 #' `return_trace = TRUE`. A simulation data frame can also be supplied, but only
 #' the trial-duration table can then be calculated.
 #'
-#' @param data A required complete result returned by [sim_trials()], a
-#'   simulation `data.frame`, or a list of either form. Named list elements
-#'   identify scenarios. Existing `scenario` columns and grouping variables are
-#'   preserved.
+#' @param data A required complete result returned by [sim_trials()], a simulation `data.frame`, or a list of either form. Named list elements identify scenarios; a single data frame can identify scenarios in a `scenario` column. Grouped and rowwise data frames are not supported. Use [dplyr::ungroup()] on the simulation data frame (the `sims` component for a complete result) before summarising.
 #'
 #' @return An object of class `goldilocks_calendar_summary`, containing two wide
 #'   data frames:
@@ -111,10 +108,8 @@ summarise_calendar_time <- function(data) {
     sims$decision_time <- derived_decision_time
   }
 
-  group_columns <- unique(c(normalized$group_vars, "scenario"))
-  group_columns <- group_columns[group_columns %in% names(sims)]
   counts <- sims |>
-    dplyr::group_by(!!!rlang::syms(group_columns)) |>
+    dplyr::group_by(.data$scenario) |>
     dplyr::summarise(
       .calendar_n_requested = simulation_summary_denominator(
         .data$.goldilocks_requested
@@ -122,15 +117,13 @@ summarise_calendar_time <- function(data) {
       .calendar_n_analyzed = dplyr::n(),
       .groups = "drop"
     )
-  sims <- dplyr::left_join(sims, counts, by = group_columns)
+  sims <- dplyr::left_join(sims, counts, by = "scenario")
 
   overall <- sims
   overall$stopping_reason <- "overall"
   duration_data <- dplyr::bind_rows(sims, overall)
   duration <- duration_data |>
-    dplyr::group_by(
-      !!!rlang::syms(c(group_columns, "stopping_reason"))
-    ) |>
+    dplyr::group_by(.data$scenario, .data$stopping_reason) |>
     dplyr::summarise(
       n_requested = dplyr::first(.data$.calendar_n_requested),
       n_analyzed = dplyr::first(.data$.calendar_n_analyzed),
@@ -215,7 +208,7 @@ summarise_calendar_time <- function(data) {
     do.call(
       order,
       duration[c(
-        group_columns,
+        "scenario",
         "stopping_reason"
       )]
     ),

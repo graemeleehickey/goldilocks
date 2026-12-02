@@ -328,7 +328,7 @@ test_that("summarise_sims retains named full-result scenarios", {
   )
 })
 
-test_that("summarise_sims retains grouped identifiers", {
+test_that("summarise_sims retains scenarios and rejects grouped inputs", {
   data <- data.frame(
     cohort = rep(c("A", "B"), each = 2),
     scenario = rep(c("null", "target"), 2),
@@ -337,19 +337,39 @@ test_that("summarise_sims retains grouped identifiers", {
     prob_threshold = rep(0.95, 4),
     stop_expected_success = c(FALSE, TRUE, FALSE, TRUE),
     N_enrolled = c(10, 20, 15, 20)
-  ) |>
-    dplyr::group_by(cohort)
+  )
 
   out <- summarise_sims(data)
 
-  expect_true(all(c("cohort", "scenario") %in% names(out)))
-  expect_equal(nrow(out), 4L)
-  expect_setequal(out$cohort, c("A", "B"))
+  expect_false("cohort" %in% names(out))
+  expect_equal(nrow(out), 2L)
   expect_setequal(out$scenario, c("null", "target"))
-  expect_identical(out$n_used, rep(1L, 4))
+  expect_identical(out$n_used, c(2L, 2L))
+  expect_equal(out$power, c(0, 1))
   expect_true(all(is.finite(out$power_mc_lower)))
   expect_true(all(is.finite(out$power_mc_upper)))
-  expect_true(all(is.na(out$mean_N_mcse)))
+  expect_equal(out$mean_N_mcse, c(2.5, 0))
+
+  result <- list(sims = data, call = quote(sim_trials(N_trials = 4)))
+  expected <- summarise_sims(result)
+  expect_identical(expected$n_failed, 0L)
+  for (grouped in list(
+    dplyr::group_by(data, cohort),
+    dplyr::group_by(data, scenario),
+    dplyr::rowwise(data)
+  )) {
+    result$sims <- grouped
+    for (input in list(
+      grouped,
+      result,
+      list(ungrouped = data, grouped = grouped),
+      list(ungrouped = data, grouped = result)
+    )) {
+      expect_error(summarise_sims(input), "Use dplyr::ungroup()", fixed = TRUE)
+    }
+    result$sims <- dplyr::ungroup(result$sims)
+    expect_identical(summarise_sims(result), expected)
+  }
 })
 
 test_that("summarise_sims reports failures separately from estimand denominators", {
