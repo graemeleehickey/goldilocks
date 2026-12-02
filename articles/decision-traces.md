@@ -1,4 +1,4 @@
-# Inspecting adaptive decision paths
+# Inspecting interim decisions
 
 ``` r
 
@@ -179,7 +179,7 @@ rates, the plot instead labels the time at which expected cumulative
 enrollment reaches the milestone. Supplying `seed` makes the displayed
 enrollment trajectories reproducible.
 
-## Plotting the interim decision path
+## Plotting the interim decision history
 
 ``` r
 
@@ -196,12 +196,12 @@ visible as ordinary R warnings.
 
 ## Summarizing many simulated trials
 
-Interim histories are intended for examining individual trial paths. By
-default,
+Interim histories are intended for examining individual trials’
+decisions. By default,
 [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
 retains the trial-level outcomes needed to estimate operating
-characteristics. Set `return_trace = TRUE` to retain the interim paths
-as well.
+characteristics. Set `return_trace = TRUE` to retain their interim
+histories as well.
 [`plot_sim_stopping()`](https://graemeleehickey.github.io/goldilocks/reference/plot_sim_stopping.md)
 summarizes where and why enrollment stopped through marginal,
 conditional, cumulative, or flowchart views, while
@@ -248,7 +248,7 @@ plot_sim_decisions(sims)
 The three simulation plotting functions answer different questions.
 [`plot_sim_stopping()`](https://graemeleehickey.github.io/goldilocks/reference/plot_sim_stopping.md)
 describes the terminal sample-size distribution and can re-express the
-same stopping paths conditionally, cumulatively, or as a flow;
+same stopping outcomes conditionally, cumulatively, or as a flow;
 [`plot_sim_decisions()`](https://graemeleehickey.github.io/goldilocks/reference/plot_sim_decisions.md)
 explains how interim predictive probabilities produced those decisions.
 To compare operating characteristics across a grid of true treatment

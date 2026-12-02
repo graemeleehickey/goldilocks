@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Inspecting adaptive decision paths • goldilocks</title>
+<title>Inspecting interim decisions • goldilocks</title>
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<script src="../extra.js"></script><meta property="og:title" content="Inspecting adaptive decision paths">
+<script src="../extra.js"></script><meta property="og:title" content="Inspecting interim decisions">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -60,7 +60,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Inspecting adaptive decision paths</h1>
+      <h1>Inspecting interim decisions</h1>
                         <h4 data-toc-skip class="author">Graeme L.
 Hickey</h4>
             
@@ -236,7 +236,7 @@ Supplying <code>seed</code> makes the displayed enrollment trajectories
 reproducible.</p>
 </div>
 <div class="section level2">
-<h2 id="plotting-the-interim-decision-path">Plotting the interim decision path<a class="anchor" aria-label="anchor" href="#plotting-the-interim-decision-path"></a>
+<h2 id="plotting-the-interim-decision-history">Plotting the interim decision history<a class="anchor" aria-label="anchor" href="#plotting-the-interim-decision-history"></a>
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_trial_trace.html">plot_trial_trace</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span></code></pre></div>
@@ -250,16 +250,16 @@ and remain visible as ordinary R warnings.</p>
 <div class="section level2">
 <h2 id="summarizing-many-simulated-trials">Summarizing many simulated trials<a class="anchor" aria-label="anchor" href="#summarizing-many-simulated-trials"></a>
 </h2>
-<p>Interim histories are intended for examining individual trial paths.
-By default, <code><a href="../reference/sim_trials.html">sim_trials()</a></code> retains the trial-level outcomes
-needed to estimate operating characteristics. Set
-<code>return_trace = TRUE</code> to retain the interim paths as well.
-<code><a href="../reference/plot_sim_stopping.html">plot_sim_stopping()</a></code> summarizes where and why enrollment
-stopped through marginal, conditional, cumulative, or flowchart views,
-while <code><a href="../reference/plot_sim_decisions.html">plot_sim_decisions()</a></code> shows how the two predictive
-probabilities map to the decision regions at each look. Supplying the
-complete traced result ensures that stopping views include reached looks
-at which no trial stopped.</p>
+<p>Interim histories are intended for examining individual trials’
+decisions. By default, <code><a href="../reference/sim_trials.html">sim_trials()</a></code> retains the trial-level
+outcomes needed to estimate operating characteristics. Set
+<code>return_trace = TRUE</code> to retain their interim histories as
+well. <code><a href="../reference/plot_sim_stopping.html">plot_sim_stopping()</a></code> summarizes where and why
+enrollment stopped through marginal, conditional, cumulative, or
+flowchart views, while <code><a href="../reference/plot_sim_decisions.html">plot_sim_decisions()</a></code> shows how the
+two predictive probabilities map to the decision regions at each look.
+Supplying the complete traced result ensures that stopping views include
+reached looks at which no trial stopped.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sims</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_trials.html">sim_trials</a></span><span class="op">(</span></span>
 <span>  hazard_treatment <span class="op">=</span> <span class="va">hazard_treatment</span>,</span>
@@ -294,12 +294,13 @@ at which no trial stopped.</p>
 <span><span class="fu"><a href="../reference/plot_sim_decisions.html">plot_sim_decisions</a></span><span class="op">(</span><span class="va">sims</span><span class="op">)</span></span></code></pre></div>
 <p>The three simulation plotting functions answer different questions.
 <code><a href="../reference/plot_sim_stopping.html">plot_sim_stopping()</a></code> describes the terminal sample-size
-distribution and can re-express the same stopping paths conditionally,
-cumulatively, or as a flow; <code><a href="../reference/plot_sim_decisions.html">plot_sim_decisions()</a></code> explains
-how interim predictive probabilities produced those decisions. To
-compare operating characteristics across a grid of true treatment
-effects, summarize the scenarios together and supply their numeric
-effect values to <code><a href="../reference/plot_sim_ocs.html">plot_sim_ocs()</a></code>:</p>
+distribution and can re-express the same stopping outcomes
+conditionally, cumulatively, or as a flow;
+<code><a href="../reference/plot_sim_decisions.html">plot_sim_decisions()</a></code> explains how interim predictive
+probabilities produced those decisions. To compare operating
+characteristics across a grid of true treatment effects, summarize the
+scenarios together and supply their numeric effect values to
+<code><a href="../reference/plot_sim_ocs.html">plot_sim_ocs()</a></code>:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenario_oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"null"</span> <span class="op">=</span> <span class="va">sims_null</span>,</span>

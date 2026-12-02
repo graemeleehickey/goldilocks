@@ -312,8 +312,8 @@ the piecewise exponential model.
   paths](https://graemeleehickey.github.io/goldilocks/articles/calibrating-stopping-rules.md):
 - [Extending an endpoint from 12 to 18
   months](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-example.md):
-- [Inspecting adaptive decision
-  paths](https://graemeleehickey.github.io/goldilocks/articles/decision-traces.md):
+- [Inspecting interim
+  decisions](https://graemeleehickey.github.io/goldilocks/articles/decision-traces.md):
 
 ### Real trial examples
 
