@@ -70,6 +70,15 @@ Both respect the interim calendar date.
 
 ### Scope and compatibility
 
+- Simplified simulation summaries by removing support for arbitrary
+  grouping. Use
+  [`dplyr::ungroup()`](https://dplyr.tidyverse.org/reference/group_by.html)
+  before calling
+  [`summarise_sims()`](https://graemeleehickey.github.io/goldilocks/reference/summarise_sims.md)
+  or
+  [`summarise_calendar_time()`](https://graemeleehickey.github.io/goldilocks/reference/summarise_calendar_time.md).
+  Comparisons between scenarios and calendar-time summaries by stopping
+  reason remain available.
 - [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
   and
   [`sim_trial_data()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial_data.md)

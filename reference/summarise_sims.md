@@ -17,8 +17,12 @@ summarise_sims(data, max_mcse = NULL)
   A required complete result returned by
   [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md),
   a simulation `data.frame`, or a list of either form. Named list
-  elements identify scenarios. Existing `scenario` columns and grouping
-  variables are preserved.
+  elements identify scenarios; a single data frame can identify
+  scenarios in a `scenario` column. Grouped and rowwise data frames are
+  not supported. Use
+  [`dplyr::ungroup()`](https://dplyr.tidyverse.org/reference/group_by.html)
+  on the simulation data frame (the `sims` component for a complete
+  result) before summarising.
 
 - max_mcse:
 

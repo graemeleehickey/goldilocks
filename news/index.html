@@ -62,7 +62,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="scope-and-compatibility-1-1-0">Scope and compatibility<a class="anchor" aria-label="anchor" href="#scope-and-compatibility-1-1-0"></a></h3>
-<ul><li>
+<ul><li>Simplified simulation summaries by removing support for arbitrary grouping. Use <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">dplyr::ungroup()</a></code> before calling <code><a href="../reference/summarise_sims.html">summarise_sims()</a></code> or <code><a href="../reference/summarise_calendar_time.html">summarise_calendar_time()</a></code>. Comparisons between scenarios and calendar-time summaries by stopping reason remain available.</li>
+<li>
 <code><a href="../reference/sim_trial.html">sim_trial()</a></code> and <code><a href="../reference/sim_trial_data.html">sim_trial_data()</a></code> are the preferred names for simulating one adaptive trial and generating participant-level trial data, respectively. <code><a href="../reference/sim_trial.html">survival_adapt()</a></code> and <code><a href="../reference/sim_trial_data.html">sim_comp_data()</a></code> remain exported aliases with identical arguments and calculations and no deprecation warnings. Examples, vignettes, and reference links use the new names.</li>
 <li>Internal analysis and prediction functions use consistent names, with <code>comp</code>, <code>post</code>, and <code>cond</code> abbreviating completed, posterior, and conditional. These renames do not change statistical calculations or simulation results.</li>
 <li>
