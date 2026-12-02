@@ -232,6 +232,8 @@
 #'   4. **Continue to enroll** new subjects, or if at maximum sample size,
 #'      proceed to final analysis.
 #'
+#'   Looks with `Fn = 0`, `Sn = 1`, and `Qn = 1` are skipped before predictive calculations and omitted from the returned trace. If every interim look is skipped, `ppp_success` is `NA`, and the trial proceeds to its maximum-sample final analysis.
+#'
 #'   With `Sn = Qn = 1`, both success-stopping rules are disabled. A failed current-cohort prediction then leaves its probability and Monte Carlo diagnostics as `NA`, while a valid maximum-cohort prediction still determines whether to stop for futility or continue. A failed prediction needed for an enabled stopping rule remains an error.
 #'
 #'   The following completed-data analysis methods are available at interim and
@@ -782,6 +784,9 @@ sim_trial <- function(
   ### Evaluate trial at each interim analysis
   ##############################################################################
 
+  # Continue to maximum enrollment unless an active interim rule stops the trial.
+  stage_trial_stopped <- N_total
+  ppp_success <- NA_real_
   # Assign the mutually exclusive interim stopping indicators.
   stop_futility <- 0
   stop_expected_success <- 0
@@ -800,6 +805,10 @@ sim_trial <- function(
 
   if (N_looks > 1) {
     for (i in 1:(N_looks - 1)) {
+      if (Fn[i] == 0 && Sn[i] == 1 && Qn[i] == 1) {
+        next
+      }
+
       # Analysis at the `analysis_at_enrollnumber` look (not incl. final look)
       # Indicators for subject type:
       # - subject_enrolled:        subject has data present in the current look
@@ -899,13 +908,6 @@ sim_trial <- function(
         break # No further SS looks
       }
     }
-  } else {
-    # Assigning stage trial stopped given no interim look
-    stage_trial_stopped <- N_total
-    stop_futility <- 0
-    stop_expected_success <- 0
-    stop_immediate_success <- 0
-    ppp_success <- NA
   }
 
   ##############################################################################

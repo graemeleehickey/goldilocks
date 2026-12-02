@@ -23,6 +23,61 @@ horizon_test_schedule <- function() {
   data.frame(N = c(40, 60), horizon = c(12, 18))
 }
 
+test_that("direct horizon simulations skip fully disabled interim looks", {
+  args <- horizon_test_args(
+    hazard_treatment = c(.04, .04), hazard_control = c(.07, .07),
+    cutpoints = 6, lambda = 5,
+    endpoint_schedule = data.frame(N = c(20, 60), horizon = c(12, 18)),
+    N_impute = 5, seed = 123, empty_interval = "error", backend = "sequential"
+  )
+  paths <- suppressWarnings(do.call(sim_horizon_paths, args))
+  expect_true(any(paths$failures$look == 1))
+  original <- horizon_interim_evidence
+  fitted_looks <- integer()
+  local_mocked_bindings(horizon_interim_evidence = function(data, config, look, n) {
+    fitted_looks <<- c(fitted_looks, look)
+    original(data, config, look, n)
+  })
+  cases <- list(
+    first_disabled = list(Fn = c(0, .05), Sn = c(1, .9), Qn = 1),
+    all_disabled = list(Fn = 0, Sn = 1, Qn = 1),
+    last_disabled = list(Fn = 0, Sn = c(.9, 1), Qn = 1, prob_ha = 1)
+  )
+  for (name in names(cases)) {
+    if (name == "last_disabled") {
+      args$empty_interval <- "prior"
+      paths <- do.call(sim_horizon_paths, args)
+    }
+    rules <- cases[[name]]
+    active <- rep_len(rules$Fn, 2) > 0 | rep_len(rules$Sn, 2) < 1
+    for (return_trace in c(FALSE, TRUE)) {
+      rules$return_trace <- return_trace
+      fitted_looks <- integer()
+      direct <- do.call(sim_horizon_trials, c(args, rules))
+      replay <- do.call(apply_horizon_rules, c(list(
+        paths = paths, endpoint_schedule = args$endpoint_schedule
+      ), rules))
+      expect_identical(direct$sims, replay$sims)
+      expect_equal(nrow(direct$failures), 0L)
+      expect_equal(nrow(direct$calculation_failures), 0L)
+      expect_setequal(fitted_looks, which(active))
+      if (return_trace) {
+        expect_identical(direct$traces, replay$traces)
+        expect_equal(direct$traces$look, rep(which(active), args$N_trials))
+      }
+      if (!any(active)) {
+        expect_true(all(is.na(direct$sims$ppp_success)))
+        expect_true(all(direct$sims$N_enrolled == args$N_total))
+      }
+    }
+  }
+  args$empty_interval <- "error"
+  expect_error(
+    suppressWarnings(do.call(sim_horizon_trials, c(args, list(Fn = 0, Sn = .9)))),
+    class = "goldilocks_all_trials_failed"
+  )
+})
+
 test_that("futility-only horizon simulations retain sparse-event trials", {
   args <- horizon_test_args(
     hazard_treatment = .01, hazard_control = .01, N_total = 100,

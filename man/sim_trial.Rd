@@ -470,6 +470,8 @@ order:
 proceed to final analysis.
 }
 
+Looks with \code{Fn = 0}, \code{Sn = 1}, and \code{Qn = 1} are skipped before predictive calculations and omitted from the returned trace. If every interim look is skipped, \code{ppp_success} is \code{NA}, and the trial proceeds to its maximum-sample final analysis.
+
 With \code{Sn = Qn = 1}, both success-stopping rules are disabled. A failed current-cohort prediction then leaves its probability and Monte Carlo diagnostics as \code{NA}, while a valid maximum-cohort prediction still determines whether to stop for futility or continue. A failed prediction needed for an enabled stopping rule remains an error.
 
 The following completed-data analysis methods are available at interim and

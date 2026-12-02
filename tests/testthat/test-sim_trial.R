@@ -1162,7 +1162,7 @@ test_that("sim_trial reports arm-specific prior and posterior diagnostics", {
     ),
     alternative = "less",
     Fn = 0,
-    Sn = 1,
+    Sn = .9,
     N_impute = 2,
     N_mcmc = 2,
     method = "bayes-surv",
@@ -1450,12 +1450,10 @@ test_that("sim_trial applies Qn separately at each interim look", {
 
   expect_identical(
     out$trace$decision,
-    c(
-      "continue",
-      "stop_immediate_success"
-    )
+    "stop_immediate_success"
   )
-  expect_identical(out$trace$immediate_success_threshold, c(1, 0))
+  expect_equal(out$trace$look, 2)
+  expect_identical(out$trace$immediate_success_threshold, 0)
   expect_identical(attr(out, "decision_design")$Qn, c(1, 0))
 })
 

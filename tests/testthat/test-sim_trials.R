@@ -1,3 +1,57 @@
+test_that("ordinary simulations skip fully disabled interim looks", {
+  args <- list(
+    hazard_treatment = c(.04, .04), hazard_control = c(.07, .07),
+    cutpoints = 6, N_total = 80, lambda = 5, interim_look = c(20, 60),
+    end_of_study = 18, method = "bayes-bin", bin_method = "quadrature",
+    alternative = "less", N_impute = 5, N_trials = 2, seed = 123,
+    empty_interval = "error", backend = "sequential", Qn = 1
+  )
+  original <- evaluate_interim_decision
+  fitted_looks <- integer()
+  local_mocked_bindings(evaluate_interim_decision = function(..., look) {
+    fitted_looks <<- c(fitted_looks, look)
+    original(..., look = look)
+  })
+  cases <- list(
+    first_disabled = list(Fn = c(0, .05), Sn = c(1, .9)),
+    all_disabled = list(Fn = 0, Sn = 1),
+    last_disabled = list(Fn = 0, Sn = c(.9, 1))
+  )
+  for (name in names(cases)) {
+    full <- c(args, cases[[name]])
+    if (name == "last_disabled") {
+      full$empty_interval <- "prior"
+      full$prob_ha <- 1 # Ensure the first, active look continues.
+    }
+    active <- rep_len(full$Fn, 2) > 0 | rep_len(full$Sn, 2) < 1
+    reduced <- full
+    reduced$interim_look <- if (any(active)) full$interim_look[active] else NULL
+    reduced$Fn <- rep_len(full$Fn, 2)[active]
+    reduced$Sn <- rep_len(full$Sn, 2)[active]
+    reference <- do.call(sim_trials, reduced)
+
+    for (return_trace in c(FALSE, TRUE)) {
+      fitted_looks <- integer()
+      out <- do.call(sim_trials, c(full, list(return_trace = return_trace)))
+      # Compare outcomes; the retained schedules intentionally differ.
+      expect_identical(lapply(out$sims, identity), lapply(reference$sims, identity))
+      expect_equal(nrow(out$failures), 0L)
+      expect_equal(fitted_looks, rep(which(active), args$N_trials))
+      if (return_trace) {
+        expect_equal(out$traces$look, rep(which(active), args$N_trials))
+      }
+      if (!any(active)) {
+        expect_true(all(is.na(out$sims$ppp_success)))
+        expect_true(all(out$sims$N_enrolled == args$N_total))
+      }
+    }
+  }
+  expect_error(
+    do.call(sim_trials, c(args, list(Fn = 0, Sn = .9))),
+    "zero subjects"
+  )
+})
+
 test_that("ordinary futility-only simulations retain sparse-event trials", {
   args <- list(
     hazard_treatment = .01, hazard_control = .01, N_total = 100,

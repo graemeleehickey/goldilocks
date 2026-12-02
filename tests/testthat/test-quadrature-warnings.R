@@ -226,9 +226,10 @@ test_that("checks are silent for regular quadrature and other binary methods", {
 })
 
 test_that("sim_trials warns once per run and does not alter outcomes or RNG", {
+  # Keep predictive calculations active while preventing interim stopping.
   args <- c(
     quadrature_warning_args(),
-    list(Fn = 0, Sn = 1, return_trace = TRUE)
+    list(Fn = 0, Sn = .9, prob_ha = 1, return_trace = TRUE)
   )
   set.seed(194)
   rng <- .Random.seed
@@ -266,7 +267,8 @@ test_that("individual trial and observed-interim calls collect imputation warnin
   args <- quadrature_warning_args()
   args[c("N_trials", "seed", "backend")] <- NULL
   args$Fn <- 0
-  args$Sn <- 1
+  args$Sn <- .9
+  args$prob_ha <- 1
   for (traced in c(FALSE, TRUE)) {
     args$return_trace <- traced
     set.seed(441)
@@ -383,7 +385,8 @@ test_that("parallel workers return one combined warning to the caller", {
     args <- quadrature_warning_args()
     if (identical(simulate, sim_trials)) {
       args$Fn <- 0
-      args$Sn <- 1
+      args$Sn <- .9
+      args$prob_ha <- 1
     } else if (identical(simulate, sim_horizon_paths)) {
       args[c("interim_look", "end_of_study")] <- NULL
       args$endpoint_schedule <- data.frame(N = c(20, 30), horizon = c(12, 18))
@@ -413,7 +416,7 @@ test_that("a later analysis error does not lose earlier diagnostic warnings", {
   local_mocked_bindings(analyse_final = function(...) {
     stop("final analysis failed")
   })
-  args <- c(quadrature_warning_args(), list(Fn = 0, Sn = 1))
+  args <- c(quadrature_warning_args(), list(Fn = 0, Sn = .9, prob_ha = 1))
   actual <- collect_quadrature_warnings(tryCatch(
     do.call(sim_trials, args),
     error = identity

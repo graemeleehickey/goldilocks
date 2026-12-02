@@ -270,8 +270,12 @@ simulate_horizon_path <- function(
     n <- cohorts[i]
     if (i <= length(looks)) {
       evidence <- vector("list", length(horizons))
+      disabled <- !is.null(schedule) && rules$Fn[i] == 0 &&
+        rules$Sn[i] == 1 && rules$Qn[i] == 1
       needed <- if (is.null(schedule)) {
         seq_along(horizons)
+      } else if (disabled) {
+        integer()
       } else {
         unique(c(match(schedule$horizon[i], horizons), final_index))
       }
@@ -305,7 +309,7 @@ simulate_horizon_path <- function(
         evidence[j] <- list(stage$value)
       }
       interims[[i]] <- evidence
-      if (!is.null(schedule) && !stopped) {
+      if (!is.null(schedule) && !stopped && !disabled) {
         combined <- combine_horizon_evidence(
           evidence[[match(schedule$horizon[i], horizons)]],
           evidence[[final_index]],

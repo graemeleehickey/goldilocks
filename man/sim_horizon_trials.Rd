@@ -223,6 +223,8 @@ Simulates only reached interim looks under a prespecified schedule, using separa
 \details{
 At a 12-month look with an eventual 18-month final endpoint, success imputation is fitted only to available data through month 12; futility imputation is fitted to available data through month 18. Both respect the look's calendar date. The schedule changes only if the trial reaches the corresponding look. It is not selected using interim outcomes.
 
+Looks with \code{Fn = 0}, \code{Sn = 1}, and \code{Qn = 1} are skipped before predictive calculations and omitted from the returned trace. If every interim look is skipped, \code{ppp_success} is \code{NA}, and the trial proceeds to its maximum-sample final analysis.
+
 Later interim calculations are skipped after a stop. The selected cohort's final analysis and the maximum-\eqn{N} final analysis are retained, including the counterfactual futility comparison. For the same seed, set of horizons, and other simulation settings, results agree with \code{\link[=sim_horizon_paths]{sim_horizon_paths()}} followed by \code{\link[=apply_horizon_rules]{apply_horizon_rules()}}. Event-time imputation, dropout interpretation, horizon-specific analysis settings, and the endpoint lock after a stop are described in \code{\link[=sim_horizon_paths]{sim_horizon_paths()}}.
 }
 \examples{
