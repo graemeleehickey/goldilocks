@@ -111,6 +111,11 @@ Looks with `Fn = 0`, `Sn = 1`, and `Qn = 1` are skipped and omitted from
 the returned trace, as in
 [`apply_stopping_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_stopping_rules.md).
 
+With `Sn = Qn = 1`, a failed current-cohort prediction is optional: its
+probability and Monte Carlo diagnostics are `NA`, while a valid
+maximum-cohort prediction still determines whether to stop for futility
+or continue.
+
 Under a generating scenario where every endpoint null hypothesis is
 true, the fraction of trials declaring success at any selected endpoint
 estimates the overall type I error. Calibrate the schedule and

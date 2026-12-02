@@ -389,6 +389,12 @@ probability is strictly less than `Fn`. Set `Fn = 0` or `NULL` to
 disable futility. Exact one-sided Monte Carlo bounds are returned as
 diagnostics and do not drive any decision.
 
+With `Sn = Qn = 1`, both success-stopping rules are disabled. A failed
+current-cohort prediction then leaves its probability and Monte Carlo
+diagnostics as `NA`, while a valid maximum-cohort prediction still
+determines whether to stop for futility or continue. A failed prediction
+needed for an enabled stopping rule remains an error.
+
 The function requires treatment assignments to perform the arm-specific
 posterior and completed-data analyses. In a blinded trial, an
 independent unblinded statistician or service should join the treatment

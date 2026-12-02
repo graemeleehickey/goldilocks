@@ -150,6 +150,7 @@ unreached looks, unused maximum-cohort predictions, or optional final
 analyses remain in the saved paths but do not remove an evaluable trial. A missing
 maximum-\(N\) final analysis makes the counterfactual comparison unavailable,
 without invalidating an otherwise known adaptive outcome.</p>
+<p>With <code>Sn = Qn = 1</code>, a failed current-cohort prediction is optional: its probability and Monte Carlo diagnostics are <code>NA</code>, while a valid maximum-cohort prediction still determines whether to stop for futility or continue.</p>
 <p>Candidate results from the same simulated trials are paired by <code>trial</code>. Use paired
 uncertainty calculations for differences; marginal Monte Carlo intervals
 do not describe uncertainty in a difference. Screen candidate rules using one

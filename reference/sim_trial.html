@@ -568,7 +568,8 @@ order:</p><ol><li><p><strong>Stop and declare immediate success</strong> when \(
 <li><p><strong>Stop for futility</strong> when \(P_{n_{max},l} &lt; F_l\).</p></li>
 <li><p><strong>Continue to enroll</strong> new subjects, or if at maximum sample size,
 proceed to final analysis.</p></li>
-</ol><p>The following completed-data analysis methods are available at interim and
+</ol><p>With <code>Sn = Qn = 1</code>, both success-stopping rules are disabled. A failed current-cohort prediction then leaves its probability and Monte Carlo diagnostics as <code>NA</code>, while a valid maximum-cohort prediction still determines whether to stop for futility or continue. A failed prediction needed for an enabled stopping rule remains an error.</p>
+<p>The following completed-data analysis methods are available at interim and
 final analyses:</p><ul><li><p>Log-rank test (<code>method = "logrank"</code>). Each (imputed) dataset with both
 treatment and control arms can be compared using a standard log-rank test.
 The output is a <em>P</em>-value, and there is no treatment effect reported. The

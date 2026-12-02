@@ -597,6 +597,12 @@ order:
 4.  **Continue to enroll** new subjects, or if at maximum sample size,
     proceed to final analysis.
 
+With `Sn = Qn = 1`, both success-stopping rules are disabled. A failed
+current-cohort prediction then leaves its probability and Monte Carlo
+diagnostics as `NA`, while a valid maximum-cohort prediction still
+determines whether to stop for futility or continue. A failed prediction
+needed for an enabled stopping rule remains an error.
+
 The following completed-data analysis methods are available at interim
 and final analyses:
 

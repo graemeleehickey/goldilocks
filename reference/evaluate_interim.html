@@ -383,6 +383,7 @@ declared when the corresponding maximum-sample probability is strictly less
 than <code>Fn</code>. Set <code>Fn = 0</code> or <code>NULL</code> to disable futility. Exact one-sided
 Monte Carlo bounds are returned as diagnostics and do not drive any
 decision.</p>
+<p>With <code>Sn = Qn = 1</code>, both success-stopping rules are disabled. A failed current-cohort prediction then leaves its probability and Monte Carlo diagnostics as <code>NA</code>, while a valid maximum-cohort prediction still determines whether to stop for futility or continue. A failed prediction needed for an enabled stopping rule remains an error.</p>
 <p>The function requires treatment assignments to perform the arm-specific
 posterior and completed-data analyses. In a blinded trial, an independent
 unblinded statistician or service should join the treatment assignments,
