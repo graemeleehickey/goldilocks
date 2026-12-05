@@ -145,6 +145,11 @@ Both respect the interim calendar date.
 
 ### Documentation and verification
 
+- Added an effectiveness-only inspIRE vignette with no dropout or
+  separate early-success analysis. It retains the post-blanking event
+  model and predictive enrollment rules, explicitly documents the
+  simplifications, and includes reproducible simulations and numerical
+  checks.
 - Improved the wording and clarified the examples in the vignettes.
 - Bayesian survival guidance recommends substantially more posterior
   draws for the final application under `empty_interval = "prior"`:

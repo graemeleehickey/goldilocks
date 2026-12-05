@@ -36,6 +36,8 @@
   AF](https://graemeleehickey.github.io/goldilocks/articles/thermocool-af.md):
 - [PROMISE
   II](https://graemeleehickey.github.io/goldilocks/articles/promise-ii.md):
+- [inspIRE: an effectiveness-only
+  example](https://graemeleehickey.github.io/goldilocks/articles/inspire.md):
 
 ### Statistical methods and reproducibility
 
