@@ -1,5 +1,5 @@
 ---
-title: "reMARQable: an efficacy-only example"
+title: "reMARQable"
 author: "Graeme L. Hickey"
 output:
   rmarkdown::html_vignette:
@@ -8,7 +8,7 @@ output:
     lib_dir: libs
     css: libs/vignette.css
 vignette: >
-  %\VignetteIndexEntry{reMARQable: an efficacy-only example}
+  %\VignetteIndexEntry{reMARQable}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
