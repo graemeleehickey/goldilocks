@@ -145,6 +145,11 @@ Both respect the interim calendar date.
 
 ### Documentation and verification
 
+- Added a reMARQable-inspired efficacy-only vignette with post-blanking
+  follow-up and a separate early-success review after enrollment stops.
+  It documents assumed inputs and protocol departures, compares
+  alternative interpretations of the 300-patient boundary, and includes
+  reproducible simulations and numerical checks.
 - Added an effectiveness-only inspIRE vignette with no dropout or
   separate early-success analysis. It retains the post-blanking event
   model and predictive enrollment rules, explicitly documents the

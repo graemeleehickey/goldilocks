@@ -1,4 +1,4 @@
-# inspIRE: an effectiveness-only example
+# inspIRE
 
 ``` r
 

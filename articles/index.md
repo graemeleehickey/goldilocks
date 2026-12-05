@@ -34,10 +34,10 @@
 - [ANTHEM-HFrEF](https://graemeleehickey.github.io/goldilocks/articles/anthem-hfref.md):
 - [ThermoCool
   AF](https://graemeleehickey.github.io/goldilocks/articles/thermocool-af.md):
+- [reMARQable](https://graemeleehickey.github.io/goldilocks/articles/remarqable.md):
 - [PROMISE
   II](https://graemeleehickey.github.io/goldilocks/articles/promise-ii.md):
-- [inspIRE: an effectiveness-only
-  example](https://graemeleehickey.github.io/goldilocks/articles/inspire.md):
+- [inspIRE](https://graemeleehickey.github.io/goldilocks/articles/inspire.md):
 
 ### Statistical methods and reproducibility
 
