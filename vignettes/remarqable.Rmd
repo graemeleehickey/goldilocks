@@ -109,17 +109,61 @@ knitr::kable(data.frame(
 ), digits = 2, caption = "Table 2. Efficacy-only enrollment rules; the n = 300 boundary is an explicit assumption.")
 ```
 
-The protocol table assigns both 0.95 and 0.90 to the 300-patient look. The main example selects **0.95 at n=300**; a sensitivity analysis selects 0.90. Expected success takes priority over futility, and equality crosses neither boundary.
+The protocol table assigns both 0.95 and 0.90 to the 300-patient look. The main example selects **0.95 at n=300**; a sensitivity analysis selects 0.90. Figure 1 uses $S_n$ from Table 2. Expected success takes priority over futility, and equality crosses no decision boundary.
 
-The modeled sequence is:
+```{r decision-flow, echo = FALSE, message = FALSE, out.width = "100%"}
+DiagrammeR::grViz("
+digraph remarqable_decisions {
+  graph [rankdir = TB, bgcolor = transparent, ranksep = 0.34, nodesep = 0.30]
+  node [shape = box, style = 'rounded,filled', fillcolor = '#F5F7F8',
+        color = '#52616B', fontname = Helvetica, fontsize = 13,
+        margin = '0.12,0.09', penwidth = 1.1]
+  edge [color = '#52616B', fontname = Helvetica, fontsize = 11, arrowsize = 0.7]
 
-1. At an enrollment look, stop accrual for expected efficacy success if $PP_n>S_n$; otherwise, stop for futility if $PP_{500}<0.05$; otherwise, continue.
-2. If accrual stops for expected success, or reaches 500, assess the same cohort **16 weeks later**. Declare early efficacy success if its updated predictive probability exceeds 0.99.
-3. If that review does not declare success, retain the selected cohort and finish follow-up. Apply the completed-data posterior criterion after the last patient reaches 52 weeks from enrollment.
+  look [label = 'Enrollment look\nn = 250, 300, 350, 400, or 450']
+  promising [shape = diamond, style = filled, fillcolor = '#E8F2F5',
+             label = 'PP(n) > S(n)?']
+  stop_promising [label = 'Stop enrollment\nExpected efficacy success', fillcolor = '#E8F2F5']
+  futile [shape = diamond, style = filled, fillcolor = '#E8F2F5',
+          label = 'PP(500) < 0.05?']
+  stop_futile [label = 'Stop enrollment\nBinding futility\nNo later success claim', fillcolor = '#FFF2DF']
+  continue [label = 'Continue enrollment']
+  maximum [label = 'Reach maximum\nn = 500']
+  review [label = 'Keep the selected cohort\nReview 16 weeks after enrollment ends']
+  early [shape = diamond, style = filled, fillcolor = '#E8F2F5',
+         label = 'Updated PP(n)\n> 0.99?']
+  claim [label = 'Declare early efficacy success', fillcolor = '#E5F2EA']
+  followup [label = 'Keep the selected cohort\nComplete 52 weeks per participant']
+  final [shape = diamond, style = filled, fillcolor = '#E8F2F5',
+         label = 'Final posterior\nq(D) > 0.980?']
+  success [label = 'Efficacy established', fillcolor = '#E5F2EA']
+  failure [label = 'Efficacy not established', fillcolor = '#FFF2DF']
+  finish [label = 'Complete planned follow-up\nDecision unchanged', style = 'rounded,filled,dashed']
 
-The 16-week delay and 0.99 threshold follow the planned early-success review [1]. Applying them to efficacy alone changes their interpretation. In particular, `Qn = 0.99` is **not** applied at the enrollment looks. The helper performs the delayed review explicitly because `sim_trial()` does not insert a review after accrual has stopped.
+  look -> promising
+  promising -> stop_promising [label = 'Yes']
+  promising -> futile [label = 'No']
+  futile -> stop_futile [label = 'Yes']
+  futile -> continue [label = 'No']
+  continue -> look [label = 'Before n = 450:\nnext look', constraint = false]
+  continue -> maximum [label = 'After n = 450']
+  stop_promising -> review
+  maximum -> review
+  review -> early
+  early -> claim [label = 'Yes']
+  early -> followup [label = 'No']
+  followup -> final
+  final -> success [label = 'Yes']
+  final -> failure [label = 'No']
+  stop_futile -> finish [style = dashed]
+  claim -> finish [style = dashed]
+}
+", width = "100%", height = "1100px")
+```
 
-Futility is binding in this example: it prevents any later success claim. This is an explicit convention where the protocol does not fully describe subsequent decision-making. An early success claim remains a success even if the completed-data posterior later falls below 0.980. Decision time and completion of follow-up are reported separately.
+<p class="caption">Figure 1. Decision flow for the main efficacy-only reMARQable example. Dashed arrows indicate continued follow-up after a decision, without reconsidering that decision.</p>
+
+The delayed review uses the planned 16-week delay and 0.99 threshold [1], applied here to efficacy alone. `Qn = 0.99` is used only at that review, which `sim_trial()` does not insert automatically. An unsuccessful review does not restart enrollment. Futility is binding by assumption; an early claim remains a success even if the final posterior criterion is not met. Follow-up continues in either case.
 
 ## Assumptions used to generate trials
 
@@ -162,7 +206,7 @@ hazard
 exp(-sum(hazard * c(2, 6, 31)))
 ```
 
-```{r generating-curves, echo=FALSE, fig.cap="Figure 1. Assumed efficacy survival after blanking. Both generating patterns have 55% endpoint efficacy."}
+```{r generating-curves, echo=FALSE, fig.cap="Figure 2. Assumed efficacy survival after blanking. Both generating patterns have 55% endpoint efficacy."}
 time <- seq(0, 39, length.out = 250)
 survival_curve <- function(hazard) {
   exp(-vapply(time, function(t) sum(hazard * pmax(0, pmin(t, c(2, 8, 39)) - c(0, 2, 8))), numeric(1)))
@@ -230,7 +274,7 @@ knitr::kable(data.frame(
 ), digits = 3, caption = "Table 5. Main scenarios. Success includes an early claim or a passing final analysis, except after binding futility.")
 ```
 
-```{r stopping-plot, echo=FALSE, fig.cap="Figure 2. Reasons for ending enrollment in the main scenarios. An early efficacy claim occurs at a later review and is not an enrollment-stopping category."}
+```{r stopping-plot, echo=FALSE, fig.cap="Figure 3. Reasons for ending enrollment in the main scenarios. An early efficacy claim occurs at a later review and is not an enrollment-stopping category."}
 probabilities <- t(as.matrix(primary[c("promising", "futile", "maximum")]))
 colnames(probabilities) <- paste0(100 * primary$efficacy_treatment, "%")
 barplot(probabilities, col = c("#176B87", "#B66A18", "#BBC4CA"),

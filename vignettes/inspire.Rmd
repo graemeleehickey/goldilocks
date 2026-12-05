@@ -121,15 +121,52 @@ $$
 
 For each predictive draw, one hazard vector is shared across all participants. Conditional on that draw, a participant event-free through $q$ weeks has remaining failure probability $1-\exp\{-[H(39)-H(q)]\}$. The helper samples the missing binary outcomes directly. Participants within blanking and future participants have $q=0$. This Bernoulli calculation has the same completed-binary-outcome distribution as simulating conditional event times; no dropout times are generated.
 
-Let $PP_n$ be the proportion of predictive completed datasets that meet the final effectiveness criterion with the current cohort. Let $PP_{330}$ use that cohort plus the additional participants needed to reach 330. At each look:
+Let $PP_n$ be the proportion of predictive completed datasets that meet the final effectiveness criterion with the current cohort. Let $PP_{330}$ use that cohort plus the additional participants needed to reach 330. Figure 1 shows the implemented decision sequence; equality crosses neither enrollment boundary.
 
-1. Stop enrollment for a promising result if $PP_n>0.90$.
-2. Otherwise, stop enrollment for futility if $PP_{330}<0.025$.
-3. Otherwise, continue enrollment to the next look or the maximum sample size.
+```{r decision-flow, echo = FALSE, message = FALSE, out.width = "100%"}
+DiagrammeR::grViz("
+digraph inspire_decisions {
+  graph [rankdir = TB, bgcolor = transparent, ranksep = 0.34, nodesep = 0.30]
+  node [shape = box, style = 'rounded,filled', fillcolor = '#F5F7F8',
+        color = '#52616B', fontname = Helvetica, fontsize = 13,
+        margin = '0.12,0.09', penwidth = 1.1]
+  edge [color = '#52616B', fontname = Helvetica, fontsize = 11, arrowsize = 0.7]
 
-Equality does not cross a boundary. Both rules are treated as **enrollment-stopping rules**: the final endpoint is evaluated after follow-up even following a futile enrollment stop. This interpretation follows the SAP's description of stopping enrollment [2]. It differs from `sim_trial()`'s binding futility rule, which counts such a stop as final failure. The helper records the enrollment decision and final result separately.
+  look [label = 'Enrollment look\nn = 180 or 255']
+  promising [shape = diamond, style = filled, fillcolor = '#E8F2F5',
+             label = 'PP(n) > 0.90?']
+  stop_promising [label = 'Stop enrollment\nPromising result', fillcolor = '#E8F2F5']
+  futile [shape = diamond, style = filled, fillcolor = '#E8F2F5',
+          label = 'PP(330) < 0.025?']
+  stop_futile [label = 'Stop enrollment\nFutile result', fillcolor = '#FFF2DF']
+  continue [label = 'Continue enrollment']
+  maximum [label = 'Reach maximum\nn = 330']
+  followup [label = 'Keep the selected cohort\nComplete 52 weeks per participant']
+  final [shape = diamond, style = filled, fillcolor = '#E8F2F5',
+         label = 'Final posterior\nPr(pE > 0.50 | data)\n> 0.9775?']
+  success [label = 'Effectiveness established', fillcolor = '#E5F2EA']
+  failure [label = 'Effectiveness not established', fillcolor = '#FFF2DF']
 
-There is no immediate-success decision. In package terminology `Qn = 1` disables that option. The actual trial's separate early-success analysis used a survival posterior and a follow-up requirement [2,3]; it cannot be represented simply by substituting its posterior threshold for `Qn`.
+  look -> promising
+  promising -> stop_promising [label = 'Yes']
+  promising -> futile [label = 'No']
+  futile -> stop_futile [label = 'Yes']
+  futile -> continue [label = 'No']
+  continue -> look [label = 'After n = 180:\nnext look at 255', constraint = false]
+  continue -> maximum [label = 'After n = 255']
+  stop_promising -> followup
+  stop_futile -> followup
+  maximum -> followup
+  followup -> final
+  final -> success [label = 'Yes']
+  final -> failure [label = 'No']
+}
+", width = "100%", height = "800px")
+```
+
+<p class="caption">Figure 1. Decision flow for the simplified effectiveness-only inspIRE example. Both interim rules stop enrollment; all selected cohorts proceed to final inference after follow-up.</p>
+
+Final inference after a futile enrollment stop follows the SAP's description of stopping enrollment [2]. It differs from `sim_trial()`'s binding futility rule, which counts that stop as final failure. There is no immediate-success decision (`Qn = 1`); the actual trial's separate early-success analysis is omitted [2,3].
 
 ```{r interim-example}
 set.seed(62)
@@ -177,7 +214,7 @@ knitr::kable(data.frame(
 ), digits = 4, caption = "Table 4. Enrollment probabilities and final success after a futile enrollment stop.")
 ```
 
-```{r power-and-enrollment, echo = FALSE, fig.cap = "Figure 1. Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level, not a calibrated guarantee."}
+```{r power-and-enrollment, echo = FALSE, fig.cap = "Figure 2. Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level, not a calibrated guarantee."}
 old <- par(mfrow = c(1, 2), mar = c(4.3, 4.4, 1, 1), mgp = c(2.6, .7, 0))
 plot(summary$effectiveness, summary$rejection, type = "b", pch = 19,
      col = "#176B82", ylim = c(0, 1), xlab = "True effectiveness",
