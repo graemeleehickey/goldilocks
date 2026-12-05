@@ -31,6 +31,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## Documentation and verification
 
+* Added a reMARQable-inspired efficacy-only vignette with post-blanking follow-up and a separate early-success review after enrollment stops. It documents assumed inputs and protocol departures, compares alternative interpretations of the 300-patient boundary, and includes reproducible simulations and numerical checks.
 * Added an effectiveness-only inspIRE vignette with no dropout or separate early-success analysis. It retains the post-blanking event model and predictive enrollment rules, explicitly documents the simplifications, and includes reproducible simulations and numerical checks.
 * Improved the wording and clarified the examples in the vignettes.
 * Bayesian survival guidance recommends substantially more posterior draws for the final application under `empty_interval = "prior"`: 50,000 as a starting point, with a larger prespecified budget, such as 500,000, near the success threshold. Help pages and vignettes explain Monte Carlo precision at thresholds 0.95 and 0.975, the shared interim computation cost, and the illustrative role of small example counts. Tests verify that both `imputed_final` settings use the requested larger draw counts. The default remains 1,000, and analysis methods and interim calculations are unchanged.

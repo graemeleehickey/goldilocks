@@ -1,0 +1,316 @@
+---
+title: "reMARQable: an efficacy-only example"
+author: "Graeme L. Hickey"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    self_contained: false
+    lib_dir: libs
+    css: libs/vignette.css
+vignette: >
+  %\VignetteIndexEntry{reMARQable: an efficacy-only example}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include=FALSE}
+source("shared-vignette-resources.R")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                     fig.height = 4.5, out.width = "100%", dev = "png", dpi = 120)
+```
+
+```{r setup, message=FALSE}
+library(goldilocks)
+source(system.file("examples", "remarqable.R", package = "goldilocks"))
+design <- remarqable_design()
+results <- readRDS("remarqable-results.rds")
+```
+
+This vignette develops an **efficacy-only, reMARQable-inspired design**. It illustrates how predictive imputation can support two distinct decisions: stopping enrollment when the existing cohort is sufficient, and declaring success at a later review while some outcomes remain pending. The simulation is an adaptation with explicit assumptions, rather than a reconstruction of the sponsor's operating characteristics or a calibrated design for clinical use.
+
+reMARQable compared nMARQ with THERMOCOOL catheter ablation in patients with drug-refractory symptomatic paroxysmal atrial fibrillation. The planned design required noninferiority on both efficacy and safety [1]. Here, every predictive decision and success criterion concerns efficacy alone. The later closeout SAP superseded the planned analyses following study termination [2]; the example does not reproduce that closeout analysis or the observed trial results.
+
+## Analysis and time scales
+
+Let $s_T$ and $s_C$ denote the probabilities of efficacy success in the treatment and control arms. On the failure scale used by `goldilocks`, $p_a=1-s_a$, so the efficacy noninferiority hypothesis is
+
+$$
+\begin{aligned}
+H_0 &: p_T-p_C\ge 0.15, \\
+H_1 &: p_T-p_C<0.15.
+\end{aligned}
+$$
+
+For complete outcomes, independent uniform priors give
+
+$$
+p_a\mid y_a,n_a\sim\operatorname{Beta}(1+y_a,1+n_a-y_a),
+$$
+
+where $y_a$ is the number of failures. The example declares completed-data success when
+
+$$
+q(D)=\Pr(p_T-p_C<0.15\mid D)>0.980.
+$$
+
+The margin, Beta priors, and posterior threshold come from protocol Section 11.5.2 [1]. Its prose and displayed inequality differ on equality at 0.980; this example consistently uses the package's strict comparison. Numerical integration evaluates $q$, avoiding a second layer of posterior Monte Carlo sampling.
+
+```{r analysis-settings}
+analysis_settings <- list(
+  method = "bayes-bin", alternative = "less", h0 = 0.15,
+  prior_bin = c(1, 1), bin_method = "quadrature", prob_ha = 0.980
+)
+analysis_settings
+```
+
+All times below are in **weeks**. The example assumes enrollment, randomization, and ablation coincide. A 13-week blanking period is followed by 39 weeks of efficacy observation, giving 52 weeks from enrollment to complete follow-up. This explicitly resolves inconsistent protocol wording: Section 11.5.4 describes weeks 13-52, whereas Section 11.6.3 refers to a 12-week blanking period followed by 39 weeks [1]. No efficacy event or exposure is modeled during blanking. Acute failures, repeat-procedure rules, medication changes, and other clinical endpoint components are not generated separately.
+
+At calendar time $c$, patient $i$ enrolled at $e_i$ contributes at most
+
+$$
+u_i(c)=\min\{39,\max(0,c-e_i-13)\}
+$$
+
+weeks of efficacy follow-up. An observed failure truncates that exposure. Patients still in blanking contribute zero exposure and receive a full predictive outcome when the cohort is completed. They are nevertheless counted toward the enrollment milestone.
+
+## Predictive model
+
+The efficacy model has three intervals after blanking: $(0,2]$, $(2,8]$, and $(8,39]$. The same independent Gamma priors are used in each arm [1, Section 11.5.4]. The second Gamma parameter is interpreted as a **rate**, measured in patient-weeks, consistent with updating by event counts and exposure.
+
+```{r hazard-priors, echo=FALSE}
+knitr::kable(data.frame(
+  `Interval after blanking` = c("0-2 weeks", "2-8 weeks", "8-39 weeks"),
+  Shape = design$prior_surv[1, ], Rate = design$prior_surv[2, ],
+  check.names = FALSE
+), digits = 3, caption = "Table 1. Predictive Gamma priors, after the protocol's fivefold discount.")
+```
+
+With $d_{aj}$ observed failures and $E_{aj}$ patient-weeks in arm $a$ and interval $j$, the update is
+
+$$
+\lambda_{aj}\mid D\sim
+\operatorname{Gamma}(\alpha_j+d_{aj},\beta_j+E_{aj}).
+$$
+
+For each predictive draw, one hazard vector is sampled per arm and shared by that arm's patients. Pending binary outcomes are then sampled conditional on observed event-free exposure; future patients start at zero exposure. Each completed dataset is assessed using the Beta-binomial criterion above. The predictive probability is the **proportion of completed datasets that pass**, rather than their average posterior probability.
+
+The helper stores the largest passing treatment-failure count for each control-failure count and sample size. This is an exact count-based implementation of the specified posterior decision, up to numerical integration tolerance; it does not replace the Beta posterior with a normal approximation. Predictive counts are checked against `evaluate_interim()` using the same efficacy data and priors.
+
+## Enrollment and success decisions
+
+The maximum cohort is 500, with enrollment looks at 250, 300, 350, 400, and 450 [1, Section 11.6]. At each look, $PP_n$ predicts completed-data efficacy success in the current cohort and $PP_{500}$ predicts it after full enrollment.
+
+```{r enrollment-boundaries, echo=FALSE}
+knitr::kable(data.frame(
+  Enrolled = design$interim_look, `Stop enrollment if PPn >` = design$Sn,
+  `Otherwise stop for futility if PP500 <` = design$Fn,
+  check.names = FALSE
+), digits = 2, caption = "Table 2. Efficacy-only enrollment rules; the n = 300 boundary is an explicit assumption.")
+```
+
+The protocol table assigns both 0.95 and 0.90 to the 300-patient look. The main example selects **0.95 at n=300**; a sensitivity analysis selects 0.90. Neither value is presented as a verified correction. Expected success takes priority over futility, and equality crosses neither boundary.
+
+The modeled sequence is:
+
+1. At an enrollment look, stop accrual for expected efficacy success if $PP_n>S_n$; otherwise, stop for futility if $PP_{500}<0.05$; otherwise, continue.
+2. If accrual stops for expected success, or reaches 500, assess the same cohort **16 weeks later**. Declare early efficacy success if its updated predictive probability exceeds 0.99.
+3. If that review does not declare success, retain the selected cohort and finish follow-up. Apply the completed-data posterior criterion after the last patient reaches 52 weeks from enrollment.
+
+The 16-week delay and 0.99 threshold follow the planned early-success review [1]. Applying them to efficacy alone changes their interpretation. In particular, `Qn = 0.99` is **not** applied at the enrollment looks. The helper performs the delayed review explicitly because `sim_trial()` does not insert a review after accrual has stopped.
+
+Futility is binding in this example: it prevents any later success claim. This is an explicit convention where the protocol does not fully describe subsequent decision-making. Follow-up outcomes are still generated for audit. Conversely, an early success claim remains a success even if the completed-data posterior later falls below 0.980. Both the original claim and eventual confirmation are retained. Decision time and completion of follow-up are reported separately.
+
+## Assumptions used to generate trials
+
+The protocol's simulation Appendix A is absent from the public PDF [1]. The following inputs therefore define this example independently. In particular, predictive priors do not uniquely specify the true hazards used to generate trials.
+
+```{r assumptions, echo=FALSE}
+knitr::kable(data.frame(
+  Component = c("Analysis population", "Randomization", "Enrollment",
+                "Control efficacy", "Event-time pattern", "Dropout",
+                "Clinical time", "Early-review eligibility", "Operational timing"),
+  `Example assumption` = c(
+    "Start directly with the randomized efficacy analysis population; no roll-ins or exclusions.",
+    "1:1 allocation in blocks of two; no balancing by site or sex.",
+    "First patient at week zero; subsequent arrivals follow a Poisson process at 5 patients/week.",
+    "55% at the endpoint; the equal-efficacy scenario uses 55% in both arms.",
+    "Piecewise hazards proportional to the predictive prior means, rescaled to the chosen endpoint efficacy.",
+    "None. All retained patients have complete outcomes at final follow-up.",
+    "13 weeks of blanking plus 39 weeks of modeled efficacy observation.",
+    "Review expected-success and maximum-size cohorts; exclude binding-futility cohorts.",
+    "Immediate enrollment decisions, no enrollment overrun, and no data-cleaning delay."
+  ), check.names = FALSE
+), caption = "Table 3. Explicit assumptions and simplifications for this example.")
+```
+
+The 55% efficacy scenario is reported in the protocol [1, Section 11.3.1]. Using it here does not transfer the original joint-endpoint power or error calibration. For a chosen efficacy probability $s$, the generating hazards are
+
+$$
+\begin{aligned}
+\lambda_j(s)&=r_j\frac{-\log s}{\sum_k r_k\Delta_k}, \\
+r_j&=\frac{\alpha_j}{\beta_j}, \\
+(\Delta_1,\Delta_2,\Delta_3)&=(2,6,31).
+\end{aligned}
+$$
+
+This guarantees survival $s$ through the 39-week efficacy period. The relative pattern is an assumption informed by the prior means, not a recovered sponsor generator. A sensitivity analysis uses constant true hazards while retaining the original predictive priors and cutpoints.
+
+```{r generating-hazards}
+hazard <- remarqable_hazard(0.55)
+hazard
+exp(-sum(hazard * c(2, 6, 31)))
+```
+
+```{r generating-curves, echo=FALSE, fig.cap="Figure 1. Assumed efficacy survival after blanking. Both generating patterns have 55% endpoint efficacy."}
+time <- seq(0, 39, length.out = 250)
+survival_curve <- function(hazard) {
+  exp(-vapply(time, function(t) sum(hazard * pmax(0, pmin(t, c(2, 8, 39)) - c(0, 2, 8))), numeric(1)))
+}
+constant_design <- design
+constant_design$hazard_shape <- "constant"
+plot(time, survival_curve(hazard), type = "l", lwd = 2, col = "#176B87",
+     ylim = c(.5, 1), xlab = "Weeks after blanking", ylab = "Efficacy survival")
+lines(time, survival_curve(remarqable_hazard(.55, constant_design)),
+      lwd = 2, lty = 2, col = "#B66A18")
+legend("topright", c("Prior-mean pattern", "Constant hazard"),
+       col = c("#176B87", "#B66A18"), lty = 1:2, lwd = 2, bty = "n")
+```
+
+## A worked trial
+
+The following path is saved from a single simulated trial with 55% efficacy in both arms. The example helper uses `goldilocks` to generate enrollment, randomization, and event times, then handles post-blanking exposure and the delayed review. Its source is installed with the package.
+
+```{r reproduce-path, eval=FALSE}
+RNGkind("L'Ecuyer-CMRG")
+set.seed(1824394)
+example <- remarqable_trial(
+  efficacy_treatment = .55, efficacy_control = .55,
+  N_impute = 5000, stream = .Random.seed,
+  boundaries = remarqable_boundaries(design), design = design,
+  keep_trace = TRUE
+)
+```
+
+```{r path-table, echo=FALSE}
+example <- results$example
+trace <- example$trace
+names(trace) <- c("Stage", "N", "Calendar week", "PP current", "PP maximum", "Decision")
+knitr::kable(trace, digits = 3, row.names = FALSE,
+             caption = "Table 4. A simulated efficacy-only decision path.")
+```
+
+This path enrolls **`r example$result$n` patients**, with accrual ending at week **`r round(example$result$accrual_week, 1)`**. Its early-success indicator is **`r example$result$early_success`**. The completed-data posterior probability is **`r round(example$result$final_probability, 4)`**, and the eventual efficacy-success indicator under the full decision sequence is **`r example$result$success`**. Follow-up finishes at week **`r round(example$result$followup_week, 1)`**, regardless of whether a claim was made earlier.
+
+```{r path-interpretation, echo=FALSE, results='asis'}
+if (example$result$reason == "promising" && !example$result$success) {
+  cat("This realization illustrates why stopping accrual for expected success is not a success declaration. Further follow-up reduced the predictive probability, the delayed review did not claim success, and the final posterior criterion was not met. Enrollment was not restarted.\n")
+}
+```
+
+## Illustrative operating characteristics
+
+Saved results use `r results$simulations$equal$settings$N_trials` trials per scenario and `r results$simulations$equal$settings$N_impute` predictive draws per assessment. The control efficacy is 55% throughout. Treatment efficacy of **40% is the noninferiority null boundary**: the corresponding failure risks are 60% and 45%. Equal efficacy at 55% lies within the alternative, rather than at the null.
+
+```{r results-summary, include=FALSE}
+summary <- do.call(rbind, lapply(results$simulations, remarqable_summary))
+summary$name <- names(results$simulations)
+rownames(summary) <- NULL
+primary <- summary[1:4, ]
+format_success <- function(d) sprintf("%.1f%% (%.1f-%.1f%%)",
+                                     100*d$success, 100*d$lower, 100*d$upper)
+```
+
+```{r primary-table, echo=FALSE}
+knitr::kable(data.frame(
+  `Treatment efficacy` = primary$efficacy_treatment,
+  `Success (95% MC interval)` = format_success(primary),
+  `Mean N` = primary$mean_n, `Early claim` = primary$early,
+  `Futility` = primary$futile, check.names = FALSE
+), digits = 3, caption = "Table 5. Main scenarios. Success includes an early claim or a passing final analysis, except after binding futility.")
+```
+
+```{r stopping-plot, echo=FALSE, fig.cap="Figure 2. Reasons for ending enrollment in the main scenarios. An early efficacy claim occurs at a later review and is not an enrollment-stopping category."}
+probabilities <- t(as.matrix(primary[c("promising", "futile", "maximum")]))
+colnames(probabilities) <- paste0(100 * primary$efficacy_treatment, "%")
+barplot(probabilities, col = c("#176B87", "#B66A18", "#BBC4CA"),
+        ylim = c(0, 1.18), xlab = "Treatment efficacy (control: 55%)",
+        ylab = "Probability", border = NA)
+legend("top", legend = c("Expected success", "Futility", "Maximum N"),
+       fill = c("#176B87", "#B66A18", "#BBC4CA"), bty = "n", cex = .85,
+       horiz = TRUE)
+```
+
+The intervals quantify Monte Carlo uncertainty across simulated trials. They do not cover uncertainty about the generating assumptions or bias from finite predictive simulation. At the null-boundary scenario, estimated false-positive probability is **`r format_success(summary[summary$name == "null", ])`**. This single null configuration does not establish control over the composite noninferiority null; the unchanged protocol threshold is not claimed to calibrate this efficacy-only adaptation.
+
+At equal efficacy, the example has an estimated success probability of **`r format_success(summary[summary$name == "equal", ])`**, a mean sample size of **`r round(summary$mean_n[summary$name == "equal"], 1)`**, and an early-claim probability of **`r sprintf("%.1f%%", 100 * summary$early[summary$name == "equal"])`**. The enrollment savings and timing results apply to the assumed five-patient-per-week process and the specified failure-time pattern.
+
+### Sensitivity analyses
+
+Each sensitivity changes one main-example setting. Lowering the ambiguous 300-patient boundary tests the alternative reading of the protocol table. Faster enrollment uses 10 patients/week. Constant hazards test the assumed event-time pattern. Disabling the early claim uses `Qn = 1` at the delayed review; enrollment rules remain unchanged. All other design settings are stored explicitly in each saved simulation.
+
+```{r sensitivity-table, echo=FALSE}
+selected <- summary[c(2, 3, 5:12), ]
+labels <- c("Main", "Main", rep(c("Sn at 300 = 0.90", "Constant true hazards",
+                                    "10 patients/week", "No early claim"), each = 2))
+knitr::kable(data.frame(
+  Assumption = labels, `Treatment efficacy` = selected$efficacy_treatment,
+  `Success (95% MC interval)` = format_success(selected),
+  `Mean N` = selected$mean_n, `Early claim` = selected$early,
+  check.names = FALSE
+), digits = 3, caption = "Table 6. Sensitivity results at the null boundary and at equal efficacy.")
+```
+
+These scenarios use different trial seeds, so differences should be assessed relative to their Monte Carlo uncertainty. Their role is to expose dependence on the example's assumptions, rather than to identify an optimal rule. Removing safety from the original joint criterion, specifying a generating model, and changing the decision sequence can each alter operating characteristics.
+
+### Early claims and follow-up
+
+```{r timing-table, echo=FALSE}
+knitr::kable(data.frame(
+  `Treatment efficacy` = primary$efficacy_treatment,
+  `Mean decision week` = primary$mean_decision_week,
+  `Mean follow-up completion week` = primary$mean_followup_week,
+  `Early claim, final criterion not met` = primary$early_not_confirmed,
+  check.names = FALSE
+), digits = 3, caption = "Table 7. Decision timing and later confirmation; nonconfirmation is an unconditional probability per simulated trial.")
+```
+
+Decision time includes early futility, early success, and final decisions. It is not the time required to collect every patient's outcome. Earlier efficacy claims do not shorten the modeled follow-up schedule.
+
+### Predictive Monte Carlo precision
+
+With $B$ predictive draws, the conditional Monte Carlo standard error of an estimated predictive probability $\widehat{PP}$ is approximately $\sqrt{\widehat{PP}(1-\widehat{PP})/B}$. At $B=5000$, this is about 0.0031 near 0.95 and 0.0014 near 0.99. Decisions close to a boundary can therefore change with the predictive simulation seed.
+
+The following check reruns the first `r results$precision$null$comparison$trials` generated trials in each principal scenario, increasing predictive draws from `r results$precision$null$comparison$lower_draws` to `r results$precision$null$comparison$higher_draws`. Independent streams keep enrollment and true outcomes the same in the paired runs. Changed stopping decisions can change the selected cohort and thus its final result.
+
+```{r precision-table, echo=FALSE}
+precision <- do.call(rbind, lapply(results$precision, `[[`, "comparison"))
+knitr::kable(precision[c("scenario", "trials", "changed_enrollment",
+                        "changed_early_claim", "changed_success")],
+             row.names = FALSE, col.names = c("Scenario", "Trials", "N changed",
+               "Early claim changed", "Success changed"),
+             caption = "Table 8. Counts of differences when predictive simulation size is increased.")
+```
+
+This is a numerical sensitivity check, not a certification that the larger budget eliminates decision error. A proposed design would require a larger operating-characteristic study across relevant null configurations, sensitivity to informative imputation priors and missing data, and a prespecified strategy for predictive Monte Carlo precision.
+
+## Reproducibility and verification
+
+The installed helper is `system.file("examples", "remarqable.R", package = "goldilocks")`. From the repository root, regenerate all saved results with:
+
+```{bash, eval=FALSE}
+Rscript data-raw/remarqable-sims.R 1000 5000 4
+```
+
+The arguments are the number of simulated trials, predictive draws per assessment, and workers. Scenario settings and seeds are retained alongside individual trial results in `remarqable-results.rds`; R and package versions, source-file checksums, and session information are also saved. Vignette builds read those results and do not rerun the operating-characteristic study. Simulation streams make results reproducible across worker counts on the same software setup.
+
+Numerical checks cover endpoint survival probabilities, post-blanking exposure and calendar cuts, Gamma updates, count-boundary classification, agreement with package posterior and predictive calculations, strict decision boundaries, binding futility, later nonconfirmation of early claims, and reproducibility across worker counts. Those checks establish implementation consistency for this example; they do not validate the clinical assumptions or the original trial design.
+
+```{r saved-versions, echo=FALSE}
+cat(results$metadata$R_version, "\n")
+cat("goldilocks", results$metadata$package_version, "\n")
+```
+
+## References
+
+1. Biosense Webster, Inc. *reMARQable: nMARQ Pulmonary Vein Isolation System for the Treatment of Paroxysmal Atrial Fibrillation*. Clinical study protocol, version 5.2, 19 September 2016. Sections 11.3-11.6, pp. 72-81. ClinicalTrials.gov identifier NCT01824394. [Public protocol](https://cdn.clinicaltrials.gov/large-docs/94/NCT01824394/Prot_000.pdf).
+2. Biosense Webster, Inc. *reMARQable Statistical Analysis Plan*. Version 1.0, December 2017; protocol version 5.2 and closeout plan dated 18 April 2017. Sections 2-3 and 12.5-12.7. [Public SAP](https://cdn.clinicaltrials.gov/large-docs/94/NCT01824394/SAP_001.pdf).
