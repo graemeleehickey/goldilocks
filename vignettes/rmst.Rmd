@@ -132,16 +132,10 @@ The [calibration vignette](calibrating-prob-ha.html) shows how to screen
 thresholds, assess Monte Carlo uncertainty, and validate a selected design
 with independent simulations, including how to adapt the workflow to RMST.
 
-For maintainer validation, `benchmarks/rmst-calibration.R` runs fixed and adaptive scenarios with failure counts and Monte Carlo intervals, and `benchmarks/rmst.R` compares completed-data and predictive runtimes. The technical methods vignette gives the [variance and pooling formulas](technical-methods.html#frequentist-final-tests).
+The technical methods vignette gives the [variance and pooling formulas](technical-methods.html#frequentist-final-tests).
 
 ## References
 
 Uno H, Claggett B, Tian L, et al. Moving beyond the hazard ratio in quantifying
 the between-group difference in survival analysis. *Journal of Clinical
 Oncology*. 2014;32:2380-2385. <https://doi.org/10.1200/JCO.2014.55.2208>.
-
-The numerical reference tests use
-[`survRM2::rmst2()`](https://search.r-project.org/CRAN/refmans/survRM2/html/rmst2.html).
-Runtime calculations use the existing `survival` dependency; when every
-truncated event time is known, the equivalent empirical mean and Greenwood
-variance avoid rebuilding a survival fit for each predictive completion.

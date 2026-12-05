@@ -203,14 +203,9 @@ The package applies two checks after each two-arm quadrature calculation: identi
 
 For example, zero events among 10,000 participants in each arm, with uniform Beta(1, 1) priors, give identical Beta(1, 10001) posteriors. The current two-arm quadrature calculation can return a probability near zero for the `"less"` alternative, triggering the symmetry warning. **The warning does not correct the probability or change a stopping decision.** Flagged calculations are not treated as failed trials or excluded from operating-characteristic summaries.
 
-When a check fails, `attr(result, "quadrature_diagnostics")` retains the total number of flagged calculations, counts for each check, and the tolerance. Counts refer to evaluated probabilities, not trials or imputed datasets, because repeated count combinations can reuse a calculation. Applying rules to saved paths or summarizing results preserves the original counts without another warning; for saved paths, those counts also include looks and horizons a candidate might not reach. A direct call to `sim_trial()` or `evaluate_interim()` similarly issues at most one quadrature warning.
-
 ## Operating characteristics
 
-As with the survival methods, operating characteristics should be evaluated by
-simulation under clinically relevant null and alternative scenarios. The
-`seed` argument makes the Monte Carlo study reproducible, including when
-`ncores` is greater than 1.
+Evaluate operating characteristics under clinically relevant null and alternative scenarios. The example below compares treatment event probabilities of 25% and 35%, with a common control risk of 35%.
 
 ```{r oc, eval=FALSE}
 out_power <- sim_trials(

@@ -218,7 +218,7 @@ prior_surv_final <- prior_surv_default
 
 The safety endpoint uses `prior_surv_default` at both stages. The distinction from `prior_bin` is important: the survival priors control predictive imputation, whereas `prior_bin` is the ADVENT-aligned $\operatorname{Beta}(0.5, 0.5)$ prior for the completed binary-endpoint analysis. Because the Gamma rates are expressed in patient-days, all event times, exposure, and cutpoints supplied below are also in days.
 
-Later follow-up intervals can have no exposure at an early look. The SAP's conjugate model then leaves the corresponding hazard governed by its prior, which is also the package default. The examples set `empty_interval = "prior"` explicitly for auditability. Historical results that used neighboring-interval propagation can be reproduced with the legacy `empty_interval = "propagate"` option.
+Later follow-up intervals can have no exposure at an early look. With `empty_interval = "prior"`, the corresponding hazard remains governed by its prior, as in the SAP's conjugate model.
 
 The SAP reports $M = 5000$ completed data sets for its predictive-probability
 and multiple-imputation calculations. The evaluated examples deliberately use
@@ -290,7 +290,7 @@ knitr::kable(hazard_table, digits = c(9, 3))
 
 The less-than sign marks the exclusive upper boundary of each nonfinal interval in the SAP's continuous generating-hazard notation; the final interval includes the administrative endpoint at day 360. This notation makes clear that adjacent windows do not overlap. Because event time is continuous, assigning an exact cut-point to the interval on its left or right would not change the model probability. When `goldilocks` summarizes realized event times, it follows the survival counting-process convention `(start, stop]`, so an event recorded exactly at a cut-point is assigned to the interval ending there.
 
-The following calculation verifies the two final binary event probabilities used by the vignette:
+The following calculation converts the hazards to day-360 event probabilities:
 
 ```{r probability-check}
 prob_check <- data.frame(
@@ -777,7 +777,7 @@ sap_reference_benchmarks <- data.frame(
 knitr::kable(sap_reference_benchmarks, digits = 4)
 ```
 
-The target row sets the effectiveness `hazard_treatment` and `hazard_control` vectors to imply equal day-360 failure probabilities of 0.35, and the safety hazard vectors to imply equal day-360 event probabilities of 0.08; success requires both co-primary endpoints. At the effectiveness boundary, `hazard_treatment` implies a 0.50 failure probability while `hazard_control` implies 0.35, and the safety endpoint was assumed always to recommend stopping for promise and to pass finally. At the safety boundary, the treatment and control safety hazards imply event probabilities of 0.16 and 0.08, respectively, and effectiveness was treated analogously. These are external validation targets. The endpoint-separated simulations in this vignette do not claim to reproduce them.
+The target row sets the effectiveness `hazard_treatment` and `hazard_control` vectors to imply equal day-360 failure probabilities of 0.35, and the safety hazard vectors to imply equal day-360 event probabilities of 0.08; success requires both co-primary endpoints. At the effectiveness boundary, `hazard_treatment` implies a 0.50 failure probability while `hazard_control` implies 0.35, and the safety endpoint was assumed always to recommend stopping for promise and to pass finally. At the safety boundary, the treatment and control safety hazards imply event probabilities of 0.16 and 0.08, respectively, and effectiveness was treated analogously. These reported results concern the joint design; the vignette simulates each endpoint separately.
 
 ## References
 

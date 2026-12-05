@@ -854,7 +854,7 @@ $$
 | 50,000 | 0.000975 | 0.000698 |
 | 500,000 | 0.000308 | 0.000221 |
 
-With 1,000 draws, approximate 95% Monte Carlo half-widths are 0.0135 and 0.0097 near these thresholds. Even 50,000 draws may be insufficient for a definitive decision: if the underlying posterior probability lies only 0.001 from the threshold, the probability of the opposite numerical decision can be about 15.3% at a 0.95 threshold or 7.7% at a 0.975 threshold, taking the worse side of each threshold and using the package's strict `>` comparison. No fixed finite count resolves probabilities arbitrarily close to a boundary. Prespecify the required numerical precision and a larger budget for close decisions, and report Monte Carlo uncertainty alongside the posterior probability. The [reproducible benchmark](https://github.com/graemeleehickey/goldilocks/tree/main/benchmarks#bayesian-survival-final-analysis) compares runtime and precision across six survival datasets with dropout; 50,000 direct draws matched or improved on the previous imputation procedure's precision in those examples. These numerical comparisons do not establish operating characteristics for a proposed design.
+With 1,000 draws, approximate 95% Monte Carlo half-widths are 0.0135 and 0.0097 near these thresholds. Even 50,000 draws may be insufficient for a definitive decision: if the underlying posterior probability lies only 0.001 from the threshold, the probability of the opposite numerical decision can be about 15.3% at a 0.95 threshold or 7.7% at a 0.975 threshold, taking the worse side of each threshold and using the package's strict `>` comparison. No fixed finite count resolves probabilities arbitrarily close to a boundary. Prespecify the required numerical precision and a larger budget for close decisions, and report Monte Carlo uncertainty alongside the posterior probability.
 
 `N_mcmc` also controls posterior sampling within each interim predictive completion; there is currently no separate final-only draw argument. Increasing it from 1,000 to 50,000 multiplies that part of the interim draw workload by 50. Small counts in worked examples keep them practical to run and are not recommendations for the final application. Assess operating characteristics using the intended analysis settings; increasing `N_trials` improves their estimation but does not remove numerical error within each trial's decisions.
 
@@ -1054,15 +1054,7 @@ The time-to-event example in Broglio et al. (2014) uses a Gamma-exponential pred
 
 The package also supports single-arm Bayesian Goldilocks designs by replacing the concurrent control with an external benchmark $h_0$, often referred to as a performance goal (PG) or objective performance criterion (OPC). This is convenient for early-phase, rare-disease, or proof-of-concept settings, but validity then depends on the benchmark being transportable to the enrolled population.
 
-For complete binary endpoints, `method = "bayes-bin"` replaces the piecewise-
-exponential completed-data analysis with a conjugate beta-binomial analysis.
-Pending endpoint statuses are still imputed from the piecewise-exponential
-event-time model. These are separate models rather than components of one joint
-Bayesian model: the Gamma hazard prior used for imputation does not determine
-the Beta event-probability prior used for completed-data analysis. Both priors
-can affect predictive decisions when outcomes are pending. The analysis output
-records `prior_surv`, `prior_surv_final`, `prior_bin`, and the imputation horizon
-`end_of_study` so that the complete statistical specification can be reviewed.
+For complete binary endpoints, `method = "bayes-bin"` uses a conjugate beta-binomial analysis. Pending endpoint statuses are still imputed from the piecewise-exponential event-time model. These are separate models: the Gamma hazard prior used for imputation does not determine the Beta event-probability prior used for the completed-data analysis. Both priors can affect predictive decisions when outcomes are pending.
 
 ## References
 

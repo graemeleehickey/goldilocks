@@ -26,7 +26,7 @@ together with one record for each completed interim look.
 
 This small Bayesian survival design has two interim looks. The treatment arm is assumed to have a lower cumulative failure probability by 24 months.
 
-The `N_impute = 20` and `N_mcmc = 20` settings below are only for illustrating the decision history. For the final application of `method = "bayes-surv"` with `empty_interval = "prior"`, use substantially more posterior draws: 50,000 is a starting point, with a larger prespecified budget, such as 500,000, near the success threshold. Assess Monte Carlo uncertainty and operating characteristics with the intended settings. `N_mcmc` also controls interim posterior sampling, so increasing it increases interim computation. See the [final-analysis guidance](bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
+The small `N_impute = 20` and `N_mcmc = 20` values keep this illustration quick to run. For a final survival analysis, choose larger draw counts using the [guidance on Monte Carlo precision](bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
 The common `prop_loss = 0.05` specifies a 5% dropout-time CDF at 24 months.
 Dropout is exponential and independent of event time within each arm; an event
@@ -68,14 +68,15 @@ trial <- sim_trial(
 trial
 ```
 
-The trial summary reports the official outcome and final analysis, when one is
-required. The interim history provides an audit trail of the predictive
-probabilities and decisions.
+The trial summary gives the outcome and any final analysis. `trial$trace` shows the predictive probabilities and decisions that led to that outcome.
 
-```{r trace-table}
-trial$summary
-trial$trace
-summarise_trial_trace(trial)
+```{r trace-table, echo = FALSE}
+knitr::kable(
+  trial$trace[c("look", "N_enrolled", "ppp_stop_now",
+                "ppp_success_at_max", "decision")],
+  digits = 3,
+  col.names = c("Look", "Enrolled", "PP current cohort", "PP maximum N", "Decision")
+)
 ```
 
 For each completed look, `ppp_stop_now` is the predictive probability of
@@ -86,10 +87,6 @@ continues to the maximum sample size and is compared with
 `futility_threshold`. The `decision` column records whether the design declared
 immediate success, stopped accrual for expected success, stopped for binding
 futility, or continued.
-
-The interim history retains Monte Carlo summaries rather than every posterior
-draw or completed imputation. It is therefore concise enough to include in a
-simulation review or interim-analysis record.
 
 ## Visualizing the enrollment plan
 
@@ -180,4 +177,4 @@ plot_sim_ocs(
 )
 ```
 
-For reproducible simulations, prespecify `seed` in `sim_trials()`. Results are then reproducible whether the trials are evaluated sequentially or in parallel. For a detailed explanation of the decision algorithm and calibration, see [Technical details of the Goldilocks design](technical-methods.html).
+For the statistical details behind the decisions, see [Technical details of the Goldilocks design](technical-methods.html).

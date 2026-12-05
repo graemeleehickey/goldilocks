@@ -35,15 +35,7 @@ reduced ejection fraction. It was registered as
 published by Konstam et al. (2019), and its results were published by Konstam
 et al. (2026).
 
-This vignette maps the morbidity and mortality component of the planned design
-to `goldilocks`. It is an explicit approximation, not a reconstruction or
-independent validation of the sponsor's analysis. The public protocol, statistical
-analysis plan (SAP), and Adaptive Design Report (ADR) disclose substantially
-more detail than the journal articles alone, including the predictive model,
-priors, simulation profiles, and reference operating characteristics. Even
-with those documents, differences between the sponsor's design and the
-analyses currently available in `goldilocks` remain important and are
-identified below.
+This vignette maps the morbidity and mortality component of the planned design to `goldilocks`, using the public protocol, statistical analysis plan (SAP), and Adaptive Design Report (ADR). The assumptions and differences from the planned design are described below.
 
 ## Clinical question and planned analysis
 
@@ -126,14 +118,9 @@ neutral (hazard ratio 0.84, one-sided *P* = 0.115). Nothing in the simulations
 below represents or attempts to reproduce that operational decision or the
 observed patient data.
 
-## Source and status of every modeled input
+## Design settings and assumptions
 
-The status labels have the following meanings:
-
--   **reported**: stated numerically in a public primary source;
--   **inferred**: calculated from, or used to encode, reported information;
--   **assumed**: selected for this runnable package example;
--   **unavailable**: needed for exact reproduction but not publicly supplied.
+The table distinguishes reported values, values inferred from the published design, and assumptions made for this example.
 
 ```{r input-audit, echo = FALSE}
 input_audit <- data.frame(
@@ -422,12 +409,7 @@ trials under the null hazard ratio of 1 and 20 under the target hazard ratio of
 0.70. The summary reports a Monte Carlo standard error and 95% Monte Carlo
 interval for every probability, making the numerical imprecision visible.
 
-The evaluated design uses 300 predictive draws per look to keep the vignette
-computation manageable. This is not a precision recommendation: it gives the
-predictive-probability estimate a resolution of about 0.0033. The sponsor used
-1,000 draws per look in its operating-characteristic simulations and at least
-10,000 for actual interim analyses. The package reports exact bounds and Monte
-Carlo standard errors as diagnostics, but decisions use the point estimate.
+The example uses 300 predictive draws per look, giving the predictive-probability estimate a resolution of about 0.0033. The sponsor used 1,000 draws per look in its operating-characteristic simulations and at least 10,000 for actual interim analyses. Decisions use the estimated predictive probability directly.
 
 ```{r small-operating-characteristics}
 anthem_alt <- do.call(sim_trials, c(
@@ -487,8 +469,7 @@ reported power 0.836 and mean sample size 833. Under the null with the same
 control profile it reported type I error 0.021 and mean sample size 748. Those
 results came from the sponsor's modified FACTS analysis, 1,000 alternative trials,
 10,000 null trials, and 1,000 predictive iterations per simulated interim.
-They are reference targets, not values that a 20-trial vignette simulation can
-meaningfully validate.
+The 20-trial examples have much greater Monte Carlo uncertainty.
 
 The journal article summarized the same planning exercise more broadly as
 approximately 80% power for hazard ratio 0.70, a three-year control event rate
@@ -517,18 +498,6 @@ Several distinctions are consequential:
 4.  **Accrual and randomization.** The stepwise accrual approximation replaces
     a linear six-month ramp. The package also cannot reproduce geographic and
     clinical stratification or randomly varying block sizes 3, 6, and 9.
-5.  **Monte Carlo diagnostics.** The public ADR defines each predictive
-    probability as the proportion of imputed datasets in which the final test
-    succeeds, and compares that point estimate with 0.95 or 0.01. `goldilocks`
-    uses the same strict point-estimate comparisons. With 300 imputations, for
-    example, expected-success stopping requires at least 286 successes and a
-    futility proportion below 0.01 permits zero, one, or two successes. The
-    package additionally reports Monte Carlo standard errors and exact
-    one-sided bounds in the decision trace, but these are diagnostic only.
-
-These differences concern the statistical and operational scope of the two
-designs. They are why the vignette compares broad behavior and operating
-characteristics without claiming exact calibration.
 
 ## References
 

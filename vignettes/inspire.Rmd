@@ -26,7 +26,7 @@ design <- inspire_design()
 
 The inspIRE trial evaluated pulsed field ablation for drug-refractory, symptomatic paroxysmal atrial fibrillation [1]. Its pivotal Wave II used Bayesian prediction to select the sample size. This vignette adapts the effectiveness component to illustrate stopping enrollment while participants are still completing follow-up.
 
-**This is a simplified teaching example, not a reconstruction of the complete trial or a validated design.** It considers effectiveness alone, assumes no dropout, and omits the separate analysis for an early claim of success. The actual trial required both safety and effectiveness. Its reported overall power and type I error therefore do not provide numerical validation targets for this example [2,3].
+The example considers effectiveness alone, assumes no dropout, and omits the separate analysis for an early claim of success. The actual trial required both safety and effectiveness, so its reported overall power and type I error are not directly comparable with the results below [2,3].
 
 ## Scope of the example
 
@@ -178,9 +178,17 @@ probabilities
 inspire_decision(probabilities, look = 1)
 ```
 
-The helper's predictions are checked against `evaluate_interim()` on an equivalent set of observed post-blanking exposures. Numerical tests also check shared hazard uncertainty against analytical Gamma integrals, final Beta probabilities against a binomial identity, interval boundaries, blanking, and final analysis after a futile enrollment stop.
-
 ## Operating characteristics of the simplified design
+
+A small simulation can be run directly in R:
+
+```{r exploratory-run, eval = FALSE}
+simulation <- inspire_simulate(
+  effectiveness = 0.65, N_trials = 100, N_impute = 1000,
+  seed = 20261208, ncores = 1, design = inspire_design()
+)
+inspire_summary(simulation)
+```
 
 ```{r saved-results, include = FALSE}
 results <- readRDS("inspire-results.rds")
@@ -188,7 +196,7 @@ summary <- do.call(rbind, lapply(results$simulations, inspire_summary))
 rownames(summary) <- NULL
 ```
 
-The saved calculation uses `r format(results$simulations[[1]]$settings$N_trials, big.mark = ",")` trials per scenario and `r format(results$simulations[[1]]$settings$N_impute, big.mark = ",")` predictive draws per analysis. Each scenario specifies its true effectiveness probability and independent seed. All scenarios use the same disclosed design, no dropout, and the realistic accrual schedule. No failed calculation is silently omitted.
+The results below use `r format(results$simulations[[1]]$settings$N_trials, big.mark = ",")` trials per scenario and `r format(results$simulations[[1]]$settings$N_impute, big.mark = ",")` predictive draws per analysis. The scenarios vary the true effectiveness probability, using the same design, no dropout, and the realistic accrual schedule.
 
 ```{r operating-characteristics, echo = FALSE}
 knitr::kable(data.frame(
@@ -203,7 +211,7 @@ knitr::kable(data.frame(
 caption = "Table 3. Simulated operating characteristics of the effectiveness-only example.")
 ```
 
-At $p_E=0.50$, rejection is a false-positive result at the null boundary. At larger values, it is power for the effectiveness component. These estimates do not describe the probability that both clinical endpoints succeed. The exact binomial 95% Monte Carlo intervals describe uncertainty from the finite number of simulated trials. They do not establish type I error control throughout the null parameter space or remove uncertainty from finite predictive simulation and the modeling assumptions. The inherited final threshold has not been recalibrated for this simplified design.
+At $p_E=0.50$, rejection is a false-positive result at the null boundary. At larger values, it is power for the effectiveness component. These estimates concern effectiveness alone. The exact binomial 95% Monte Carlo intervals describe uncertainty from the finite number of simulated trials; error rates also depend on the predictive simulation and modeling assumptions. The final threshold is taken from the original design without recalibration.
 
 ```{r enrollment-distribution, echo = FALSE}
 knitr::kable(data.frame(
@@ -214,7 +222,7 @@ knitr::kable(data.frame(
 ), digits = 4, caption = "Table 4. Enrollment probabilities and final success after a futile enrollment stop.")
 ```
 
-```{r power-and-enrollment, echo = FALSE, fig.cap = "Figure 2. Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level, not a calibrated guarantee."}
+```{r power-and-enrollment, echo = FALSE, fig.cap = "Figure 2. Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level."}
 old <- par(mfrow = c(1, 2), mar = c(4.3, 4.4, 1, 1), mgp = c(2.6, .7, 0))
 plot(summary$effectiveness, summary$rejection, type = "b", pch = 19,
      col = "#176B82", ylim = c(0, 1), xlab = "True effectiveness",
@@ -230,26 +238,6 @@ arrows(summary$effectiveness, summary$mean_n - 1.96 * summary$mean_n_mcse,
        angle = 90, code = 3, length = .035, col = "#176B82")
 par(old)
 ```
-
-## Reproducing the example
-
-The installed helper is available through `system.file("examples", "inspire.R", package = "goldilocks")`. A short exploratory run is:
-
-```{r exploratory-run, eval = FALSE}
-simulation <- inspire_simulate(
-  effectiveness = 0.65, N_trials = 100, N_impute = 1000,
-  seed = 20261208, ncores = 1, design = inspire_design()
-)
-inspire_summary(simulation)
-```
-
-The small run illustrates usage; it is not suitable for precise operating-characteristic assessment. To regenerate the saved results from the repository root, run:
-
-```{bash, eval = FALSE}
-Rscript data-raw/inspire-sims.R 10000 5000 1
-```
-
-The script saves `vignettes/inspire-results.rds`, including every trial result, scenario seeds, design settings, source checksums, and R and package versions. Independent trial streams and look-specific substreams preserve reproducibility across worker counts and keep a changed predictive draw count from altering the generated trial histories. Rendering reads the saved results without repeating the simulations.
 
 ## References
 

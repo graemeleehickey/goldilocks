@@ -47,10 +47,7 @@ From this information, we have:
 -   Maximum sample size: `N_total = 300`
 -   No attrition: `prop_loss = 0`
 
-Named arms make unequal allocation unambiguous. For example,
-`rand_ratio = c(control = 1, treatment = 2)` specifies 1:2 randomization.
-Unnamed values are interpreted in control-treatment order for backward
-compatibility, but explicit arm names are recommended in a protocol simulation.
+Use named arms when specifying unequal allocation: `rand_ratio = c(control = 1, treatment = 2)` gives 1:2 randomization.
 
 Sample-size selection analyses are planned after 100 participants have enrolled
 and after each additional 25 participants. Futility stopping is allowed from
@@ -137,7 +134,7 @@ effect and explains the support required through `rmst_tau`.
 
 ## Simulation settings
 
-The operating characteristics will be determined using 500 simulated trials. At each interim analysis, we will use 100 imputations and assume independent weakly-informative $\operatorname{Gamma}(0.1, 0.1)$ prior distributions for the treatment and control arm event time hazard rate parameters. As this is computationally expensive overall, we will exploit the option to parallelize the simulations over multiple cores.
+We estimate operating characteristics from 500 simulated trials, using 100 predictive imputations per look and independent $\operatorname{Gamma}(0.1, 0.1)$ hazard priors. `ncores = 8` runs trials on eight processor cores to reduce computing time; use `ncores = 1` to run on a single core.
 
 -   Number of simulated trials: `N_trials = 500`
 -   Number of imputations from predictive distribution: `N_impute = 100`
@@ -243,11 +240,7 @@ decision rule matter.
 
 ## Calibrating the final threshold
 
-The final-analysis threshold should therefore be calibrated jointly with the
-interim rules. As a preliminary candidate, consider $P < 0.04$, specified as
-`prob_ha = 0.96`. The [calibration vignette](calibrating-prob-ha.html) gives a
-systematic grid-search and independent-validation procedure. The candidate
-below illustrates a stricter threshold; it is not a validated calibration.
+The final-analysis threshold is calibrated together with the interim rules. Here we compare the original threshold with a stricter candidate, $P<0.04$ (`prob_ha = 0.96`). The [calibration vignette](calibrating-prob-ha.html) shows how to compare a grid of candidates and assess the selected rule using independent simulations.
 
 ```{r example_p0.04, eval=FALSE}
 out_power2 <- update(out_power, prob_ha = 0.96, return_trace = TRUE)
@@ -352,13 +345,7 @@ insufficient for a final design decision.
 
 ## Calendar time and follow-up
 
-The same simulation can be summarized on the calendar-time scale without
-adding any design arguments. Time zero is first patient enrolled, and the time
-unit is months in this example. "Analysis ready" is when the last observed
-event or censoring required for the final analysis becomes available; it does
-not include an external allowance for data cleaning or database lock. The
-percentage in the trials column uses all requested simulations as its
-denominator, so failed and excluded simulations cannot silently disappear.
+The same simulations also describe trial duration. Time zero is first enrollment, and the unit is months. "Analysis ready" is when the last event or censoring observation needed for the final analysis becomes available; data-cleaning and database-lock delays are additional. Percentages use all requested trials as the denominator.
 
 ```{r calendar-duration}
 calendar_oc <- summarise_calendar_time(out_power2)
