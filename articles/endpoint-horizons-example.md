@@ -819,10 +819,8 @@ dropout_result <- do.call(apply_horizon_rules, c(list(
 ), rule))
 ```
 
-Saving the complete paths retains the fixed design settings, posterior
-diagnostics, predictive scores, and failure records needed for
-subsequent calibration. Save the applied schedule and results as well
-when retaining evidence for a particular design comparison.
+Use the saved paths to compare additional schedules and thresholds
+without repeating the trial simulations.
 
 ``` r
 

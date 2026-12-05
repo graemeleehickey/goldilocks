@@ -17,15 +17,10 @@ This small Bayesian survival design has two interim looks. The treatment
 arm is assumed to have a lower cumulative failure probability by 24
 months.
 
-The `N_impute = 20` and `N_mcmc = 20` settings below are only for
-illustrating the decision history. For the final application of
-`method = "bayes-surv"` with `empty_interval = "prior"`, use
-substantially more posterior draws: 50,000 is a starting point, with a
-larger prespecified budget, such as 500,000, near the success threshold.
-Assess Monte Carlo uncertainty and operating characteristics with the
-intended settings. `N_mcmc` also controls interim posterior sampling, so
-increasing it increases interim computation. See the [final-analysis
-guidance](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
+The small `N_impute = 20` and `N_mcmc = 20` values keep this
+illustration quick to run. For a final survival analysis, choose larger
+draw counts using the [guidance on Monte Carlo
+precision](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
 The common `prop_loss = 0.05` specifies a 5% dropout-time CDF at 24
 months. Dropout is exponential and independent of event time within each
@@ -81,63 +76,14 @@ trial
 #> Interim looks completed: 2
 ```
 
-The trial summary reports the official outcome and final analysis, when
-one is required. The interim history provides an audit trail of the
-predictive probabilities and decisions.
+The trial summary gives the outcome and any final analysis.
+`trial$trace` shows the predictive probabilities and decisions that led
+to that outcome.
 
-``` r
-
-trial$summary
-#>   prob_threshold margin alternative N_treatment N_control N_enrolled N_max
-#> 1           0.95      0        less          40        40         80    80
-#>   post_prob_ha   est_final ppp_success stop_futility stop_immediate_success
-#> 1         0.85 -0.07467928         0.3             0                      0
-#>   stop_expected_success trial_success     stopping_reason decision_time
-#> 1                     0         FALSE maximum_sample_size      33.09515
-#>   accrual_stop_time analysis_ready_time planned_completion_time
-#> 1          9.095155            33.09515                33.09515
-#>   followup_person_time peak_active_followup
-#> 1              1661.71                   76
-trial$trace
-#>   look planned_N calendar_time active_followup N_enrolled N_treatment N_control
-#> 1    1        40      4.238838              38         40          20        20
-#> 2    2        60      6.628455              57         60          30        30
-#>   events_treatment events_control N_pending N_not_enrolled ppp_stop_now
-#> 1                0              2        38             40          0.4
-#> 2                1              2        57             20          0.3
-#>   ppp_stop_now_mcse ppp_stop_now_lower ppp_stop_now_upper ppp_stop_now_draws
-#> 1         0.1095445          0.2170686          0.6064151                 20
-#> 2         0.1024695          0.1395537          0.5078184                 20
-#>   success_threshold immediate_success_threshold immediate_success_crossed
-#> 1              0.95                        0.99                     FALSE
-#> 2              0.90                        0.99                     FALSE
-#>   expected_success_crossed ppp_success_at_max ppp_success_at_max_mcse
-#> 1                    FALSE               0.40               0.1095445
-#> 2                    FALSE               0.45               0.1112430
-#>   ppp_success_at_max_lower ppp_success_at_max_upper ppp_success_at_max_draws
-#> 1                0.2170686                0.6064151                       20
-#> 2                0.2586506                0.6530686                       20
-#>   futility_threshold futility_crossed inner_mc_uncertain_stop_now
-#> 1               0.05            FALSE                           8
-#> 2               0.05            FALSE                           6
-#>   inner_mc_uncertain_success_at_max decision                 decision_reason
-#> 1                                 8 continue continue_thresholds_not_crossed
-#> 2                                 9 continue continue_thresholds_not_crossed
-#>   empty_interval_fallback_count
-#> 1                             2
-#> 2                             2
-#>                                          empty_interval_fallbacks warning_count
-#> 1 prior: treatment=0, interval=2 | prior: treatment=1, interval=2             0
-#> 2 prior: treatment=0, interval=2 | prior: treatment=1, interval=2             0
-#>   warning_messages
-#> 1                 
-#> 2
-summarise_trial_trace(trial)
-#>   interim_looks_completed last_look last_decision final_N final_post_prob_ha
-#> 1                       2         2      continue      80               0.85
-#>   ppp_stop_now ppp_success_at_max warning_count trial_success
-#> 1          0.3               0.45             0         FALSE
-```
+| Look | Enrolled | PP current cohort | PP maximum N | Decision |
+|-----:|---------:|------------------:|-------------:|:---------|
+|    1 |       40 |               0.4 |         0.40 | continue |
+|    2 |       60 |               0.3 |         0.45 | continue |
 
 For each completed look, `ppp_stop_now` is the predictive probability of
 success if enrollment stops at that look. It is compared first with
@@ -147,10 +93,6 @@ enrollment continues to the maximum sample size and is compared with
 `futility_threshold`. The `decision` column records whether the design
 declared immediate success, stopped accrual for expected success,
 stopped for binding futility, or continued.
-
-The interim history retains Monte Carlo summaries rather than every
-posterior draw or completed imputation. It is therefore concise enough
-to include in a simulation review or interim-analysis record.
 
 ## Visualizing the enrollment plan
 
@@ -275,9 +217,6 @@ plot_sim_ocs(
 )
 ```
 
-For reproducible simulations, prespecify `seed` in
-[`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md).
-Results are then reproducible whether the trials are evaluated
-sequentially or in parallel. For a detailed explanation of the decision
-algorithm and calibration, see [Technical details of the Goldilocks
+For the statistical details behind the decisions, see [Technical details
+of the Goldilocks
 design](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.md).

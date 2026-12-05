@@ -17,18 +17,13 @@ supported FDA premarket approval supplement
 [P030031/S011](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011).
 
 This vignette uses the trial to explain `Qn`, the upper boundary for
-immediate success in `goldilocks`. It is a **ThermoCool-inspired package
-example, not an exact reconstruction or regulatory validation**. JAMA
-and the public FDA record disclose the principal decision boundaries and
-longitudinal imputation model, but omit or redact the numerical
-operating-characteristic scenarios. The trial designers subsequently
-published the default failure-time generator, accrual schedule, and
-scenario grid in [Berry et al. (2010, Section 5.8,
-pp. 241–246)](https://doi.org/10.1201/EBK1439825488). This example uses
-those published defaults. The complete regulatory sensitivity suite
-remains unavailable, and the package rule deliberately differs from the
-trial protocol in its futility statistic, comparison operators, and
-treatment of a separate information gate for an early claim.
+immediate success in `goldilocks`. It uses the failure-time generator,
+accrual schedule, and scenario grid published by the trial designers in
+[Berry et al. (2010, Section 5.8,
+pp. 241–246)](https://doi.org/10.1201/EBK1439825488). The example
+differs from the trial protocol in its futility statistic, comparison
+operators, and treatment of a separate information gate for an early
+claim, as described below.
 
 ## Trial and endpoint
 
@@ -128,17 +123,12 @@ P\_{n\_{\max},\ell}\<F\_\ell; ThermoCool AF required both predictive
 probabilities below 0.01. The package also evaluates `Qn` at each
 scheduled look without a separate 4.5-month/50% information gate.
 
-## Source and status of modeled inputs
+## Design settings and assumptions
 
-The labels in the following table are used consistently throughout the
-vignette:
-
-- **reported**: stated numerically in a public primary source;
-- **inferred**: calculated from, or used to encode, reported
-  information;
-- **assumed**: selected for this runnable package example;
-- **unavailable**: needed for exact reconstruction but not publicly
-  supplied or not representable in the current package interface.
+The table distinguishes reported values, values inferred from the
+published design, and assumptions made for this example. Unavailable
+details and features not represented in the package are identified where
+relevant.
 
 | Input | Value | Status | Source and mapping |
 |:---|:---|:---|:---|
@@ -147,7 +137,7 @@ vignette:
 | `Qn` | 0.99 at each look | reported | Reported early-claim boundary; package applies its strict \> rule |
 | `Sn` | 0.90, 0.80, 0.80 | reported | Reported expected-success accrual boundaries |
 | `Fn` | 0.01 at each look | reported | Reported numeric futility boundary |
-| Futility statistic | Package uses P\[nmax,l\] only | assumed | The requested enhancement differs from ThermoCool’s P\[n,l\] and P\[nmax,l\] rule |
+| Futility statistic | Package uses P\[nmax,l\] only | assumed | The package uses P\[nmax,l\] alone; ThermoCool required both P\[n,l\] and P\[nmax,l\] below 0.01 |
 | Early-claim information gate | Not represented | reported | FDA briefing and transcript report 4.5 months or 50% endpoint-complete |
 | Non-stopping 106-patient look | Not represented as an actionable look | reported | FDA requested it after the mid-trial amendment; zero probability of stopping |
 | `prob_ha` | 0.98 | reported | Historical success was at least 0.98; the package classifies success using its strict \> comparison |
@@ -166,7 +156,7 @@ vignette:
 | Complete regulatory sensitivity suite | Not publicly available in full | unavailable | The FDA briefing redacts its scenario table, and Berry et al. notes additional sensitivity simulations without enumerating all of them |
 | `prop_loss` | 0 in each arm | assumed | No random loss generator is reported for the published scenarios; observed exclusions are not equivalent to random censoring |
 | `imputed_final` | TRUE | inferred | JAMA reports multiple imputation for incomplete outcomes; the available package analysis is an approximation |
-| `N_impute` | 100 for one trial; 40 for small OC simulations; 5,000 in validation template | assumed | The evaluated counts are run-time choices; Berry et al. reports 1,000 burn-in and 5,000 retained MCMC iterations, which are not identical to the package computation |
+| `N_impute` | 100 for one trial; 40 for small OC simulations; 5,000 in the larger simulation template | assumed | The evaluated counts are run-time choices; Berry et al. reports 1,000 burn-in and 5,000 retained MCMC iterations, which are not identical to the package computation |
 | Evaluated `N_trials` | 50 per scenario | assumed | Illustrative choice; the sponsor briefing reports 10,000 trials per scenario, while Berry et al. reports 25,000 for its tabulated null simulations |
 
 ## Mapping the longitudinal analysis model
@@ -532,10 +522,11 @@ rather than the final enrollment total.
 
 ## One simulated trial
 
-The following analysis simulates one trial replicate under the published
-0.45-versus-0.20 benefit scenario and default accrual schedule. It uses
-only 100 predictive imputations for illustration. That is too few for
-regulatory calibration of boundaries as extreme as 0.99 and 0.01.
+The following analysis simulates one trial under the published
+0.45-versus-0.20 benefit scenario and default accrual schedule. With 100
+predictive imputations, estimated probabilities change in steps of 0.01,
+so decisions near 0.99 or 0.01 are especially sensitive to simulation
+error.
 
 ``` r
 
@@ -596,15 +587,11 @@ knitr::kable(
 |---:|---:|---:|---:|---:|:---|:---|---:|
 | 150 | 1 | 1 | 0 | 0 | TRUE | immediate_success | 31.56 |
 
-`stop_immediate_success` is an official terminal success decision. It
-does not wait for a later completed-follow-up analysis, so
-`post_prob_ha` and the final effect estimate are `NA`. Binding futility
-is likewise an official terminal failure. For compatibility, the package
-still attempts its historical completed-follow-up diagnostic after
-futility; if that diagnostic cannot be computed, `post_prob_ha` and
-`est_final` are `NA` and `trial_success` remains `FALSE`.
+`stop_immediate_success` declares success without waiting for complete
+follow-up, so `post_prob_ha` and the final effect estimate are `NA`.
+Binding futility counts as trial failure, regardless of later outcomes.
 
-The trace makes the ordered rule auditable:
+The following table shows the decisions at each interim look:
 
 ``` r
 
@@ -759,22 +746,11 @@ separates binding futility from continued accrual.
 
 ## Operating-characteristic evaluation
 
-A design that permits immediate declaration of success must be
-calibrated as a whole. Neither `Qn = 0.99` nor `prob_ha = 0.98`
-automatically controls type I error in a new design. Calibration must
-reflect all looks, the final analysis, the binding futility rule,
-accrual, incomplete follow-up, the predictive model, and Monte Carlo
-error.
-
-The following unevaluated template increases both the number of
-simulated trials and the predictive-imputation count. Its 5,000
-predictive draws are the closest package analogue to the 5,000 retained
-iterations described by Berry et al.; the package does not reproduce the
-sponsor’s hierarchical sampler or its 1,000-iteration burn-in. The
-25,000 trial replicates match the count stated for Berry et al.’s null
-table; the sponsor briefing instead describes 10,000 trials per
-scenario, and the monograph does not state a replicate count for its
-benefit table.
+The following template compares four values of `Qn` under the null and
+benefit scenarios. It uses 25,000 trials per scenario and 5,000
+predictive draws per look. The resulting rejection probabilities depend
+on all stopping rules and the final analysis, so changing `Qn` can
+affect both early claims and overall trial success.
 
 ``` r
 
@@ -838,28 +814,17 @@ is estimated from imputations, the predictive draw count should also be
 chosen so that decisions near `Qn`, `Sn`, and `Fn` are sufficiently
 stable.
 
-## What this example does and does not reproduce
+## Interpretation
 
-The example preserves the central statistical idea:
+The example illustrates how the same predictive probability can stop
+accrual at `Sn` or declare immediate success at `Qn`. Its numerical
+results depend on the fixed hazard priors, common follow-up origin, and
+simplified enrollment and futility rules. It omits site stratification,
+crossover, analysis-population exclusions, enrollment overrun, and the
+mid-trial design amendment. These differences limit direct comparison
+with the reported trial results.
 
-- one current-sample predictive probability drives two distinct upper
-  decisions;
-- `Qn` declares success immediately, whereas `Sn` only stops accrual;
-- `Fn` acts on predictive success at the maximum sample size; and
-- all thresholds are evaluated in a prespecified order.
-
-It uses the published default failure generator, accrual schedule, and
-one published benefit scenario, but it does not reproduce the sponsor’s
-complete analysis, hierarchical hazard prior, confidential sensitivity
-suite, treatment-specific evaluation-window origins, site-stratified
-randomization sequences, protocol deviations, crossover,
-analysis-population exclusions, operational overrun, or the original
-two-predictive-probability futility requirement. It also does not
-recreate the mid-trial design amendment or its statistical penalty.
-Those distinctions are why the simulated numerical results should not be
-compared directly with the trial’s regulatory analysis.
-
-## Sources and document roles
+## References
 
 - Berry SM, Carlin BP, Lee JJ, Müller P. [*Bayesian Adaptive Methods for
   Clinical Trials*](https://doi.org/10.1201/EBK1439825488). Boca Raton,

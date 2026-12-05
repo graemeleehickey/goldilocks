@@ -171,12 +171,9 @@ predictive imputation, whereas `prior_bin` is the ADVENT-aligned
 analysis. Because the Gamma rates are expressed in patient-days, all
 event times, exposure, and cutpoints supplied below are also in days.
 
-Later follow-up intervals can have no exposure at an early look. The
-SAP’s conjugate model then leaves the corresponding hazard governed by
-its prior, which is also the package default. The examples set
-`empty_interval = "prior"` explicitly for auditability. Historical
-results that used neighboring-interval propagation can be reproduced
-with the legacy `empty_interval = "propagate"` option.
+Later follow-up intervals can have no exposure at an early look. With
+`empty_interval = "prior"`, the corresponding hazard remains governed by
+its prior, as in the SAP’s conjugate model.
 
 The SAP reports M = 5000 completed data sets for its
 predictive-probability and multiple-imputation calculations. The
@@ -273,8 +270,8 @@ summarizes realized event times, it follows the survival
 counting-process convention `(start, stop]`, so an event recorded
 exactly at a cut-point is assigned to the interval ending there.
 
-The following calculation verifies the two final binary event
-probabilities used by the vignette:
+The following calculation converts the hazards to day-360 event
+probabilities:
 
 ``` r
 
@@ -960,9 +957,8 @@ probability while `hazard_control` implies 0.35, and the safety endpoint
 was assumed always to recommend stopping for promise and to pass
 finally. At the safety boundary, the treatment and control safety
 hazards imply event probabilities of 0.16 and 0.08, respectively, and
-effectiveness was treated analogously. These are external validation
-targets. The endpoint-separated simulations in this vignette do not
-claim to reproduce them.
+effectiveness was treated analogously. These reported results concern
+the joint design; the vignette simulates each endpoint separately.
 
 ## References
 

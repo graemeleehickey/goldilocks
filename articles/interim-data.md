@@ -180,14 +180,10 @@ patient-months. These values are illustrative; the actual predictive
 prior needs justification from the external evidence and a
 prior-predictive assessment.
 
-The `N_mcmc = 1000` setting below is illustrative, not a recommendation
-for a definitive final survival analysis. For the final application with
-`empty_interval = "prior"`, use 50,000 posterior draws as a starting
-point and a larger prespecified budget, such as 500,000, near the
-success threshold; assess Monte Carlo uncertainty relative to that
-threshold. This argument also controls interim posterior sampling, so
-increasing it increases interim computation. See the [final-analysis
-guidance](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
+The example uses `N_mcmc = 1000` to keep it quick to run. A final
+survival analysis needs more posterior draws, particularly near the
+success threshold; see the [guidance on Monte Carlo
+precision](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
 ``` r
 
@@ -252,16 +248,14 @@ success tests. The package does not automatically replace an informative
 predictive prior with a weak analysis prior.** The two priors need not
 be distinct; the default intentionally uses one prior for both roles.
 
-Use these same two arguments in
+Use the same `prior_surv` and `prior_surv_final` in
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
 or
 [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
-when calibrating the design. The small Monte Carlo sizes here
-demonstrate the API; precision and operating characteristics must be
-assessed for the deployed design. At the actual final analysis,
-`prior_surv_final` is also used for any optional imputation of missing
-outcomes. Even with a separate analysis prior, predictive borrowing can
-affect the stopping decision and sample size.
+when evaluating the design. At the final analysis, `prior_surv_final`
+also governs any imputation of missing outcomes. Informative predictive
+priors can affect stopping and sample size even when the analysis prior
+is weak.
 
 This example concerns `method = "bayes-surv"`. With
 `method = "bayes-bin"`, the completed-data success tests use `prior_bin`
@@ -313,18 +307,6 @@ rmst_result$monte_carlo
 #>   direction point_crossed bound_crossed
 #> 1   greater         FALSE         FALSE
 #> 2      less          TRUE         FALSE
-rmst_result$metadata$design[c("method", "rmst_tau", "alternative", "h0")]
-#> $method
-#> [1] "rmst"
-#> 
-#> $rmst_tau
-#> [1] 6
-#> 
-#> $alternative
-#> [1] "greater"
-#> 
-#> $h0
-#> [1] 0
 ```
 
 Positive effects mean longer event-free time on treatment, so benefit
@@ -334,48 +316,15 @@ imputations. Input `status = "complete"` still requires event-free
 follow-up to `end_of_study`, even when a participant has already reached
 `rmst_tau`. The [RMST
 vignette](https://graemeleehickey.github.io/goldilocks/articles/rmst.md)
-explains the final analysis and its support and variance requirements.
-These small Monte Carlo examples demonstrate the API; the deployed
-design needs its own calibration and precision assessment.
+explains the final analysis and the required follow-up.
 
-## Reviewing and retaining the audit trail
+## Interpreting the decision
 
-The decision uses the Monte Carlo point estimates. The standard errors
-and exact one-sided bounds describe finite-draw uncertainty but do not
-change the decision. The interim record contains the same quantities
-retained for a simulated adaptive trial and can be summarized or plotted
-in the same way:
+The decision uses the estimated predictive probabilities. Their Monte
+Carlo standard errors and bounds describe numerical uncertainty but do
+not alter the rule. `interim_result$trace` contains the main quantities
+for this look:
 
-``` r
-
-summarise_trial_trace(interim_result)
-#>   interim_looks_completed last_look last_decision final_N final_post_prob_ha
-#> 1                       1         2      continue      NA                 NA
-#>   ppp_stop_now ppp_success_at_max warning_count
-#> 1            0                0.2             0
-interim_result$trace
-#>   look planned_N calendar_time active_followup N_enrolled N_treatment N_control
-#> 1    2         8             8               5          8           4         4
-#>   events_treatment events_control N_pending N_not_enrolled ppp_stop_now
-#> 1                1              1         6              4            0
-#>   ppp_stop_now_mcse ppp_stop_now_lower ppp_stop_now_upper ppp_stop_now_draws
-#> 1                 0                  0          0.1391083                 20
-#>   success_threshold immediate_success_threshold immediate_success_crossed
-#> 1               0.9                           1                     FALSE
-#>   expected_success_crossed ppp_success_at_max ppp_success_at_max_mcse
-#> 1                    FALSE                0.2              0.08944272
-#>   ppp_success_at_max_lower ppp_success_at_max_upper ppp_success_at_max_draws
-#> 1               0.07135388                0.4010281                       20
-#>   futility_threshold futility_crossed inner_mc_uncertain_stop_now
-#> 1               0.05            FALSE                           0
-#>   inner_mc_uncertain_success_at_max decision                 decision_reason
-#> 1                                 0 continue continue_thresholds_not_crossed
-#>   empty_interval_fallback_count empty_interval_fallbacks warning_count
-#> 1                             0                                      0
-#>   warning_messages
-#> 1
-```
-
-The saved audit information records the evaluated design, package
-version, data cut, time-origin convention, and simulation seed.
-Supplying `seed` makes the predictive calculation exactly reproducible.
+| Look | Enrolled | PP current cohort | PP maximum N | Decision |
+|-----:|---------:|------------------:|-------------:|:---------|
+|    2 |        8 |                 0 |          0.2 | continue |

@@ -244,15 +244,10 @@ the restrictions on log-rank and Farrington-Manning final imputation are
 described in the [technical methods
 vignette](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.html#loss-to-follow-up-at-the-final-analysis).
 
-For the final application of this conjugate Bayesian survival analysis
-at the selected endpoint, use substantially more than the default 1,000
-draws: 50,000 is a starting point, with a larger prespecified budget,
-such as 500,000, near the success threshold. Assess Monte Carlo
-uncertainty relative to that threshold. `N_mcmc` also controls posterior
-draws within interim predictions at each endpoint, so increasing it
-increases interim computation; there is no separate final-only draw
-argument. Assess operating characteristics with the intended settings,
-including the selected endpoint’s final draw count.
+For Bayesian survival analyses, choose `N_mcmc` to give adequate
+precision at the selected endpoint. The [Bayesian survival
+vignette](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up)
+explains how draw counts affect the success decision and computing time.
 
 ## Shared histories, dropout, and timing
 
@@ -329,17 +324,14 @@ fixed.
 
 Direct simulation with
 [`sim_horizon_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_trials.md)
-skips unreached interim calculations. With the same seed, settings, and
-set of derived horizons, it agrees with complete-path simulation
-followed by rule application. Changing only the switch point, while
-retaining the same endpoint times, preserves this agreement. Removing an
-endpoint time entirely changes the allocation of random numbers, so
-direct simulation and replay from the larger horizon set need not match
-trial by trial. Saved settings and calculation failures remain part of
-the path object when written with
-[`saveRDS()`](https://rdrr.io/r/base/readRDS.html); previously saved
-paths can still be evaluated with
+skips looks after stopping. With the same seed, settings, and endpoint
+times, it agrees trial by trial with
+[`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
+followed by
 [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md).
+Removing an endpoint time changes the random-number sequence, so those
+two approaches may then give different individual trials while
+representing the same design.
 
 ## Interpreting the two futility measures
 

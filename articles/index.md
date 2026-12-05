@@ -39,10 +39,10 @@
   II](https://graemeleehickey.github.io/goldilocks/articles/promise-ii.md):
 - [inspIRE](https://graemeleehickey.github.io/goldilocks/articles/inspire.md):
 
-### Statistical methods and reproducibility
+### Statistical methods
 
-- [Statistical workflow and
-  reproducibility](https://graemeleehickey.github.io/goldilocks/articles/architecture.md):
+- [How a Goldilocks design
+  works](https://graemeleehickey.github.io/goldilocks/articles/architecture.md):
 - [Technical details of the Goldilocks
   design](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.md):
 - [Technical details of prespecified endpoint

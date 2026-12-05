@@ -76,8 +76,8 @@ prior data, we expect the **control** arm to have:
 - 30% mortality by 6 months (an “early high-risk” window), and
 - 50% mortality by 24 months overall.
 
-The treatment is hypothesised to attenuate the early-period hazard,
-leaving the late-period hazard unchanged. Concretely, we target:
+The treatment is assumed to reduce the early hazard, with a smaller
+reduction later. The target mortality probabilities are:
 
 - 18% mortality by 6 months in the treatment arm, and
 - 40% mortality by 24 months overall.
@@ -99,12 +99,11 @@ round(rbind(control = hc, treatment = ht), 4)
 #> treatment 0.0331 0.0174
 ```
 
-The first column is the generating hazard during \[0, 6) months and the
-second is the hazard from 6 months onward. In posterior sufficient
-statistics, the same columns receive observed events from (0,6\] and
-(6,\infty), respectively. Both arms have a higher hazard in the early
-window. The implied 24-month survival probabilities can be verified with
-[`ppwe()`](https://graemeleehickey.github.io/goldilocks/reference/ppwe.md):
+The first column gives the hazard before month 6 and the second gives
+the hazard thereafter. Both arms have a higher hazard in the early
+interval.
+[`ppwe()`](https://graemeleehickey.github.io/goldilocks/reference/ppwe.md)
+converts these hazards back to cumulative event probabilities:
 
 ``` r
 
@@ -118,7 +117,8 @@ ppwe(hazard       = matrix(ht, nrow = 1),
 #> [1] 0.4
 ```
 
-These should be 0.50 and 0.40 respectively (modulo rounding).
+The resulting 24-month mortality probabilities are 0.50 in control and
+0.40 on treatment.
 
 ## The Bayesian decision rule
 
@@ -211,31 +211,21 @@ not preserve the standard conjugate model.
 
 The direct final analysis uses `N_mcmc` independent posterior draws.
 `N_impute` has no effect on the analysis of a fixed final dataset,
-although it still controls interim prediction and can therefore affect
-the selected cohort. Results are identical for the two `imputed_final`
-flags when the data, other settings, and starting random-number state
-agree. Compared with earlier versions, final imputation no longer
-generates `N_impute` sets of `N_mcmc` draws, so seeded results can
-change. Choose `N_mcmc` for the required final probability precision;
-fewer total draws do not automatically mean lower Monte Carlo error.
+although it controls interim prediction and can therefore affect the
+selected cohort.
 
-**Use substantially more posterior draws for the final application.**
-The default `N_mcmc = 1000` and the `2000` draws used below are coarse
-or illustrative settings. For this conjugate survival analysis, use
-`N_mcmc = 50000` as a starting point and prespecify a larger budget,
-such as `500000`, for decisions close to `prob_ha`. At 50,000 draws, the
-Monte Carlo standard error of the estimated posterior probability is
-about 0.00097 near 0.95 and 0.00070 near 0.975; no fixed count
-guarantees a stable decision arbitrarily close to the threshold. Despite
-its name, `N_mcmc` counts independent Gamma posterior draws here, not
-iterations of a Markov chain. Report Monte Carlo uncertainty and assess
-it relative to the decision threshold. The same argument also controls
-posterior draws inside interim predictions, so increasing it increases
-interim computation; there is no separate final-only draw argument.
-Assess operating characteristics with the intended analysis settings.
-The [technical methods
+**Choose posterior draws to resolve the success decision.** The default
+`N_mcmc = 1000` and the 2000 draws used below are small illustrative
+settings. For a final survival analysis, 50,000 draws is a useful
+starting point, increasing to 500,000 or more when the probability is
+close to `prob_ha`. At 50,000 draws, the Monte Carlo standard error is
+about 0.00097 near 0.95 and 0.00070 near 0.975. Assess that uncertainty
+relative to the threshold; no fixed draw count resolves every close
+decision. Despite its name, `N_mcmc` counts independent Gamma draws
+here. It also controls posterior sampling inside interim predictions, so
+larger values increase computing time. The [technical methods
 vignette](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.html#loss-to-follow-up-at-the-final-analysis)
-gives the precision calculation and benchmark evidence.
+gives the precision calculation.
 
 Interim predictive calculations remain unchanged. They estimate the
 probability that a future completed dataset will pass the final success
@@ -363,39 +353,29 @@ out
 #> 1             1560.222                   72
 ```
 
-For this trial replicate, `post_prob_ha` reports the posterior
-probability of the alternative at the final (or stopped) analysis
-(`post_prob_ha`), the posterior mean treatment effect on the
-cumulative-failure scale (`est_final`), the predictive probability of
-success (`ppp_success`), and indicators for immediate success,
-expected-success stopping, or futility. Immediate success is disabled in
-this example by the default `Qn = 1`.
+The result reports the final posterior probability in `post_prob_ha`,
+the posterior mean difference in failure probabilities in `est_final`,
+and the predictive probability in `ppp_success`. Separate indicators
+identify expected-success or futility stops. Immediate success is
+disabled here by the default `Qn = 1`.
 
 ## Notes on the piecewise model
 
 Two practical considerations are worth flagging:
 
-1.  **Empty intervals at interim looks.** Early interim looks may have
-    no subjects with follow-up reaching the later piecewise intervals.
-    The `empty_interval` argument controls how these intervals are
-    handled. The default, `empty_interval = "prior"`, leaves such
-    intervals at zero exposure and zero events, making their posteriors
-    prior-driven. The legacy `empty_interval = "propagate"` option
-    reproduces historical behavior by copying exposure time and event
-    counts from the nearest non-empty interval *within the same
-    treatment group* and emitting a warning. This is a sensitivity or
-    migration option, not observed evidence about the empty interval.
-    Use `empty_interval = "error"` to stop the analysis whenever an
-    empty interval is encountered. By the final analysis, all intervals
-    will typically be populated.
+1.  **Empty intervals at interim looks.** Later follow-up intervals may
+    contain no observations at an early look. With the default
+    `empty_interval = "prior"`, those hazards retain their Gamma priors,
+    so predictions depend more heavily on the prior assumptions. Use
+    `empty_interval = "error"` if an analysis should stop whenever this
+    occurs. The technical methods vignette describes the [alternative
+    handling of empty
+    intervals](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.html#posterior-distribution-of-hazards).
 
-2.  **Number of cut-points.** Each additional cut-point adds two hazard
-    parameters to estimate in a two-arm design (one per treatment
-    group). With limited interim data this can make individual interval
-    posteriors diffuse. In our experience, one or two well-motivated
-    cut-points (e.g., tied to a clinical milestone) is usually
-    sufficient; finer partitions tend to add variance without
-    commensurate bias reduction.
+2.  **Number of cut-points.** Each additional cut-point adds one hazard
+    parameter per arm. With limited interim data, finer intervals can
+    give diffuse posteriors. Choose cut-points that reflect plausible
+    changes in risk and examine sensitivity to their placement.
 
 ## Sensitivity to the cut-point specification
 

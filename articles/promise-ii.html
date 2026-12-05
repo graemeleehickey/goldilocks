@@ -90,12 +90,10 @@ Revision 5 [2]. The earlier Revision 0 protocol proposed historical
 borrowing; that is not the design reconstructed here. The later
 reduction of maximum enrollment to 105 patients and the observed trial
 results are not simulated.</p>
-<p>The calculations reproduce the documented endpoint model, predictive
-rules, and missing-data procedure. They constitute an independent
-reconstruction, rather than a reproduction of the sponsor’s software.
-The SAP specifies enrollment rates but not the mechanism for generating
-individual enrollment times; this example makes that assumption explicit
-and examines its influence.</p>
+<p>The example uses the documented endpoint model, predictive rules, and
+missing-data procedure. The SAP specifies enrollment rates but not how
+individual enrollment times were generated; the assumed enrollment
+process and its influence on the results are described below.</p>
 <div class="section level2">
 <h2 id="planned-design-and-final-analysis">Planned design and final analysis<a class="anchor" aria-label="anchor" href="#planned-design-and-final-analysis"></a>
 </h2>
@@ -387,14 +385,6 @@ simulated 75-patient data cut illustrates the package call:</p>
 <span><span class="co">#&gt;              estimand probability threshold direction threshold_crossed</span></span>
 <span><span class="co">#&gt; 1 success_if_stop_now      0.7628      0.95   greater             FALSE</span></span>
 <span><span class="co">#&gt; 2  success_at_maximum      0.8812      0.10      less             FALSE</span></span></code></pre></div>
-<p>For the repeated-trial calculations, the helper uses vectorized event
-counts to avoid repeatedly constructing completed patient datasets. Its
-interim probabilities are checked against
-<code><a href="../reference/evaluate_interim.html">evaluate_interim()</a></code> in the package tests. Final imputation
-is checked against an analytical calculation with one missing outcome.
-Further checks cover censoring, events exactly at interval boundaries,
-stopping-rule equality, final analysis after a futility stop, and
-reproducibility across worker counts.</p>
 </div>
 <div class="section level2">
 <h2 id="reconstructing-the-operating-characteristics">Reconstructing the operating characteristics<a class="anchor" aria-label="anchor" href="#reconstructing-the-operating-characteristics"></a>
@@ -403,7 +393,15 @@ reproducibility across worker counts.</p>
 Table 2: Table 2 describes the later 105-patient cap. Table 3 reports
 power 0.8423 at AFS 68%, power 0.9253 at AFS 70%, and type I error
 0.0244 at AFS 54% [2].</p>
-<p>The saved reconstruction uses 10,000 trials per scenario and 10,000
+<p>A small simulation can be run directly in R:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example_result</span> <span class="op">&lt;-</span> <span class="fu">promise_ii_simulate</span><span class="op">(</span></span>
+<span>  afs <span class="op">=</span> <span class="fl">0.70</span>, N_trials <span class="op">=</span> <span class="fl">100</span>, N_impute <span class="op">=</span> <span class="fl">10000</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">11012033</span>, accrual <span class="op">=</span> <span class="st">"expected"</span>,</span>
+<span>  enrollment_model <span class="op">=</span> <span class="st">"poisson"</span>, ncores <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">promise_ii_summary</span><span class="op">(</span><span class="va">example_result</span><span class="op">)</span></span></code></pre></div>
+<p>The results below use 10,000 trials per scenario and 10,000
 predictive draws per analysis, matching the reported simulation sizes.
 The table gives exact binomial 95% Monte Carlo intervals for the
 reconstructed rejection probabilities. These quantify simulation
@@ -500,10 +498,8 @@ difference of 1.09 across the eight primary scenarios. The largest
 absolute difference in mean sample size is 0.60 patients. These are
 descriptive comparisons across several scenarios, not a formal
 equivalence test.</p>
-<p>The stopping distributions provide a more detailed check than power
-alone. Table 5 compares the null and 70% AFS scenarios; the complete
-reference grid and individual simulated results are retained in the
-saved results.</p>
+<p>Table 5 compares the enrollment-stopping distributions under the null
+and at 70% AFS.</p>
 <table class="table">
 <caption>Table 5. Probabilities of stopping enrollment, by sample size
 and reason.</caption>
@@ -700,12 +696,10 @@ unchanged.</p>
 </tr>
 </tbody>
 </table>
-<p>A simulated type I error estimate slightly above 0.025 is not, on its
-own, evidence that the underlying rate exceeds 0.025. Equally, agreement
-within Monte Carlo uncertainty does not establish exact reproduction of
-the sponsor’s calculations. The unreported enrollment mechanism remains
-a limitation; the source code and random-number settings used by the
-sponsor would be needed to settle it.</p>
+<p>A simulated type I error estimate slightly above 0.025 may reflect
+Monte Carlo variation. The comparison with the SAP also depends on the
+assumed enrollment mechanism, which was not reported in sufficient
+detail to match exactly.</p>
 </div>
 <div class="section level2">
 <h2 id="supporting-fixed-sample-calculations">Supporting fixed-sample calculations<a class="anchor" aria-label="anchor" href="#supporting-fixed-sample-calculations"></a>
@@ -714,7 +708,7 @@ sponsor would be needed to settle it.</p>
 adaptive sample-size range. For a one-sided test at 0.025 against 54%
 AFS, the following calculations reproduce its rounded power
 statements:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">exact_power</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">afs</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">successes</span> <span class="op">&lt;-</span> <span class="fl">0</span><span class="op">:</span><span class="va">n</span></span>
 <span>  <span class="va">critical</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">successes</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">pbinom</a></span><span class="op">(</span><span class="va">successes</span> <span class="op">-</span> <span class="fl">1</span>, <span class="va">n</span>, <span class="fl">0.54</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="fl">0.025</span><span class="op">]</span><span class="op">)</span></span>
@@ -759,32 +753,6 @@ range.</caption>
 the adaptive Bayesian design. The latter depends on enrollment, partial
 follow-up, dropout, predictive stopping, and final multiple
 imputation.</p>
-</div>
-<div class="section level2">
-<h2 id="reproducing-the-results">Reproducing the results<a class="anchor" aria-label="anchor" href="#reproducing-the-results"></a>
-</h2>
-<p>The installed helper is an inspectable R script, located by
-<code>example_file</code> above. It contains the complete design
-settings, reported reference table, data generation, interim and final
-calculations, and repeated-trial simulation. For a small exploratory
-run:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">example_result</span> <span class="op">&lt;-</span> <span class="fu">promise_ii_simulate</span><span class="op">(</span></span>
-<span>  afs <span class="op">=</span> <span class="fl">0.70</span>, N_trials <span class="op">=</span> <span class="fl">100</span>, N_impute <span class="op">=</span> <span class="fl">10000</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">11012033</span>, accrual <span class="op">=</span> <span class="st">"expected"</span>, enrollment_model <span class="op">=</span> <span class="st">"poisson"</span>, ncores <span class="op">=</span> <span class="fl">1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu">promise_ii_summary</span><span class="op">(</span><span class="va">example_result</span><span class="op">)</span></span></code></pre></div>
-<p>The complete saved analysis can be regenerated from the repository
-root:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="ex">Rscript</span> data-raw/promise-ii-sims.R 10000 10000 6</span></code></pre></div>
-<p>That script explicitly defines all twelve scenarios, assigns an
-independent seed to each, and writes
-<code>vignettes/promise-ii-results.rds</code>. The result retains
-individual trial outcomes, scenario settings, reference values,
-source-script checksums, and R and package versions. Trial-specific
-random-number streams make results reproducible across worker counts; no
-failed trial is silently discarded. Rendering the vignette reads these
-verified saved results rather than repeating the simulation.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

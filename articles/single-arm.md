@@ -70,19 +70,10 @@ for a worked specification of the two prior roles.
 
 ## Setting up the design
 
-The examples use `N_mcmc = 2000` to keep computation manageable. For the
-final application of `method = "bayes-surv"` with
-`empty_interval = "prior"`, use a substantially larger count: 50,000
-posterior draws is a starting point, with a larger prespecified budget,
-such as 500,000, near `prob_ha`. These are independent Gamma draws.
-Assess and report Monte Carlo uncertainty relative to the success
-threshold; no finite count guarantees a stable decision arbitrarily
-close to it. `N_mcmc` also controls posterior sampling within interim
-predictions, so increasing it increases interim computation. There is no
-separate final-only draw argument; assess operating characteristics with
-the intended settings. See the [Bayesian survival final-analysis
-guidance](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up),
-including why `imputed_final` is redundant under this model.
+The examples use `N_mcmc = 2000` to keep them quick to run. A final
+survival analysis needs more draws, particularly near `prob_ha`; see the
+[guidance on Monte Carlo
+precision](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
 Suppose the existing standard of care has a 30% event probability by 24
 months, and we are testing a new agent that we hope will reduce this to
@@ -257,20 +248,12 @@ example.
 
 ## A practical caveat on benchmarks
 
-The validity of a single-arm Goldilocks trial rests entirely on the
-benchmark `h0` (the PG or OPC) being a fair representation of the
-population the trial is enrolling. Drift in standard of care,
-differences in patient mix, and unmeasured confounding all bias the
-comparison in a way that randomization would otherwise neutralize. A
-Bayesian framework can incorporate uncertainty about the benchmark
-itself – e.g. by replacing a fixed `h0` with a prior distribution
-informed by historical data – but this is outside the scope of the
-simple `h0` scalar that
-[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-exposes, and would require a custom analysis. When in doubt, simulating
-the design under several plausible values of the true rate (including
-ones near the benchmark) is a useful way to characterize its
-sensitivity.
+Interpretation depends on the benchmark `h0` being applicable to the
+enrolled population. Changes in standard of care, patient mix, or
+ascertainment can bias a historical comparison. Here `h0` is treated as
+fixed; the package does not model uncertainty in the benchmark itself.
+Simulating several plausible event rates, especially near the benchmark,
+shows how sensitive the design is to this assumption.
 
 ## See also
 

@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Statistical workflow and reproducibility • goldilocks</title>
+<title>How a Goldilocks design works • goldilocks</title>
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<script src="../extra.js"></script><meta property="og:title" content="Statistical workflow and reproducibility">
+<script src="../extra.js"></script><meta property="og:title" content="How a Goldilocks design works">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -61,7 +61,7 @@
 <script src="architecture_files/grViz-binding-1.0.12/grViz.js"></script><div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Statistical workflow and reproducibility</h1>
+      <h1>How a Goldilocks design works</h1>
                         <h4 data-toc-skip class="author">Graeme L.
 Hickey</h4>
             
@@ -75,12 +75,11 @@ Hickey</h4>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>This vignette describes how the statistical components of a
-<code>goldilocks</code> design fit together. Its purpose is to support
-protocol development, simulation reports, and independent review: the
-assumptions used to generate trial data, the models used for interim
-prediction, the decision thresholds, and the final analysis should be
-distinguishable and prespecified.</p>
+<p>A Goldilocks design combines an event-time model, predictive
+probabilities, and stopping rules to choose how many participants to
+enroll. This vignette explains how those parts fit together, from
+generating a trial to estimating its power, sample size, and
+duration.</p>
 <p>The package supports three related analyses:</p>
 <ol style="list-style-type: decimal">
 <li>
@@ -297,14 +296,11 @@ and cannot use this simplification. Other analysis methods and
 empty-interval policies keep their existing final procedures. The <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">Bayesian
 survival vignette</a> explains the identity, assumptions, and Monte
 Carlo implications.</p>
-<p>For the final application of this conjugate survival analysis, use
-substantially more than the default 1,000 draws: 50,000 is a starting
-point, with a larger prespecified budget, such as 500,000, near the
-success threshold. Assess Monte Carlo uncertainty relative to that
-threshold. <code>N_mcmc</code> is shared with interim posterior
-sampling, so increasing it also increases interim computation; there is
-no separate final-only draw argument. Assess operating characteristics
-using the intended settings.</p>
+<p>For Bayesian survival analyses, choose <code>N_mcmc</code> so that
+Monte Carlo uncertainty is small relative to the success threshold. The
+<a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">Bayesian
+survival vignette</a> explains the draw counts and their effect on
+computing time.</p>
 <p>For methods that accept <code>imputed_final = TRUE</code>, complete
 final outcomes use the selected test directly. FM simulations with this
 flag require zero dropout in both arms. Rubin pooling requires at least
@@ -337,125 +333,7 @@ duration, analysis readiness, and follow-up burden.</p>
 <code><a href="../reference/ppwe.html">ppwe()</a></code> connect clinically interpretable event probabilities
 to piecewise-exponential hazards. <code><a href="../reference/plot_enrollment.html">plot_enrollment()</a></code>
 displays the expected enrollment trajectory and planned interim
-milestones. These quantities are useful checks that the numerical design
-corresponds to the assumptions intended for the protocol.</p>
-</div>
-<div class="section level2">
-<h2 id="prespecification-and-reproducibility">Prespecification and reproducibility<a class="anchor" aria-label="anchor" href="#prespecification-and-reproducibility"></a>
-</h2>
-<p>Several conventions should be stated explicitly in a simulation
-report or statistical analysis plan:</p>
-<ul>
-<li>
-<code>treatment = 0</code> denotes control and
-<code>treatment = 1</code> denotes treatment;</li>
-<li>named arm-specific inputs use <code>control</code>, then
-<code>treatment</code>;</li>
-<li>
-<code>method</code> determines the effect scale for <code>h0</code>
-and the direction of <code>alternative</code>; for RMST, benefit is a
-positive difference in time units;</li>
-<li>
-<code>rmst_tau</code> is fixed in advance for RMST and cannot exceed
-<code>end_of_study</code>; a shorter restriction time does not shorten
-the follow-up schedule;</li>
-<li>
-<code>generation_cutpoints</code> governs event-time generation,
-whereas <code>cutpoints</code> governs prediction and analysis;</li>
-<li>analysis intervals use the survival counting-process convention
-<span class="math inline">(\text{start},\text{stop}]</span> when
-assigning observed events;</li>
-<li>
-<code>Qn</code>, <code>Sn</code>, <code>Fn</code>,
-<code>prob_ha</code>, <code>N_impute</code>, and <code>N_mcmc</code> are
-part of the prespecified decision algorithm; and</li>
-<li>a recorded simulation seed permits exact reproduction of the Monte
-Carlo study across the supported computing options.</li>
-</ul>
-<p>Operating characteristics should be evaluated over clinically
-plausible null and alternative scenarios, including nuisance parameters
-that may affect the amount of information available at interim looks.
-Numerical Monte Carlo error should be reported alongside every estimated
-operating characteristic.</p>
-</div>
-<div class="section level2">
-<h2 id="implementation-map">Implementation map<a class="anchor" aria-label="anchor" href="#implementation-map"></a>
-</h2>
-<p>The internal <code>R/analysis_*.R</code> files group the
-completed-data methods and the analysis stages in one place. Method
-files use the <code>method</code> value in the name, with underscores
-replacing hyphens. The two risk-difference methods share one file
-because they use the same event counts, effect estimate, and supporting
-calculations.</p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Method or responsibility</th>
-<th align="left">Source file</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code>logrank</code></td>
-<td align="left"><code>R/analysis_logrank.R</code></td>
-</tr>
-<tr class="even">
-<td align="left"><code>cox</code></td>
-<td align="left"><code>R/analysis_cox.R</code></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>rmst</code></td>
-<td align="left"><code>R/analysis_rmst.R</code></td>
-</tr>
-<tr class="even">
-<td align="left"><code>bayes-surv</code></td>
-<td align="left"><code>R/analysis_bayes_surv.R</code></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>bayes-bin</code></td>
-<td align="left"><code>R/analysis_bayes_bin.R</code></td>
-</tr>
-<tr class="even">
-<td align="left">
-<code>riskdiff-wald</code>,
-<code>riskdiff-fm</code>
-</td>
-<td align="left"><code>R/analysis_riskdiff.R</code></td>
-</tr>
-<tr class="odd">
-<td align="left">Shared normal-test scores and binary endpoint
-checks</td>
-<td align="left"><code>R/analysis_common.R</code></td>
-</tr>
-<tr class="even">
-<td align="left">Completed-data analysis and binary counts</td>
-<td align="left"><code>R/analysis_comp.R</code></td>
-</tr>
-<tr class="odd">
-<td align="left">Predictively completed trial analysis</td>
-<td align="left"><code>R/analysis_predictive.R</code></td>
-</tr>
-<tr class="even">
-<td align="left">Interim decision rules</td>
-<td align="left"><code>R/analysis_interim.R</code></td>
-</tr>
-<tr class="odd">
-<td align="left">Final analysis, imputation, and Rubin pooling</td>
-<td align="left"><code>R/analysis_final.R</code></td>
-</tr>
-</tbody>
-</table>
-<p>The main functions are defined in files with matching names:
-<code>sim_trial.R</code>, <code>sim_trial_data.R</code>,
-<code>sim_trials.R</code>, and <code>evaluate_interim.R</code>. Hazard
-posterior calculations and imputation are shared across analysis methods
-in <code>survival_post.R</code> and
-<code>predictive_imputation.R</code>. The earlier names
-<code><a href="../reference/sim_trial.html">survival_adapt()</a></code> and <code><a href="../reference/sim_trial_data.html">sim_comp_data()</a></code> remain
-compatibility aliases for <code><a href="../reference/sim_trial.html">sim_trial()</a></code> and
-<code><a href="../reference/sim_trial_data.html">sim_trial_data()</a></code>.</p>
+milestones.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

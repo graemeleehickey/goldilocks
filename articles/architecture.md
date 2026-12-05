@@ -1,13 +1,11 @@
-# Statistical workflow and reproducibility
+# How a Goldilocks design works
 
 ## Overview
 
-This vignette describes how the statistical components of a `goldilocks`
-design fit together. Its purpose is to support protocol development,
-simulation reports, and independent review: the assumptions used to
-generate trial data, the models used for interim prediction, the
-decision thresholds, and the final analysis should be distinguishable
-and prespecified.
+A Goldilocks design combines an event-time model, predictive
+probabilities, and stopping rules to choose how many participants to
+enroll. This vignette explains how those parts fit together, from
+generating a trial to estimating its power, sample size, and duration.
 
 The package supports three related analyses:
 
@@ -153,14 +151,11 @@ empty-interval policies keep their existing final procedures. The
 vignette](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up)
 explains the identity, assumptions, and Monte Carlo implications.
 
-For the final application of this conjugate survival analysis, use
-substantially more than the default 1,000 draws: 50,000 is a starting
-point, with a larger prespecified budget, such as 500,000, near the
-success threshold. Assess Monte Carlo uncertainty relative to that
-threshold. `N_mcmc` is shared with interim posterior sampling, so
-increasing it also increases interim computation; there is no separate
-final-only draw argument. Assess operating characteristics using the
-intended settings.
+For Bayesian survival analyses, choose `N_mcmc` so that Monte Carlo
+uncertainty is small relative to the success threshold. The [Bayesian
+survival
+vignette](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up)
+explains the draw counts and their effect on computing time.
 
 For methods that accept `imputed_final = TRUE`, complete final outcomes
 use the selected test directly. FM simulations with this flag require
@@ -201,68 +196,4 @@ connect clinically interpretable event probabilities to
 piecewise-exponential hazards.
 [`plot_enrollment()`](https://graemeleehickey.github.io/goldilocks/reference/plot_enrollment.md)
 displays the expected enrollment trajectory and planned interim
-milestones. These quantities are useful checks that the numerical design
-corresponds to the assumptions intended for the protocol.
-
-## Prespecification and reproducibility
-
-Several conventions should be stated explicitly in a simulation report
-or statistical analysis plan:
-
-- `treatment = 0` denotes control and `treatment = 1` denotes treatment;
-- named arm-specific inputs use `control`, then `treatment`;
-- `method` determines the effect scale for `h0` and the direction of
-  `alternative`; for RMST, benefit is a positive difference in time
-  units;
-- `rmst_tau` is fixed in advance for RMST and cannot exceed
-  `end_of_study`; a shorter restriction time does not shorten the
-  follow-up schedule;
-- `generation_cutpoints` governs event-time generation, whereas
-  `cutpoints` governs prediction and analysis;
-- analysis intervals use the survival counting-process convention
-  (\text{start},\text{stop}\] when assigning observed events;
-- `Qn`, `Sn`, `Fn`, `prob_ha`, `N_impute`, and `N_mcmc` are part of the
-  prespecified decision algorithm; and
-- a recorded simulation seed permits exact reproduction of the Monte
-  Carlo study across the supported computing options.
-
-Operating characteristics should be evaluated over clinically plausible
-null and alternative scenarios, including nuisance parameters that may
-affect the amount of information available at interim looks. Numerical
-Monte Carlo error should be reported alongside every estimated operating
-characteristic.
-
-## Implementation map
-
-The internal `R/analysis_*.R` files group the completed-data methods and
-the analysis stages in one place. Method files use the `method` value in
-the name, with underscores replacing hyphens. The two risk-difference
-methods share one file because they use the same event counts, effect
-estimate, and supporting calculations.
-
-| Method or responsibility | Source file |
-|:---|:---|
-| `logrank` | `R/analysis_logrank.R` |
-| `cox` | `R/analysis_cox.R` |
-| `rmst` | `R/analysis_rmst.R` |
-| `bayes-surv` | `R/analysis_bayes_surv.R` |
-| `bayes-bin` | `R/analysis_bayes_bin.R` |
-| `riskdiff-wald`, `riskdiff-fm` | `R/analysis_riskdiff.R` |
-| Shared normal-test scores and binary endpoint checks | `R/analysis_common.R` |
-| Completed-data analysis and binary counts | `R/analysis_comp.R` |
-| Predictively completed trial analysis | `R/analysis_predictive.R` |
-| Interim decision rules | `R/analysis_interim.R` |
-| Final analysis, imputation, and Rubin pooling | `R/analysis_final.R` |
-
-The main functions are defined in files with matching names:
-`sim_trial.R`, `sim_trial_data.R`, `sim_trials.R`, and
-`evaluate_interim.R`. Hazard posterior calculations and imputation are
-shared across analysis methods in `survival_post.R` and
-`predictive_imputation.R`. The earlier names
-[`survival_adapt()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-and
-[`sim_comp_data()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial_data.md)
-remain compatibility aliases for
-[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-and
-[`sim_trial_data()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial_data.md).
+milestones.

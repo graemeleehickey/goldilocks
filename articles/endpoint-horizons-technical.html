@@ -389,16 +389,10 @@ make complete-case binary analysis unbiased. These choices and the
 restrictions on log-rank and Farrington-Manning final imputation are
 described in the <a href="technical-methods.html#loss-to-follow-up-at-the-final-analysis">technical
 methods vignette</a>.</p>
-<p>For the final application of this conjugate Bayesian survival
-analysis at the selected endpoint, use substantially more than the
-default 1,000 draws: 50,000 is a starting point, with a larger
-prespecified budget, such as 500,000, near the success threshold. Assess
-Monte Carlo uncertainty relative to that threshold. <code>N_mcmc</code>
-also controls posterior draws within interim predictions at each
-endpoint, so increasing it increases interim computation; there is no
-separate final-only draw argument. Assess operating characteristics with
-the intended settings, including the selected endpoint’s final draw
-count.</p>
+<p>For Bayesian survival analyses, choose <code>N_mcmc</code> to give
+adequate precision at the selected endpoint. The <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">Bayesian
+survival vignette</a> explains how draw counts affect the success
+decision and computing time.</p>
 </div>
 <div class="section level2">
 <h2 id="shared-histories-dropout-and-timing">Shared histories, dropout, and timing<a class="anchor" aria-label="anchor" href="#shared-histories-dropout-and-timing"></a>
@@ -493,16 +487,12 @@ horizons, and <code>Fn</code>, <code>Sn</code>, <code>Qn</code>, and
 model, analysis method, priors, horizon-specific analysis settings,
 maximum sample size, look sizes, and Monte Carlo counts remain
 fixed.</p>
-<p>Direct simulation with <code><a href="../reference/sim_horizon_trials.html">sim_horizon_trials()</a></code> skips
-unreached interim calculations. With the same seed, settings, and set of
-derived horizons, it agrees with complete-path simulation followed by
-rule application. Changing only the switch point, while retaining the
-same endpoint times, preserves this agreement. Removing an endpoint time
-entirely changes the allocation of random numbers, so direct simulation
-and replay from the larger horizon set need not match trial by trial.
-Saved settings and calculation failures remain part of the path object
-when written with <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS()</a></code>; previously saved paths can
-still be evaluated with <code><a href="../reference/apply_horizon_rules.html">apply_horizon_rules()</a></code>.</p>
+<p>Direct simulation with <code><a href="../reference/sim_horizon_trials.html">sim_horizon_trials()</a></code> skips looks
+after stopping. With the same seed, settings, and endpoint times, it
+agrees trial by trial with <code><a href="../reference/sim_horizon_paths.html">sim_horizon_paths()</a></code> followed by
+<code><a href="../reference/apply_horizon_rules.html">apply_horizon_rules()</a></code>. Removing an endpoint time changes
+the random-number sequence, so those two approaches may then give
+different individual trials while representing the same design.</p>
 </div>
 </div>
 <div class="section level2">

@@ -80,15 +80,10 @@ with heart failure and reduced ejection fraction. It was registered as
 its design was published by Konstam et al. (2019), and its results were
 published by Konstam et al. (2026).</p>
 <p>This vignette maps the morbidity and mortality component of the
-planned design to <code>goldilocks</code>. It is an explicit
-approximation, not a reconstruction or independent validation of the
-sponsor’s analysis. The public protocol, statistical analysis plan
-(SAP), and Adaptive Design Report (ADR) disclose substantially more
-detail than the journal articles alone, including the predictive model,
-priors, simulation profiles, and reference operating characteristics.
-Even with those documents, differences between the sponsor’s design and
-the analyses currently available in <code>goldilocks</code> remain
-important and are identified below.</p>
+planned design to <code>goldilocks</code>, using the public protocol,
+statistical analysis plan (SAP), and Adaptive Design Report (ADR). The
+assumptions and differences from the planned design are described
+below.</p>
 <div class="section level2">
 <h2 id="clinical-question-and-planned-analysis">Clinical question and planned analysis<a class="anchor" aria-label="anchor" href="#clinical-question-and-planned-analysis"></a>
 </h2>
@@ -143,23 +138,10 @@ attempts to reproduce that operational decision or the observed patient
 data.</p>
 </div>
 <div class="section level2">
-<h2 id="source-and-status-of-every-modeled-input">Source and status of every modeled input<a class="anchor" aria-label="anchor" href="#source-and-status-of-every-modeled-input"></a>
+<h2 id="design-settings-and-assumptions">Design settings and assumptions<a class="anchor" aria-label="anchor" href="#design-settings-and-assumptions"></a>
 </h2>
-<p>The status labels have the following meanings:</p>
-<ul>
-<li>
-<strong>reported</strong>: stated numerically in a public primary
-source;</li>
-<li>
-<strong>inferred</strong>: calculated from, or used to encode,
-reported information;</li>
-<li>
-<strong>assumed</strong>: selected for this runnable package
-example;</li>
-<li>
-<strong>unavailable</strong>: needed for exact reproduction but not
-publicly supplied.</li>
-</ul>
+<p>The table distinguishes reported values, values inferred from the
+published design, and assumptions made for this example.</p>
 <table class="table">
 <colgroup>
 <col width="10%">
@@ -617,14 +599,11 @@ simulations: 20 trials under the null hazard ratio of 1 and 20 under the
 target hazard ratio of 0.70. The summary reports a Monte Carlo standard
 error and 95% Monte Carlo interval for every probability, making the
 numerical imprecision visible.</p>
-<p>The evaluated design uses 300 predictive draws per look to keep the
-vignette computation manageable. This is not a precision recommendation:
-it gives the predictive-probability estimate a resolution of about
-0.0033. The sponsor used 1,000 draws per look in its
-operating-characteristic simulations and at least 10,000 for actual
-interim analyses. The package reports exact bounds and Monte Carlo
-standard errors as diagnostics, but decisions use the point
-estimate.</p>
+<p>The example uses 300 predictive draws per look, giving the
+predictive-probability estimate a resolution of about 0.0033. The
+sponsor used 1,000 draws per look in its operating-characteristic
+simulations and at least 10,000 for actual interim analyses. Decisions
+use the estimated predictive probability directly.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">anthem_alt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trials</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="va">anthem_common</span>,</span>
@@ -733,9 +712,8 @@ probability at one year, hazard ratio 0.70, peak accrual 26/month, and
 Under the null with the same control profile it reported type I error
 0.021 and mean sample size 748. Those results came from the sponsor’s
 modified FACTS analysis, 1,000 alternative trials, 10,000 null trials,
-and 1,000 predictive iterations per simulated interim. They are
-reference targets, not values that a 20-trial vignette simulation can
-meaningfully validate.</p>
+and 1,000 predictive iterations per simulated interim. The 20-trial
+examples have much greater Monte Carlo uncertainty.</p>
 <p>The journal article summarized the same planning exercise more
 broadly as approximately 80% power for hazard ratio 0.70, a three-year
 control event rate of about 43%, 26 patients/month, and 10% dropout. The
@@ -770,20 +748,7 @@ contribute more than 16 months.</li>
 approximation replaces a linear six-month ramp. The package also cannot
 reproduce geographic and clinical stratification or randomly varying
 block sizes 3, 6, and 9.</li>
-<li>
-<strong>Monte Carlo diagnostics.</strong> The public ADR defines
-each predictive probability as the proportion of imputed datasets in
-which the final test succeeds, and compares that point estimate with
-0.95 or 0.01. <code>goldilocks</code> uses the same strict
-point-estimate comparisons. With 300 imputations, for example,
-expected-success stopping requires at least 286 successes and a futility
-proportion below 0.01 permits zero, one, or two successes. The package
-additionally reports Monte Carlo standard errors and exact one-sided
-bounds in the decision trace, but these are diagnostic only.</li>
 </ol>
-<p>These differences concern the statistical and operational scope of
-the two designs. They are why the vignette compares broad behavior and
-operating characteristics without claiming exact calibration.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

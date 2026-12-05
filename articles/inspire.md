@@ -13,12 +13,11 @@ used Bayesian prediction to select the sample size. This vignette adapts
 the effectiveness component to illustrate stopping enrollment while
 participants are still completing follow-up.
 
-**This is a simplified teaching example, not a reconstruction of the
-complete trial or a validated design.** It considers effectiveness
-alone, assumes no dropout, and omits the separate analysis for an early
-claim of success. The actual trial required both safety and
-effectiveness. Its reported overall power and type I error therefore do
-not provide numerical validation targets for this example \[2,3\].
+The example considers effectiveness alone, assumes no dropout, and omits
+the separate analysis for an early claim of success. The actual trial
+required both safety and effectiveness, so its reported overall power
+and type I error are not directly comparable with the results below
+\[2,3\].
 
 ## Scope of the example
 
@@ -173,27 +172,20 @@ conditional event times; no dropout times are generated.
 
 Let PP_n be the proportion of predictive completed datasets that meet
 the final effectiveness criterion with the current cohort. Let PP\_{330}
-use that cohort plus the additional participants needed to reach 330. At
-each look:
+use that cohort plus the additional participants needed to reach 330.
+Figure 1 shows the implemented decision sequence; equality crosses
+neither enrollment boundary.
 
-1.  Stop enrollment for a promising result if PP_n\>0.90.
-2.  Otherwise, stop enrollment for futility if PP\_{330}\<0.025.
-3.  Otherwise, continue enrollment to the next look or the maximum
-    sample size.
+Figure 1. Decision flow for the simplified effectiveness-only inspIRE
+example. Both interim rules stop enrollment; all selected cohorts
+proceed to final inference after follow-up.
 
-Equality does not cross a boundary. Both rules are treated as
-**enrollment-stopping rules**: the final endpoint is evaluated after
-follow-up even following a futile enrollment stop. This interpretation
-follows the SAP’s description of stopping enrollment \[2\]. It differs
-from
+Final inference after a futile enrollment stop follows the SAP’s
+description of stopping enrollment \[2\]. It differs from
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)’s
-binding futility rule, which counts such a stop as final failure. The
-helper records the enrollment decision and final result separately.
-
-There is no immediate-success decision. In package terminology `Qn = 1`
-disables that option. The actual trial’s separate early-success analysis
-used a survival posterior and a follow-up requirement \[2,3\]; it cannot
-be represented simply by substituting its posterior threshold for `Qn`.
+binding futility rule, which counts that stop as final failure. There is
+no immediate-success decision (`Qn = 1`); the actual trial’s separate
+early-success analysis is omitted \[2,3\].
 
 ``` r
 
@@ -209,21 +201,23 @@ inspire_decision(probabilities, look = 1)
 #> [1] "continue"
 ```
 
-The helper’s predictions are checked against
-[`evaluate_interim()`](https://graemeleehickey.github.io/goldilocks/reference/evaluate_interim.md)
-on an equivalent set of observed post-blanking exposures. Numerical
-tests also check shared hazard uncertainty against analytical Gamma
-integrals, final Beta probabilities against a binomial identity,
-interval boundaries, blanking, and final analysis after a futile
-enrollment stop.
-
 ## Operating characteristics of the simplified design
 
-The saved calculation uses 10,000 trials per scenario and 5,000
-predictive draws per analysis. Each scenario specifies its true
-effectiveness probability and independent seed. All scenarios use the
-same disclosed design, no dropout, and the realistic accrual schedule.
-No failed calculation is silently omitted.
+A small simulation can be run directly in R:
+
+``` r
+
+simulation <- inspire_simulate(
+  effectiveness = 0.65, N_trials = 100, N_impute = 1000,
+  seed = 20261208, ncores = 1, design = inspire_design()
+)
+inspire_summary(simulation)
+```
+
+The results below use 10,000 trials per scenario and 5,000 predictive
+draws per analysis. The scenarios vary the true effectiveness
+probability, using the same design, no dropout, and the realistic
+accrual schedule.
 
 | True effectiveness | Rejection probability (95% MC interval) | Mean N | Futility stop |
 |---:|:---|---:|---:|
@@ -237,13 +231,11 @@ example. {.table}
 
 At p_E=0.50, rejection is a false-positive result at the null boundary.
 At larger values, it is power for the effectiveness component. These
-estimates do not describe the probability that both clinical endpoints
-succeed. The exact binomial 95% Monte Carlo intervals describe
-uncertainty from the finite number of simulated trials. They do not
-establish type I error control throughout the null parameter space or
-remove uncertainty from finite predictive simulation and the modeling
-assumptions. The inherited final threshold has not been recalibrated for
-this simplified design.
+estimates concern effectiveness alone. The exact binomial 95% Monte
+Carlo intervals describe uncertainty from the finite number of simulated
+trials; error rates also depend on the predictive simulation and
+modeling assumptions. The final threshold is taken from the original
+design without recalibration.
 
 | True effectiveness | N = 180 | N = 255 | N = 330 | Futility stop and final success |
 |-------------------:|--------:|--------:|--------:|--------------------------------:|
@@ -255,45 +247,14 @@ this simplified design.
 Table 4. Enrollment probabilities and final success after a futile
 enrollment stop. {.table}
 
-![Figure 1. Effectiveness rejection probabilities and mean enrollment
+![Figure 2. Effectiveness rejection probabilities and mean enrollment
 under the simplified design. Vertical intervals show 95% Monte Carlo
-uncertainty; the line at 0.025 is a reference level, not a calibrated
-guarantee.](inspire_files/figure-html/power-and-enrollment-1.png)
+uncertainty; the line at 0.025 is a reference
+level.](inspire_files/figure-html/power-and-enrollment-1.png)
 
-Figure 1. Effectiveness rejection probabilities and mean enrollment
+Figure 2. Effectiveness rejection probabilities and mean enrollment
 under the simplified design. Vertical intervals show 95% Monte Carlo
-uncertainty; the line at 0.025 is a reference level, not a calibrated
-guarantee.
-
-## Reproducing the example
-
-The installed helper is available through
-`system.file("examples", "inspire.R", package = "goldilocks")`. A short
-exploratory run is:
-
-``` r
-
-simulation <- inspire_simulate(
-  effectiveness = 0.65, N_trials = 100, N_impute = 1000,
-  seed = 20261208, ncores = 1, design = inspire_design()
-)
-inspire_summary(simulation)
-```
-
-The small run illustrates usage; it is not suitable for precise
-operating-characteristic assessment. To regenerate the saved results
-from the repository root, run:
-
-``` bash
-Rscript data-raw/inspire-sims.R 10000 5000 1
-```
-
-The script saves `vignettes/inspire-results.rds`, including every trial
-result, scenario seeds, design settings, source checksums, and R and
-package versions. Independent trial streams and look-specific substreams
-preserve reproducibility across worker counts and keep a changed
-predictive draw count from altering the generated trial histories.
-Rendering reads the saved results without repeating the simulations.
+uncertainty; the line at 0.025 is a reference level.
 
 ## References
 

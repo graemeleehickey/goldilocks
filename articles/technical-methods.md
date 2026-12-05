@@ -1112,14 +1112,7 @@ threshold, taking the worse side of each threshold and using the
 package’s strict `>` comparison. No fixed finite count resolves
 probabilities arbitrarily close to a boundary. Prespecify the required
 numerical precision and a larger budget for close decisions, and report
-Monte Carlo uncertainty alongside the posterior probability. The
-[reproducible
-benchmark](https://github.com/graemeleehickey/goldilocks/tree/main/benchmarks#bayesian-survival-final-analysis)
-compares runtime and precision across six survival datasets with
-dropout; 50,000 direct draws matched or improved on the previous
-imputation procedure’s precision in those examples. These numerical
-comparisons do not establish operating characteristics for a proposed
-design.
+Monte Carlo uncertainty alongside the posterior probability.
 
 `N_mcmc` also controls posterior sampling within each interim predictive
 completion; there is currently no separate final-only draw argument.
@@ -1410,17 +1403,12 @@ criterion (OPC). This is convenient for early-phase, rare-disease, or
 proof-of-concept settings, but validity then depends on the benchmark
 being transportable to the enrolled population.
 
-For complete binary endpoints, `method = "bayes-bin"` replaces the
-piecewise- exponential completed-data analysis with a conjugate
+For complete binary endpoints, `method = "bayes-bin"` uses a conjugate
 beta-binomial analysis. Pending endpoint statuses are still imputed from
-the piecewise-exponential event-time model. These are separate models
-rather than components of one joint Bayesian model: the Gamma hazard
-prior used for imputation does not determine the Beta event-probability
-prior used for completed-data analysis. Both priors can affect
-predictive decisions when outcomes are pending. The analysis output
-records `prior_surv`, `prior_surv_final`, `prior_bin`, and the
-imputation horizon `end_of_study` so that the complete statistical
-specification can be reviewed.
+the piecewise-exponential event-time model. These are separate models:
+the Gamma hazard prior used for imputation does not determine the Beta
+event-probability prior used for the completed-data analysis. Both
+priors can affect predictive decisions when outcomes are pending.
 
 ## References
 

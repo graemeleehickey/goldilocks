@@ -24,12 +24,10 @@ borrowing; that is not the design reconstructed here. The later
 reduction of maximum enrollment to 105 patients and the observed trial
 results are not simulated.
 
-The calculations reproduce the documented endpoint model, predictive
-rules, and missing-data procedure. They constitute an independent
-reconstruction, rather than a reproduction of the sponsor’s software.
-The SAP specifies enrollment rates but not the mechanism for generating
-individual enrollment times; this example makes that assumption explicit
-and examines its influence.
+The example uses the documented endpoint model, predictive rules, and
+missing-data procedure. The SAP specifies enrollment rates but not how
+individual enrollment times were generated; the assumed enrollment
+process and its influence on the results are described below.
 
 ## Planned design and final analysis
 
@@ -259,29 +257,30 @@ interim$probabilities
 #> 2  success_at_maximum      0.8812      0.10      less             FALSE
 ```
 
-For the repeated-trial calculations, the helper uses vectorized event
-counts to avoid repeatedly constructing completed patient datasets. Its
-interim probabilities are checked against
-[`evaluate_interim()`](https://graemeleehickey.github.io/goldilocks/reference/evaluate_interim.md)
-in the package tests. Final imputation is checked against an analytical
-calculation with one missing outcome. Further checks cover censoring,
-events exactly at interval boundaries, stopping-rule equality, final
-analysis after a futility stop, and reproducibility across worker
-counts.
-
 ## Reconstructing the operating characteristics
 
 The SAP’s original-design reference is **Table 3**, not Table 2: Table 2
 describes the later 105-patient cap. Table 3 reports power 0.8423 at AFS
 68%, power 0.9253 at AFS 70%, and type I error 0.0244 at AFS 54% \[2\].
 
-The saved reconstruction uses 10,000 trials per scenario and 10,000
-predictive draws per analysis, matching the reported simulation sizes.
-The table gives exact binomial 95% Monte Carlo intervals for the
-reconstructed rejection probabilities. These quantify simulation
-uncertainty under the stated assumptions; they do not quantify
-uncertainty in the clinical assumptions or eliminate differences between
-enrollment mechanisms.
+A small simulation can be run directly in R:
+
+``` r
+
+example_result <- promise_ii_simulate(
+  afs = 0.70, N_trials = 100, N_impute = 10000,
+  seed = 11012033, accrual = "expected",
+  enrollment_model = "poisson", ncores = 1
+)
+promise_ii_summary(example_result)
+```
+
+The results below use 10,000 trials per scenario and 10,000 predictive
+draws per analysis, matching the reported simulation sizes. The table
+gives exact binomial 95% Monte Carlo intervals for the reconstructed
+rejection probabilities. These quantify simulation uncertainty under the
+stated assumptions; they do not quantify uncertainty in the clinical
+assumptions or eliminate differences between enrollment mechanisms.
 
 | True AFS | SAP power | Power (95% MC interval) | SAP mean N | Reconstructed mean N |
 |---------:|----------:|:------------------------|-----------:|---------------------:|
@@ -314,10 +313,8 @@ absolute difference in mean sample size is 0.60 patients. These are
 descriptive comparisons across several scenarios, not a formal
 equivalence test.
 
-The stopping distributions provide a more detailed check than power
-alone. Table 5 compares the null and 70% AFS scenarios; the complete
-reference grid and individual simulated results are retained in the
-saved results.
+Table 5 compares the enrollment-stopping distributions under the null
+and at 70% AFS.
 
 |  AFS |   N | Reason    |    SAP | Reconstruction |
 |-----:|----:|:----------|-------:|---------------:|
@@ -361,12 +358,10 @@ unchanged.
 
 Table 6. Enrollment sensitivity analyses. {.table}
 
-A simulated type I error estimate slightly above 0.025 is not, on its
-own, evidence that the underlying rate exceeds 0.025. Equally, agreement
-within Monte Carlo uncertainty does not establish exact reproduction of
-the sponsor’s calculations. The unreported enrollment mechanism remains
-a limitation; the source code and random-number settings used by the
-sponsor would be needed to settle it.
+A simulated type I error estimate slightly above 0.025 may reflect Monte
+Carlo variation. The comparison with the SAP also depends on the assumed
+enrollment mechanism, which was not reported in sufficient detail to
+match exactly.
 
 ## Supporting fixed-sample calculations
 
@@ -400,37 +395,6 @@ Table 7. Fixed-sample calculations supporting the planned range.
 These are complete-data frequentist calculations, not the power of the
 adaptive Bayesian design. The latter depends on enrollment, partial
 follow-up, dropout, predictive stopping, and final multiple imputation.
-
-## Reproducing the results
-
-The installed helper is an inspectable R script, located by
-`example_file` above. It contains the complete design settings, reported
-reference table, data generation, interim and final calculations, and
-repeated-trial simulation. For a small exploratory run:
-
-``` r
-
-example_result <- promise_ii_simulate(
-  afs = 0.70, N_trials = 100, N_impute = 10000,
-  seed = 11012033, accrual = "expected", enrollment_model = "poisson", ncores = 1
-)
-promise_ii_summary(example_result)
-```
-
-The complete saved analysis can be regenerated from the repository root:
-
-``` sh
-Rscript data-raw/promise-ii-sims.R 10000 10000 6
-```
-
-That script explicitly defines all twelve scenarios, assigns an
-independent seed to each, and writes `vignettes/promise-ii-results.rds`.
-The result retains individual trial outcomes, scenario settings,
-reference values, source-script checksums, and R and package versions.
-Trial-specific random-number streams make results reproducible across
-worker counts; no failed trial is silently discarded. Rendering the
-vignette reads these verified saved results rather than repeating the
-simulation.
 
 ## References
 

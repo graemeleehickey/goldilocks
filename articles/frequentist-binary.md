@@ -34,11 +34,8 @@ retains a positive constrained variance and is analyzed in the usual
 way.
 
 `riskdiff-wald` uses the observed arm risks directly in an unpooled
-plug-in variance. It is retained for designs that prespecify that
-analysis and for reproducing earlier results. The former
-`method = "riskdiff"` name remains a deprecated alias for
-`"riskdiff-wald"` and produces a warning. New analyses should prespecify
-one of the two procedures explicitly.
+variance estimate. Choose the score or Wald test explicitly, since they
+can give different results with sparse outcomes or a nonzero margin.
 
 The Farrington-Manning calculation has no continuity correction. If its
 null-constrained variance is zero, `goldilocks` defines the score
@@ -122,9 +119,6 @@ inference, but complete-case binary analysis can still overestimate
 event probabilities: early events remain observed while later endpoint
 outcomes can be missing. Evaluate final imputation and sensitivity to
 its event-time model for binary designs with dropout.
-
-The saved results include the selected method and evaluated design
-arguments, providing an auditable record of the analysis specification.
 
 ## Reference
 

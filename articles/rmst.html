@@ -212,10 +212,7 @@ from prediction or final imputation.</p>
 how to screen thresholds, assess Monte Carlo uncertainty, and validate a
 selected design with independent simulations, including how to adapt the
 workflow to RMST.</p>
-<p>For maintainer validation, <code>benchmarks/rmst-calibration.R</code>
-runs fixed and adaptive scenarios with failure counts and Monte Carlo
-intervals, and <code>benchmarks/rmst.R</code> compares completed-data
-and predictive runtimes. The technical methods vignette gives the <a href="technical-methods.html#frequentist-final-tests">variance and
+<p>The technical methods vignette gives the <a href="technical-methods.html#frequentist-final-tests">variance and
 pooling formulas</a>.</p>
 </div>
 <div class="section level2">
@@ -224,11 +221,6 @@ pooling formulas</a>.</p>
 <p>Uno H, Claggett B, Tian L, et al. Moving beyond the hazard ratio in
 quantifying the between-group difference in survival analysis.
 <em>Journal of Clinical Oncology</em>. 2014;32:2380-2385. <a href="https://doi.org/10.1200/JCO.2014.55.2208" class="external-link uri">https://doi.org/10.1200/JCO.2014.55.2208</a>.</p>
-<p>The numerical reference tests use <a href="https://search.r-project.org/CRAN/refmans/survRM2/html/rmst2.html" class="external-link"><code>survRM2::rmst2()</code></a>.
-Runtime calculations use the existing <code>survival</code> dependency;
-when every truncated event time is known, the equivalent empirical mean
-and Greenwood variance avoid rebuilding a survival fit for each
-predictive completion.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

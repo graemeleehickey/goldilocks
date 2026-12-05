@@ -106,11 +106,9 @@ parameter)</li>
 <li>No attrition: <code>prop_loss = 0</code>
 </li>
 </ul>
-<p>Named arms make unequal allocation unambiguous. For example,
-<code>rand_ratio = c(control = 1, treatment = 2)</code> specifies 1:2
-randomization. Unnamed values are interpreted in control-treatment order
-for backward compatibility, but explicit arm names are recommended in a
-protocol simulation.</p>
+<p>Use named arms when specifying unequal allocation:
+<code>rand_ratio = c(control = 1, treatment = 2)</code> gives 1:2
+randomization.</p>
 <p>Sample-size selection analyses are planned after 100 participants
 have enrolled and after each additional 25 participants. Futility
 stopping is allowed from the first analysis, with <span class="math inline">F_n=0.10</span>. Stopping accrual for expected
@@ -245,13 +243,10 @@ treatment effect and explains the support required through
 <div class="section level2">
 <h2 id="simulation-settings">Simulation settings<a class="anchor" aria-label="anchor" href="#simulation-settings"></a>
 </h2>
-<p>The operating characteristics will be determined using 500 simulated
-trials. At each interim analysis, we will use 100 imputations and assume
-independent weakly-informative <span class="math inline">\operatorname{Gamma}(0.1, 0.1)</span> prior
-distributions for the treatment and control arm event time hazard rate
-parameters. As this is computationally expensive overall, we will
-exploit the option to parallelize the simulations over multiple
-cores.</p>
+<p>We estimate operating characteristics from 500 simulated trials,
+using 100 predictive imputations per look and independent <span class="math inline">\operatorname{Gamma}(0.1, 0.1)</span> hazard priors.
+<code>ncores = 8</code> runs trials on eight processor cores to reduce
+computing time; use <code>ncores = 1</code> to run on a single core.</p>
 <ul>
 <li>Number of simulated trials: <code>N_trials = 500</code>
 </li>
@@ -414,12 +409,12 @@ Carlo uncertainty and the complete adaptive decision rule matter.</p>
 <div class="section level2">
 <h2 id="calibrating-the-final-threshold">Calibrating the final threshold<a class="anchor" aria-label="anchor" href="#calibrating-the-final-threshold"></a>
 </h2>
-<p>The final-analysis threshold should therefore be calibrated jointly
-with the interim rules. As a preliminary candidate, consider <span class="math inline">P &lt; 0.04</span>, specified as
-<code>prob_ha = 0.96</code>. The <a href="calibrating-prob-ha.html">calibration vignette</a> gives a
-systematic grid-search and independent-validation procedure. The
-candidate below illustrates a stricter threshold; it is not a validated
-calibration.</p>
+<p>The final-analysis threshold is calibrated together with the interim
+rules. Here we compare the original threshold with a stricter candidate,
+<span class="math inline">P&lt;0.04</span>
+(<code>prob_ha = 0.96</code>). The <a href="calibrating-prob-ha.html">calibration vignette</a> shows how to
+compare a grid of candidates and assess the selected rule using
+independent simulations.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out_power2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">out_power</span>, prob_ha <span class="op">=</span> <span class="fl">0.96</span>, return_trace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">out_t1error2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span></span>
@@ -559,14 +554,11 @@ decision.</p>
 <div class="section level2">
 <h2 id="calendar-time-and-follow-up">Calendar time and follow-up<a class="anchor" aria-label="anchor" href="#calendar-time-and-follow-up"></a>
 </h2>
-<p>The same simulation can be summarized on the calendar-time scale
-without adding any design arguments. Time zero is first patient
-enrolled, and the time unit is months in this example. “Analysis ready”
-is when the last observed event or censoring required for the final
-analysis becomes available; it does not include an external allowance
-for data cleaning or database lock. The percentage in the trials column
-uses all requested simulations as its denominator, so failed and
-excluded simulations cannot silently disappear.</p>
+<p>The same simulations also describe trial duration. Time zero is first
+enrollment, and the unit is months. “Analysis ready” is when the last
+event or censoring observation needed for the final analysis becomes
+available; data-cleaning and database-lock delays are additional.
+Percentages use all requested trials as the denominator.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">calendar_oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_calendar_time.html">summarise_calendar_time</a></span><span class="op">(</span><span class="va">out_power2</span><span class="op">)</span></span>
 <span><span class="va">calendar_duration</span> <span class="op">&lt;-</span> <span class="va">calendar_oc</span><span class="op">$</span><span class="va">trial_duration</span></span>

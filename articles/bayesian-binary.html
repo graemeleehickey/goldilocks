@@ -370,25 +370,13 @@ zero for the <code>"less"</code> alternative, triggering the symmetry
 warning. <strong>The warning does not correct the probability or change
 a stopping decision.</strong> Flagged calculations are not treated as
 failed trials or excluded from operating-characteristic summaries.</p>
-<p>When a check fails,
-<code>attr(result, "quadrature_diagnostics")</code> retains the total
-number of flagged calculations, counts for each check, and the
-tolerance. Counts refer to evaluated probabilities, not trials or
-imputed datasets, because repeated count combinations can reuse a
-calculation. Applying rules to saved paths or summarizing results
-preserves the original counts without another warning; for saved paths,
-those counts also include looks and horizons a candidate might not
-reach. A direct call to <code><a href="../reference/sim_trial.html">sim_trial()</a></code> or
-<code><a href="../reference/evaluate_interim.html">evaluate_interim()</a></code> similarly issues at most one quadrature
-warning.</p>
 </div>
 <div class="section level2">
 <h2 id="operating-characteristics">Operating characteristics<a class="anchor" aria-label="anchor" href="#operating-characteristics"></a>
 </h2>
-<p>As with the survival methods, operating characteristics should be
-evaluated by simulation under clinically relevant null and alternative
-scenarios. The <code>seed</code> argument makes the Monte Carlo study
-reproducible, including when <code>ncores</code> is greater than 1.</p>
+<p>Evaluate operating characteristics under clinically relevant null and
+alternative scenarios. The example below compares treatment event
+probabilities of 25% and 35%, with a common control risk of 35%.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out_power</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_trials.html">sim_trials</a></span><span class="op">(</span></span>
 <span>  N_trials <span class="op">=</span> <span class="fl">1000</span>,</span>

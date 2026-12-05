@@ -80,18 +80,12 @@ fibrillation. It was registered as <a href="https://clinicaltrials.gov/study/NCT
 reported by <a href="https://doi.org/10.1001/jama.2009.2029" class="external-link">Wilber et
 al. (2010)</a>, and supported FDA premarket approval supplement <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011" class="external-link">P030031/S011</a>.</p>
 <p>This vignette uses the trial to explain <code>Qn</code>, the upper
-boundary for immediate success in <code>goldilocks</code>. It is a
-<strong>ThermoCool-inspired package example, not an exact reconstruction
-or regulatory validation</strong>. JAMA and the public FDA record
-disclose the principal decision boundaries and longitudinal imputation
-model, but omit or redact the numerical operating-characteristic
-scenarios. The trial designers subsequently published the default
-failure-time generator, accrual schedule, and scenario grid in <a href="https://doi.org/10.1201/EBK1439825488" class="external-link">Berry et al. (2010, Section
-5.8, pp. 241–246)</a>. This example uses those published defaults. The
-complete regulatory sensitivity suite remains unavailable, and the
-package rule deliberately differs from the trial protocol in its
-futility statistic, comparison operators, and treatment of a separate
-information gate for an early claim.</p>
+boundary for immediate success in <code>goldilocks</code>. It uses the
+failure-time generator, accrual schedule, and scenario grid published by
+the trial designers in <a href="https://doi.org/10.1201/EBK1439825488" class="external-link">Berry et al. (2010, Section
+5.8, pp. 241–246)</a>. The example differs from the trial protocol in
+its futility statistic, comparison operators, and treatment of a
+separate information gate for an early claim, as described below.</p>
 <div class="section level2">
 <h2 id="trial-and-endpoint">Trial and endpoint<a class="anchor" aria-label="anchor" href="#trial-and-endpoint"></a>
 </h2>
@@ -195,31 +189,18 @@ evaluates <code>Qn</code> at each scheduled look without a separate
 4.5-month/50% information gate.</p>
 </div>
 <div class="section level2">
-<h2 id="source-and-status-of-modeled-inputs">Source and status of modeled inputs<a class="anchor" aria-label="anchor" href="#source-and-status-of-modeled-inputs"></a>
+<h2 id="design-settings-and-assumptions">Design settings and assumptions<a class="anchor" aria-label="anchor" href="#design-settings-and-assumptions"></a>
 </h2>
-<p>The labels in the following table are used consistently throughout
-the vignette:</p>
-<ul>
-<li>
-<strong>reported</strong>: stated numerically in a public primary
-source;</li>
-<li>
-<strong>inferred</strong>: calculated from, or used to encode,
-reported information;</li>
-<li>
-<strong>assumed</strong>: selected for this runnable package
-example;</li>
-<li>
-<strong>unavailable</strong>: needed for exact reconstruction but
-not publicly supplied or not representable in the current package
-interface.</li>
-</ul>
+<p>The table distinguishes reported values, values inferred from the
+published design, and assumptions made for this example. Unavailable
+details and features not represented in the package are identified where
+relevant.</p>
 <table class="table">
 <colgroup>
 <col width="16%">
-<col width="25%">
+<col width="27%">
 <col width="3%">
-<col width="54%">
+<col width="52%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Input</th>
@@ -263,8 +244,8 @@ strict &gt; rule</td>
 <td align="left">Futility statistic</td>
 <td align="left">Package uses P[nmax,l] only</td>
 <td align="left">assumed</td>
-<td align="left">The requested enhancement differs from ThermoCool’s
-P[n,l] and P[nmax,l] rule</td>
+<td align="left">The package uses P[nmax,l] alone; ThermoCool required
+both P[n,l] and P[nmax,l] below 0.01</td>
 </tr>
 <tr class="odd">
 <td align="left">Early-claim information gate</td>
@@ -414,7 +395,7 @@ outcomes; the available package analysis is an approximation</td>
 <tr class="odd">
 <td align="left"><code>N_impute</code></td>
 <td align="left">100 for one trial; 40 for small OC simulations; 5,000
-in validation template</td>
+in the larger simulation template</td>
 <td align="left">assumed</td>
 <td align="left">The evaluated counts are run-time choices; Berry et
 al. reports 1,000 burn-in and 5,000 retained MCMC iterations, which are
@@ -974,11 +955,11 @@ rather than the final enrollment total.</p>
 <div class="section level2">
 <h2 id="one-simulated-trial">One simulated trial<a class="anchor" aria-label="anchor" href="#one-simulated-trial"></a>
 </h2>
-<p>The following analysis simulates one trial replicate under the
-published 0.45-versus-0.20 benefit scenario and default accrual
-schedule. It uses only 100 predictive imputations for illustration. That
-is too few for regulatory calibration of boundaries as extreme as 0.99
-and 0.01.</p>
+<p>The following analysis simulates one trial under the published
+0.45-versus-0.20 benefit scenario and default accrual schedule. With 100
+predictive imputations, estimated probabilities change in steps of 0.01,
+so decisions near 0.99 or 0.01 are especially sensitive to simulation
+error.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1030236</span><span class="op">)</span></span>
 <span></span>
@@ -1063,16 +1044,11 @@ and 0.01.</p>
 <td align="right">31.56</td>
 </tr></tbody>
 </table>
-<p><code>stop_immediate_success</code> is an official terminal success
-decision. It does not wait for a later completed-follow-up analysis, so
-<code>post_prob_ha</code> and the final effect estimate are
-<code>NA</code>. Binding futility is likewise an official terminal
-failure. For compatibility, the package still attempts its historical
-completed-follow-up diagnostic after futility; if that diagnostic cannot
-be computed, <code>post_prob_ha</code> and <code>est_final</code> are
-<code>NA</code> and <code>trial_success</code> remains
-<code>FALSE</code>.</p>
-<p>The trace makes the ordered rule auditable:</p>
+<p><code>stop_immediate_success</code> declares success without waiting
+for complete follow-up, so <code>post_prob_ha</code> and the final
+effect estimate are <code>NA</code>. Binding futility counts as trial
+failure, regardless of later outcomes.</p>
+<p>The following table shows the decisions at each interim look:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">thermocool_trial</span><span class="op">$</span><span class="va">trace</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1281,21 +1257,12 @@ accrual for expected success. At or below <code>Sn</code>,
 <div class="section level2">
 <h2 id="operating-characteristic-evaluation">Operating-characteristic evaluation<a class="anchor" aria-label="anchor" href="#operating-characteristic-evaluation"></a>
 </h2>
-<p>A design that permits immediate declaration of success must be
-calibrated as a whole. Neither <code>Qn = 0.99</code> nor
-<code>prob_ha = 0.98</code> automatically controls type I error in a new
-design. Calibration must reflect all looks, the final analysis, the
-binding futility rule, accrual, incomplete follow-up, the predictive
-model, and Monte Carlo error.</p>
-<p>The following unevaluated template increases both the number of
-simulated trials and the predictive-imputation count. Its 5,000
-predictive draws are the closest package analogue to the 5,000 retained
-iterations described by Berry et al.; the package does not reproduce the
-sponsor’s hierarchical sampler or its 1,000-iteration burn-in. The
-25,000 trial replicates match the count stated for Berry et al.’s null
-table; the sponsor briefing instead describes 10,000 trials per
-scenario, and the monograph does not state a replicate count for its
-benefit table.</p>
+<p>The following template compares four values of <code>Qn</code> under
+the null and benefit scenarios. It uses 25,000 trials per scenario and
+5,000 predictive draws per look. The resulting rejection probabilities
+depend on all stopping rules and the final analysis, so changing
+<code>Qn</code> can affect both early claims and overall trial
+success.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">thermocool_full_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">thermocool_design</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  N_trials <span class="op">=</span> <span class="fl">25000</span>,</span>
@@ -1356,33 +1323,19 @@ chosen so that decisions near <code>Qn</code>, <code>Sn</code>, and
 <code>Fn</code> are sufficiently stable.</p>
 </div>
 <div class="section level2">
-<h2 id="what-this-example-does-and-does-not-reproduce">What this example does and does not reproduce<a class="anchor" aria-label="anchor" href="#what-this-example-does-and-does-not-reproduce"></a>
+<h2 id="interpretation">Interpretation<a class="anchor" aria-label="anchor" href="#interpretation"></a>
 </h2>
-<p>The example preserves the central statistical idea:</p>
-<ul>
-<li>one current-sample predictive probability drives two distinct upper
-decisions;</li>
-<li>
-<code>Qn</code> declares success immediately, whereas
-<code>Sn</code> only stops accrual;</li>
-<li>
-<code>Fn</code> acts on predictive success at the maximum sample
-size; and</li>
-<li>all thresholds are evaluated in a prespecified order.</li>
-</ul>
-<p>It uses the published default failure generator, accrual schedule,
-and one published benefit scenario, but it does not reproduce the
-sponsor’s complete analysis, hierarchical hazard prior, confidential
-sensitivity suite, treatment-specific evaluation-window origins,
-site-stratified randomization sequences, protocol deviations, crossover,
-analysis-population exclusions, operational overrun, or the original
-two-predictive-probability futility requirement. It also does not
-recreate the mid-trial design amendment or its statistical penalty.
-Those distinctions are why the simulated numerical results should not be
-compared directly with the trial’s regulatory analysis.</p>
+<p>The example illustrates how the same predictive probability can stop
+accrual at <code>Sn</code> or declare immediate success at
+<code>Qn</code>. Its numerical results depend on the fixed hazard
+priors, common follow-up origin, and simplified enrollment and futility
+rules. It omits site stratification, crossover, analysis-population
+exclusions, enrollment overrun, and the mid-trial design amendment.
+These differences limit direct comparison with the reported trial
+results.</p>
 </div>
 <div class="section level2">
-<h2 id="sources-and-document-roles">Sources and document roles<a class="anchor" aria-label="anchor" href="#sources-and-document-roles"></a>
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
 <li><p>Berry SM, Carlin BP, Lee JJ, Müller P. <a href="https://doi.org/10.1201/EBK1439825488" class="external-link"><em>Bayesian Adaptive

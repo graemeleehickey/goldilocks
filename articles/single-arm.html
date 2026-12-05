@@ -135,21 +135,10 @@ example</a> for a worked specification of the two prior roles.</p>
 <div class="section level2">
 <h2 id="setting-up-the-design">Setting up the design<a class="anchor" aria-label="anchor" href="#setting-up-the-design"></a>
 </h2>
-<p>The examples use <code>N_mcmc = 2000</code> to keep computation
-manageable. For the final application of
-<code>method = "bayes-surv"</code> with
-<code>empty_interval = "prior"</code>, use a substantially larger count:
-50,000 posterior draws is a starting point, with a larger prespecified
-budget, such as 500,000, near <code>prob_ha</code>. These are
-independent Gamma draws. Assess and report Monte Carlo uncertainty
-relative to the success threshold; no finite count guarantees a stable
-decision arbitrarily close to it. <code>N_mcmc</code> also controls
-posterior sampling within interim predictions, so increasing it
-increases interim computation. There is no separate final-only draw
-argument; assess operating characteristics with the intended settings.
-See the <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">Bayesian
-survival final-analysis guidance</a>, including why
-<code>imputed_final</code> is redundant under this model.</p>
+<p>The examples use <code>N_mcmc = 2000</code> to keep them quick to
+run. A final survival analysis needs more draws, particularly near
+<code>prob_ha</code>; see the <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">guidance
+on Monte Carlo precision</a>.</p>
 <p>Suppose the existing standard of care has a 30% event probability by
 24 months, and we are testing a new agent that we hope will reduce this
 to 20%. We use an interim look at 50 of 80 enrolled subjects:</p>
@@ -315,19 +304,13 @@ specific to that example.</p>
 <div class="section level2">
 <h2 id="a-practical-caveat-on-benchmarks">A practical caveat on benchmarks<a class="anchor" aria-label="anchor" href="#a-practical-caveat-on-benchmarks"></a>
 </h2>
-<p>The validity of a single-arm Goldilocks trial rests entirely on the
-benchmark <code>h0</code> (the PG or OPC) being a fair representation of
-the population the trial is enrolling. Drift in standard of care,
-differences in patient mix, and unmeasured confounding all bias the
-comparison in a way that randomization would otherwise neutralize. A
-Bayesian framework can incorporate uncertainty about the benchmark
-itself – e.g. by replacing a fixed <code>h0</code> with a prior
-distribution informed by historical data – but this is outside the scope
-of the simple <code>h0</code> scalar that <code><a href="../reference/sim_trial.html">sim_trial()</a></code>
-exposes, and would require a custom analysis. When in doubt, simulating
-the design under several plausible values of the true rate (including
-ones near the benchmark) is a useful way to characterize its
-sensitivity.</p>
+<p>Interpretation depends on the benchmark <code>h0</code> being
+applicable to the enrolled population. Changes in standard of care,
+patient mix, or ascertainment can bias a historical comparison. Here
+<code>h0</code> is treated as fixed; the package does not model
+uncertainty in the benchmark itself. Simulating several plausible event
+rates, especially near the benchmark, shows how sensitive the design is
+to this assumption.</p>
 </div>
 <div class="section level2">
 <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a>

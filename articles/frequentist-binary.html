@@ -103,11 +103,9 @@ instead of a zero-variance error. A table with events in only one arm
 ordinarily retains a positive constrained variance and is analyzed in
 the usual way.</p>
 <p><code>riskdiff-wald</code> uses the observed arm risks directly in an
-unpooled plug-in variance. It is retained for designs that prespecify
-that analysis and for reproducing earlier results. The former
-<code>method = "riskdiff"</code> name remains a deprecated alias for
-<code>"riskdiff-wald"</code> and produces a warning. New analyses should
-prespecify one of the two procedures explicitly.</p>
+unpooled variance estimate. Choose the score or Wald test explicitly,
+since they can give different results with sparse outcomes or a nonzero
+margin.</p>
 <p>The Farrington-Manning calculation has no continuity correction. If
 its null-constrained variance is zero, <code>goldilocks</code> defines
 the score statistic as zero when the observed risk difference equals
@@ -188,9 +186,6 @@ complete-case binary analysis can still overestimate event
 probabilities: early events remain observed while later endpoint
 outcomes can be missing. Evaluate final imputation and sensitivity to
 its event-time model for binary designs with dropout.</p>
-<p>The saved results include the selected method and evaluated design
-arguments, providing an auditable record of the analysis
-specification.</p>
 </div>
 <div class="section level2">
 <h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>

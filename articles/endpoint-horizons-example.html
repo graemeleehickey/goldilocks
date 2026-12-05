@@ -1179,10 +1179,8 @@ final-analysis assumptions have changed.</p>
 <span><span class="va">dropout_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">apply_horizon_rules</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  paths <span class="op">=</span> <span class="va">dropout_paths</span>, endpoint_schedule <span class="op">=</span> <span class="va">endpoint_schedule</span></span>
 <span><span class="op">)</span>, <span class="va">rule</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Saving the complete paths retains the fixed design settings,
-posterior diagnostics, predictive scores, and failure records needed for
-subsequent calibration. Save the applied schedule and results as well
-when retaining evidence for a particular design comparison.</p>
+<p>Use the saved paths to compare additional schedules and thresholds
+without repeating the trial simulations.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  paths <span class="op">=</span> <span class="va">paths</span>,</span>

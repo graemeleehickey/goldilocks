@@ -266,15 +266,10 @@ month for control and treatment. Their rate parameters use
 patient-months. These values are illustrative; the actual predictive
 prior needs justification from the external evidence and a
 prior-predictive assessment.</p>
-<p>The <code>N_mcmc = 1000</code> setting below is illustrative, not a
-recommendation for a definitive final survival analysis. For the final
-application with <code>empty_interval = "prior"</code>, use 50,000
-posterior draws as a starting point and a larger prespecified budget,
-such as 500,000, near the success threshold; assess Monte Carlo
-uncertainty relative to that threshold. This argument also controls
-interim posterior sampling, so increasing it increases interim
-computation. See the <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">final-analysis
-guidance</a>.</p>
+<p>The example uses <code>N_mcmc = 1000</code> to keep it quick to run.
+A final survival analysis needs more posterior draws, particularly near
+the success threshold; see the <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">guidance
+on Monte Carlo precision</a>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">predictive_prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="fl">10</span>, rate <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>,</span>
@@ -364,14 +359,12 @@ based on the observed interim data.</p>
 automatically replace an informative predictive prior with a weak
 analysis prior.</strong> The two priors need not be distinct; the
 default intentionally uses one prior for both roles.</p>
-<p>Use these same two arguments in <code><a href="../reference/sim_trial.html">sim_trial()</a></code> or
-<code><a href="../reference/sim_trials.html">sim_trials()</a></code> when calibrating the design. The small Monte
-Carlo sizes here demonstrate the API; precision and operating
-characteristics must be assessed for the deployed design. At the actual
-final analysis, <code>prior_surv_final</code> is also used for any
-optional imputation of missing outcomes. Even with a separate analysis
-prior, predictive borrowing can affect the stopping decision and sample
-size.</p>
+<p>Use the same <code>prior_surv</code> and
+<code>prior_surv_final</code> in <code><a href="../reference/sim_trial.html">sim_trial()</a></code> or
+<code><a href="../reference/sim_trials.html">sim_trials()</a></code> when evaluating the design. At the final
+analysis, <code>prior_surv_final</code> also governs any imputation of
+missing outcomes. Informative predictive priors can affect stopping and
+sample size even when the analysis prior is weak.</p>
 <p>This example concerns <code>method = "bayes-surv"</code>. With
 <code>method = "bayes-bin"</code>, the completed-data success tests use
 <code>prior_bin</code> at both interim and final;
@@ -421,19 +414,7 @@ continues through ten:</p>
 <span><span class="co">#&gt; 2  success_at_maximum         0    20        0    0     0 0.1391083      0.05</span></span>
 <span><span class="co">#&gt;   direction point_crossed bound_crossed</span></span>
 <span><span class="co">#&gt; 1   greater         FALSE         FALSE</span></span>
-<span><span class="co">#&gt; 2      less          TRUE         FALSE</span></span>
-<span><span class="va">rmst_result</span><span class="op">$</span><span class="va">metadata</span><span class="op">$</span><span class="va">design</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="st">"rmst_tau"</span>, <span class="st">"alternative"</span>, <span class="st">"h0"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; $method</span></span>
-<span><span class="co">#&gt; [1] "rmst"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $rmst_tau</span></span>
-<span><span class="co">#&gt; [1] 6</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $alternative</span></span>
-<span><span class="co">#&gt; [1] "greater"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $h0</span></span>
-<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<span><span class="co">#&gt; 2      less          TRUE         FALSE</span></span></code></pre></div>
 <p>Positive effects mean longer event-free time on treatment, so benefit
 uses <code>alternative = "greater"</code>. Both <code>h0</code> and
 <code>rmst_tau</code> use the data’s time units. The horizon remains
@@ -441,49 +422,31 @@ fixed across looks and predictive imputations. Input
 <code>status = "complete"</code> still requires event-free follow-up to
 <code>end_of_study</code>, even when a participant has already reached
 <code>rmst_tau</code>. The <a href="rmst.html">RMST vignette</a>
-explains the final analysis and its support and variance requirements.
-These small Monte Carlo examples demonstrate the API; the deployed
-design needs its own calibration and precision assessment.</p>
+explains the final analysis and the required follow-up.</p>
 </div>
 <div class="section level2">
-<h2 id="reviewing-and-retaining-the-audit-trail">Reviewing and retaining the audit trail<a class="anchor" aria-label="anchor" href="#reviewing-and-retaining-the-audit-trail"></a>
+<h2 id="interpreting-the-decision">Interpreting the decision<a class="anchor" aria-label="anchor" href="#interpreting-the-decision"></a>
 </h2>
-<p>The decision uses the Monte Carlo point estimates. The standard
-errors and exact one-sided bounds describe finite-draw uncertainty but
-do not change the decision. The interim record contains the same
-quantities retained for a simulated adaptive trial and can be summarized
-or plotted in the same way:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/summarise_trial_trace.html">summarise_trial_trace</a></span><span class="op">(</span><span class="va">interim_result</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   interim_looks_completed last_look last_decision final_N final_post_prob_ha</span></span>
-<span><span class="co">#&gt; 1                       1         2      continue      NA                 NA</span></span>
-<span><span class="co">#&gt;   ppp_stop_now ppp_success_at_max warning_count</span></span>
-<span><span class="co">#&gt; 1            0                0.2             0</span></span>
-<span><span class="va">interim_result</span><span class="op">$</span><span class="va">trace</span></span>
-<span><span class="co">#&gt;   look planned_N calendar_time active_followup N_enrolled N_treatment N_control</span></span>
-<span><span class="co">#&gt; 1    2         8             8               5          8           4         4</span></span>
-<span><span class="co">#&gt;   events_treatment events_control N_pending N_not_enrolled ppp_stop_now</span></span>
-<span><span class="co">#&gt; 1                1              1         6              4            0</span></span>
-<span><span class="co">#&gt;   ppp_stop_now_mcse ppp_stop_now_lower ppp_stop_now_upper ppp_stop_now_draws</span></span>
-<span><span class="co">#&gt; 1                 0                  0          0.1391083                 20</span></span>
-<span><span class="co">#&gt;   success_threshold immediate_success_threshold immediate_success_crossed</span></span>
-<span><span class="co">#&gt; 1               0.9                           1                     FALSE</span></span>
-<span><span class="co">#&gt;   expected_success_crossed ppp_success_at_max ppp_success_at_max_mcse</span></span>
-<span><span class="co">#&gt; 1                    FALSE                0.2              0.08944272</span></span>
-<span><span class="co">#&gt;   ppp_success_at_max_lower ppp_success_at_max_upper ppp_success_at_max_draws</span></span>
-<span><span class="co">#&gt; 1               0.07135388                0.4010281                       20</span></span>
-<span><span class="co">#&gt;   futility_threshold futility_crossed inner_mc_uncertain_stop_now</span></span>
-<span><span class="co">#&gt; 1               0.05            FALSE                           0</span></span>
-<span><span class="co">#&gt;   inner_mc_uncertain_success_at_max decision                 decision_reason</span></span>
-<span><span class="co">#&gt; 1                                 0 continue continue_thresholds_not_crossed</span></span>
-<span><span class="co">#&gt;   empty_interval_fallback_count empty_interval_fallbacks warning_count</span></span>
-<span><span class="co">#&gt; 1                             0                                      0</span></span>
-<span><span class="co">#&gt;   warning_messages</span></span>
-<span><span class="co">#&gt; 1</span></span></code></pre></div>
-<p>The saved audit information records the evaluated design, package
-version, data cut, time-origin convention, and simulation seed.
-Supplying <code>seed</code> makes the predictive calculation exactly
-reproducible.</p>
+<p>The decision uses the estimated predictive probabilities. Their Monte
+Carlo standard errors and bounds describe numerical uncertainty but do
+not alter the rule. <code>interim_result$trace</code> contains the main
+quantities for this look:</p>
+<table class="table">
+<thead><tr class="header">
+<th align="right">Look</th>
+<th align="right">Enrolled</th>
+<th align="right">PP current cohort</th>
+<th align="right">PP maximum N</th>
+<th align="left">Decision</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td align="right">2</td>
+<td align="right">8</td>
+<td align="right">0</td>
+<td align="right">0.2</td>
+<td align="left">continue</td>
+</tr></tbody>
+</table>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

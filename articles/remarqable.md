@@ -142,34 +142,21 @@ explicit assumption. {.table}
 
 The protocol table assigns both 0.95 and 0.90 to the 300-patient look.
 The main example selects **0.95 at n=300**; a sensitivity analysis
-selects 0.90. Expected success takes priority over futility, and
-equality crosses neither boundary.
+selects 0.90. Figure 1 uses S_n from Table 2. Expected success takes
+priority over futility, and equality crosses no decision boundary.
 
-The modeled sequence is:
+Figure 1. Decision flow for the main efficacy-only reMARQable example.
+Dashed arrows indicate continued follow-up after a decision, without
+reconsidering that decision.
 
-1.  At an enrollment look, stop accrual for expected efficacy success if
-    PP_n\>S_n; otherwise, stop for futility if PP\_{500}\<0.05;
-    otherwise, continue.
-2.  If accrual stops for expected success, or reaches 500, assess the
-    same cohort **16 weeks later**. Declare early efficacy success if
-    its updated predictive probability exceeds 0.99.
-3.  If that review does not declare success, retain the selected cohort
-    and finish follow-up. Apply the completed-data posterior criterion
-    after the last patient reaches 52 weeks from enrollment.
-
-The 16-week delay and 0.99 threshold follow the planned early-success
-review \[1\]. Applying them to efficacy alone changes their
-interpretation. In particular, `Qn = 0.99` is **not** applied at the
-enrollment looks. The helper performs the delayed review explicitly
-because
+The delayed review uses the planned 16-week delay and 0.99 threshold
+\[1\], applied here to efficacy alone. `Qn = 0.99` is used only at that
+review, which
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-does not insert a review after accrual has stopped.
-
-Futility is binding in this example: it prevents any later success
-claim. This is an explicit convention where the protocol does not fully
-describe subsequent decision-making. An early success claim remains a
-success even if the completed-data posterior later falls below 0.980.
-Decision time and completion of follow-up are reported separately.
+does not insert automatically. An unsuccessful review does not restart
+enrollment. Futility is binding by assumption; an early claim remains a
+success even if the final posterior criterion is not met. Follow-up
+continues in either case.
 
 ## Assumptions used to generate trials
 
@@ -216,11 +203,11 @@ exp(-sum(hazard * c(2, 6, 31)))
 #> [1] 0.55
 ```
 
-![Figure 1. Assumed efficacy survival after blanking. Both generating
+![Figure 2. Assumed efficacy survival after blanking. Both generating
 patterns have 55% endpoint
 efficacy.](remarqable_files/figure-html/generating-curves-1.png)
 
-Figure 1. Assumed efficacy survival after blanking. Both generating
+Figure 2. Assumed efficacy survival after blanking. Both generating
 patterns have 55% endpoint efficacy.
 
 ## A worked trial
@@ -279,12 +266,12 @@ within the alternative, rather than at the null.
 Table 5. Main scenarios. Success includes an early claim or a passing
 final analysis, except after binding futility. {.table}
 
-![Figure 2. Reasons for ending enrollment in the main scenarios. An
+![Figure 3. Reasons for ending enrollment in the main scenarios. An
 early efficacy claim occurs at a later review and is not an
 enrollment-stopping
 category.](remarqable_files/figure-html/stopping-plot-1.png)
 
-Figure 2. Reasons for ending enrollment in the main scenarios. An early
+Figure 3. Reasons for ending enrollment in the main scenarios. An early
 efficacy claim occurs at a later review and is not an
 enrollment-stopping category.
 

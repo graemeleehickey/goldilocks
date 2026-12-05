@@ -84,16 +84,10 @@ record for each completed interim look.</p>
 <p>This small Bayesian survival design has two interim looks. The
 treatment arm is assumed to have a lower cumulative failure probability
 by 24 months.</p>
-<p>The <code>N_impute = 20</code> and <code>N_mcmc = 20</code> settings
-below are only for illustrating the decision history. For the final
-application of <code>method = "bayes-surv"</code> with
-<code>empty_interval = "prior"</code>, use substantially more posterior
-draws: 50,000 is a starting point, with a larger prespecified budget,
-such as 500,000, near the success threshold. Assess Monte Carlo
-uncertainty and operating characteristics with the intended settings.
-<code>N_mcmc</code> also controls interim posterior sampling, so
-increasing it increases interim computation. See the <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">final-analysis
-guidance</a>.</p>
+<p>The small <code>N_impute = 20</code> and <code>N_mcmc = 20</code>
+values keep this illustration quick to run. For a final survival
+analysis, choose larger draw counts using the <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">guidance
+on Monte Carlo precision</a>.</p>
 <p>The common <code>prop_loss = 0.05</code> specifies a 5% dropout-time
 CDF at 24 months. Dropout is exponential and independent of event time
 within each arm; an event before dropout remains observed. Actual
@@ -144,60 +138,34 @@ follow-up at interim looks due to staged enrollment.</p>
 <span><span class="co">#&gt; 1              1661.71                   76</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Interim looks completed: 2</span></span></code></pre></div>
-<p>The trial summary reports the official outcome and final analysis,
-when one is required. The interim history provides an audit trail of the
-predictive probabilities and decisions.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">trial</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="co">#&gt;   prob_threshold margin alternative N_treatment N_control N_enrolled N_max</span></span>
-<span><span class="co">#&gt; 1           0.95      0        less          40        40         80    80</span></span>
-<span><span class="co">#&gt;   post_prob_ha   est_final ppp_success stop_futility stop_immediate_success</span></span>
-<span><span class="co">#&gt; 1         0.85 -0.07467928         0.3             0                      0</span></span>
-<span><span class="co">#&gt;   stop_expected_success trial_success     stopping_reason decision_time</span></span>
-<span><span class="co">#&gt; 1                     0         FALSE maximum_sample_size      33.09515</span></span>
-<span><span class="co">#&gt;   accrual_stop_time analysis_ready_time planned_completion_time</span></span>
-<span><span class="co">#&gt; 1          9.095155            33.09515                33.09515</span></span>
-<span><span class="co">#&gt;   followup_person_time peak_active_followup</span></span>
-<span><span class="co">#&gt; 1              1661.71                   76</span></span>
-<span><span class="va">trial</span><span class="op">$</span><span class="va">trace</span></span>
-<span><span class="co">#&gt;   look planned_N calendar_time active_followup N_enrolled N_treatment N_control</span></span>
-<span><span class="co">#&gt; 1    1        40      4.238838              38         40          20        20</span></span>
-<span><span class="co">#&gt; 2    2        60      6.628455              57         60          30        30</span></span>
-<span><span class="co">#&gt;   events_treatment events_control N_pending N_not_enrolled ppp_stop_now</span></span>
-<span><span class="co">#&gt; 1                0              2        38             40          0.4</span></span>
-<span><span class="co">#&gt; 2                1              2        57             20          0.3</span></span>
-<span><span class="co">#&gt;   ppp_stop_now_mcse ppp_stop_now_lower ppp_stop_now_upper ppp_stop_now_draws</span></span>
-<span><span class="co">#&gt; 1         0.1095445          0.2170686          0.6064151                 20</span></span>
-<span><span class="co">#&gt; 2         0.1024695          0.1395537          0.5078184                 20</span></span>
-<span><span class="co">#&gt;   success_threshold immediate_success_threshold immediate_success_crossed</span></span>
-<span><span class="co">#&gt; 1              0.95                        0.99                     FALSE</span></span>
-<span><span class="co">#&gt; 2              0.90                        0.99                     FALSE</span></span>
-<span><span class="co">#&gt;   expected_success_crossed ppp_success_at_max ppp_success_at_max_mcse</span></span>
-<span><span class="co">#&gt; 1                    FALSE               0.40               0.1095445</span></span>
-<span><span class="co">#&gt; 2                    FALSE               0.45               0.1112430</span></span>
-<span><span class="co">#&gt;   ppp_success_at_max_lower ppp_success_at_max_upper ppp_success_at_max_draws</span></span>
-<span><span class="co">#&gt; 1                0.2170686                0.6064151                       20</span></span>
-<span><span class="co">#&gt; 2                0.2586506                0.6530686                       20</span></span>
-<span><span class="co">#&gt;   futility_threshold futility_crossed inner_mc_uncertain_stop_now</span></span>
-<span><span class="co">#&gt; 1               0.05            FALSE                           8</span></span>
-<span><span class="co">#&gt; 2               0.05            FALSE                           6</span></span>
-<span><span class="co">#&gt;   inner_mc_uncertain_success_at_max decision                 decision_reason</span></span>
-<span><span class="co">#&gt; 1                                 8 continue continue_thresholds_not_crossed</span></span>
-<span><span class="co">#&gt; 2                                 9 continue continue_thresholds_not_crossed</span></span>
-<span><span class="co">#&gt;   empty_interval_fallback_count</span></span>
-<span><span class="co">#&gt; 1                             2</span></span>
-<span><span class="co">#&gt; 2                             2</span></span>
-<span><span class="co">#&gt;                                          empty_interval_fallbacks warning_count</span></span>
-<span><span class="co">#&gt; 1 prior: treatment=0, interval=2 | prior: treatment=1, interval=2             0</span></span>
-<span><span class="co">#&gt; 2 prior: treatment=0, interval=2 | prior: treatment=1, interval=2             0</span></span>
-<span><span class="co">#&gt;   warning_messages</span></span>
-<span><span class="co">#&gt; 1                 </span></span>
-<span><span class="co">#&gt; 2</span></span>
-<span><span class="fu"><a href="../reference/summarise_trial_trace.html">summarise_trial_trace</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   interim_looks_completed last_look last_decision final_N final_post_prob_ha</span></span>
-<span><span class="co">#&gt; 1                       2         2      continue      80               0.85</span></span>
-<span><span class="co">#&gt;   ppp_stop_now ppp_success_at_max warning_count trial_success</span></span>
-<span><span class="co">#&gt; 1          0.3               0.45             0         FALSE</span></span></code></pre></div>
+<p>The trial summary gives the outcome and any final analysis.
+<code>trial$trace</code> shows the predictive probabilities and
+decisions that led to that outcome.</p>
+<table class="table">
+<thead><tr class="header">
+<th align="right">Look</th>
+<th align="right">Enrolled</th>
+<th align="right">PP current cohort</th>
+<th align="right">PP maximum N</th>
+<th align="left">Decision</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">40</td>
+<td align="right">0.4</td>
+<td align="right">0.40</td>
+<td align="left">continue</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">60</td>
+<td align="right">0.3</td>
+<td align="right">0.45</td>
+<td align="left">continue</td>
+</tr>
+</tbody>
+</table>
 <p>For each completed look, <code>ppp_stop_now</code> is the predictive
 probability of success if enrollment stops at that look. It is compared
 first with <code>immediate_success_threshold</code> and then with
@@ -207,9 +175,6 @@ sample size and is compared with <code>futility_threshold</code>. The
 <code>decision</code> column records whether the design declared
 immediate success, stopped accrual for expected success, stopped for
 binding futility, or continued.</p>
-<p>The interim history retains Monte Carlo summaries rather than every
-posterior draw or completed imputation. It is therefore concise enough
-to include in a simulation review or interim-analysis record.</p>
 </div>
 <div class="section level2">
 <h2 id="visualizing-the-enrollment-plan">Visualizing the enrollment plan<a class="anchor" aria-label="anchor" href="#visualizing-the-enrollment-plan"></a>
@@ -217,7 +182,7 @@ to include in a simulation review or interim-analysis record.</p>
 <p>Trial and simulation results retain their evaluated enrollment
 design, so the enrollment projection can be drawn without repeating
 <code>lambda</code>, <code>N_total</code>, or the interim looks:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_enrollment.html">plot_enrollment</a></span><span class="op">(</span></span>
 <span>  <span class="va">trial</span>,</span>
 <span>  n_sim <span class="op">=</span> <span class="fl">20</span>,</span>
@@ -238,7 +203,7 @@ reproducible.</p>
 <div class="section level2">
 <h2 id="plotting-the-interim-decision-history">Plotting the interim decision history<a class="anchor" aria-label="anchor" href="#plotting-the-interim-decision-history"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_trial_trace.html">plot_trial_trace</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span></code></pre></div>
 <p><img src="decision-traces_files/figure-html/trace-plot-1.png" class="r-plt" alt="" width="672"></p>
 <p>The first two panels show the two predictive probabilities alongside
@@ -260,7 +225,7 @@ flowchart views, while <code><a href="../reference/plot_sim_decisions.html">plot
 two predictive probabilities map to the decision regions at each look.
 Supplying the complete traced result ensures that stopping views include
 reached looks at which no trial stopped.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sims</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_trials.html">sim_trials</a></span><span class="op">(</span></span>
 <span>  hazard_treatment <span class="op">=</span> <span class="va">hazard_treatment</span>,</span>
 <span>  hazard_control <span class="op">=</span> <span class="va">hazard_control</span>,</span>
@@ -301,7 +266,7 @@ probabilities produced those decisions. To compare operating
 characteristics across a grid of true treatment effects, summarize the
 scenarios together and supply their numeric effect values to
 <code><a href="../reference/plot_sim_ocs.html">plot_sim_ocs()</a></code>:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenario_oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"null"</span> <span class="op">=</span> <span class="va">sims_null</span>,</span>
 <span>  <span class="st">"moderate"</span> <span class="op">=</span> <span class="va">sims_moderate</span>,</span>
@@ -317,10 +282,7 @@ scenarios together and supply their numeric effect values to
 <span>  effect <span class="op">=</span> <span class="st">"true_event_probability_difference"</span>,</span>
 <span>  xlab <span class="op">=</span> <span class="st">"True treatment-control event-probability difference"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>For reproducible simulations, prespecify <code>seed</code> in
-<code><a href="../reference/sim_trials.html">sim_trials()</a></code>. Results are then reproducible whether the
-trials are evaluated sequentially or in parallel. For a detailed
-explanation of the decision algorithm and calibration, see <a href="technical-methods.html">Technical details of the Goldilocks
+<p>For the statistical details behind the decisions, see <a href="technical-methods.html">Technical details of the Goldilocks
 design</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

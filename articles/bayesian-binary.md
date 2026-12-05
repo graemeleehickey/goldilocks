@@ -306,25 +306,11 @@ zero for the `"less"` alternative, triggering the symmetry warning.
 decision.** Flagged calculations are not treated as failed trials or
 excluded from operating-characteristic summaries.
 
-When a check fails, `attr(result, "quadrature_diagnostics")` retains the
-total number of flagged calculations, counts for each check, and the
-tolerance. Counts refer to evaluated probabilities, not trials or
-imputed datasets, because repeated count combinations can reuse a
-calculation. Applying rules to saved paths or summarizing results
-preserves the original counts without another warning; for saved paths,
-those counts also include looks and horizons a candidate might not
-reach. A direct call to
-[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-or
-[`evaluate_interim()`](https://graemeleehickey.github.io/goldilocks/reference/evaluate_interim.md)
-similarly issues at most one quadrature warning.
-
 ## Operating characteristics
 
-As with the survival methods, operating characteristics should be
-evaluated by simulation under clinically relevant null and alternative
-scenarios. The `seed` argument makes the Monte Carlo study reproducible,
-including when `ncores` is greater than 1.
+Evaluate operating characteristics under clinically relevant null and
+alternative scenarios. The example below compares treatment event
+probabilities of 25% and 35%, with a common control risk of 35%.
 
 ``` r
 

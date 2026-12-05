@@ -293,13 +293,9 @@ survival priors control predictive imputation, whereas
 completed binary-endpoint analysis. Because the Gamma rates are
 expressed in patient-days, all event times, exposure, and cutpoints
 supplied below are also in days.</p>
-<p>Later follow-up intervals can have no exposure at an early look. The
-SAP’s conjugate model then leaves the corresponding hazard governed by
-its prior, which is also the package default. The examples set
-<code>empty_interval = "prior"</code> explicitly for auditability.
-Historical results that used neighboring-interval propagation can be
-reproduced with the legacy <code>empty_interval = "propagate"</code>
-option.</p>
+<p>Later follow-up intervals can have no exposure at an early look. With
+<code>empty_interval = "prior"</code>, the corresponding hazard remains
+governed by its prior, as in the SAP’s conjugate model.</p>
 <p>The SAP reports <span class="math inline">M = 5000</span> completed
 data sets for its predictive-probability and multiple-imputation
 calculations. The evaluated examples deliberately use fewer imputations:
@@ -441,8 +437,8 @@ left or right would not change the model probability. When
 survival counting-process convention <code>(start, stop]</code>, so an
 event recorded exactly at a cut-point is assigned to the interval ending
 there.</p>
-<p>The following calculation verifies the two final binary event
-probabilities used by the vignette:</p>
+<p>The following calculation converts the hazards to day-360 event
+probabilities:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prob_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Effectiveness failure"</span>, <span class="st">"Safety event"</span><span class="op">)</span>,</span>
@@ -1232,8 +1228,8 @@ implies 0.35, and the safety endpoint was assumed always to recommend
 stopping for promise and to pass finally. At the safety boundary, the
 treatment and control safety hazards imply event probabilities of 0.16
 and 0.08, respectively, and effectiveness was treated analogously. These
-are external validation targets. The endpoint-separated simulations in
-this vignette do not claim to reproduce them.</p>
+reported results concern the joint design; the vignette simulates each
+endpoint separately.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

@@ -56,8 +56,8 @@
 
 
 
-
-<div class="row">
+<script src="remarqable_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="remarqable_files/viz-1.8.2/viz.js"></script><link href="remarqable_files/DiagrammeR-styles-0.2/styles.css" rel="stylesheet">
+<script src="remarqable_files/grViz-binding-1.0.12/grViz.js"></script><div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>reMARQable</h1>
@@ -253,32 +253,21 @@ is an explicit assumption.</caption>
 </table>
 <p>The protocol table assigns both 0.95 and 0.90 to the 300-patient
 look. The main example selects <strong>0.95 at n=300</strong>; a
-sensitivity analysis selects 0.90. Expected success takes priority over
-futility, and equality crosses neither boundary.</p>
-<p>The modeled sequence is:</p>
-<ol style="list-style-type: decimal">
-<li>At an enrollment look, stop accrual for expected efficacy success if
-<span class="math inline">PP_n&gt;S_n</span>; otherwise, stop for
-futility if <span class="math inline">PP_{500}&lt;0.05</span>;
-otherwise, continue.</li>
-<li>If accrual stops for expected success, or reaches 500, assess the
-same cohort <strong>16 weeks later</strong>. Declare early efficacy
-success if its updated predictive probability exceeds 0.99.</li>
-<li>If that review does not declare success, retain the selected cohort
-and finish follow-up. Apply the completed-data posterior criterion after
-the last patient reaches 52 weeks from enrollment.</li>
-</ol>
-<p>The 16-week delay and 0.99 threshold follow the planned early-success
-review [1]. Applying them to efficacy alone changes their
-interpretation. In particular, <code>Qn = 0.99</code> is
-<strong>not</strong> applied at the enrollment looks. The helper
-performs the delayed review explicitly because <code><a href="../reference/sim_trial.html">sim_trial()</a></code>
-does not insert a review after accrual has stopped.</p>
-<p>Futility is binding in this example: it prevents any later success
-claim. This is an explicit convention where the protocol does not fully
-describe subsequent decision-making. An early success claim remains a
-success even if the completed-data posterior later falls below 0.980.
-Decision time and completion of follow-up are reported separately.</p>
+sensitivity analysis selects 0.90. Figure 1 uses <span class="math inline">S_n</span> from Table 2. Expected success takes
+priority over futility, and equality crosses no decision boundary.</p>
+<div id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:1100px;" class="grViz html-widget"></div>
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"diagram":"\ndigraph remarqable_decisions {\n  graph [rankdir = TB, bgcolor = transparent, ranksep = 0.34, nodesep = 0.30]\n  node [shape = box, style = \"rounded,filled\", fillcolor = \"#F5F7F8\",\n        color = \"#52616B\", fontname = Helvetica, fontsize = 13,\n        margin = \"0.12,0.09\", penwidth = 1.1]\n  edge [color = \"#52616B\", fontname = Helvetica, fontsize = 11, arrowsize = 0.7]\n\n  look [label = \"Enrollment look\nn = 250, 300, 350, 400, or 450\"]\n  promising [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n             label = \"PP(n) > S(n)?\"]\n  stop_promising [label = \"Stop enrollment\nExpected efficacy success\", fillcolor = \"#E8F2F5\"]\n  futile [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n          label = \"PP(500) < 0.05?\"]\n  stop_futile [label = \"Stop enrollment\nBinding futility\nNo later success claim\", fillcolor = \"#FFF2DF\"]\n  continue [label = \"Continue enrollment\"]\n  maximum [label = \"Reach maximum\nn = 500\"]\n  review [label = \"Keep the selected cohort\nReview 16 weeks after enrollment ends\"]\n  early [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n         label = \"Updated PP(n)\n> 0.99?\"]\n  claim [label = \"Declare early efficacy success\", fillcolor = \"#E5F2EA\"]\n  followup [label = \"Keep the selected cohort\nComplete 52 weeks per participant\"]\n  final [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n         label = \"Final posterior\nq(D) > 0.980?\"]\n  success [label = \"Efficacy established\", fillcolor = \"#E5F2EA\"]\n  failure [label = \"Efficacy not established\", fillcolor = \"#FFF2DF\"]\n  finish [label = \"Complete planned follow-up\nDecision unchanged\", style = \"rounded,filled,dashed\"]\n\n  look -> promising\n  promising -> stop_promising [label = \"Yes\"]\n  promising -> futile [label = \"No\"]\n  futile -> stop_futile [label = \"Yes\"]\n  futile -> continue [label = \"No\"]\n  continue -> look [label = \"Before n = 450:\nnext look\", constraint = false]\n  continue -> maximum [label = \"After n = 450\"]\n  stop_promising -> review\n  maximum -> review\n  review -> early\n  early -> claim [label = \"Yes\"]\n  early -> followup [label = \"No\"]\n  followup -> final\n  final -> success [label = \"Yes\"]\n  final -> failure [label = \"No\"]\n  stop_futile -> finish [style = dashed]\n  claim -> finish [style = dashed]\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p class="caption">
+Figure 1. Decision flow for the main efficacy-only reMARQable example.
+Dashed arrows indicate continued follow-up after a decision, without
+reconsidering that decision.
+</p>
+<p>The delayed review uses the planned 16-week delay and 0.99 threshold
+[1], applied here to efficacy alone. <code>Qn = 0.99</code> is used only
+at that review, which <code><a href="../reference/sim_trial.html">sim_trial()</a></code> does not insert
+automatically. An unsuccessful review does not restart enrollment.
+Futility is binding by assumption; an early claim remains a success even
+if the final posterior criterion is not met. Follow-up continues in
+either case.</p>
 </div>
 <div class="section level2">
 <h2 id="assumptions-used-to-generate-trials">Assumptions used to generate trials<a class="anchor" aria-label="anchor" href="#assumptions-used-to-generate-trials"></a>
@@ -368,8 +357,8 @@ original predictive priors and cutpoints.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">hazard</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">31</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.55</span></span></code></pre></div>
 <div class="figure">
-<img src="remarqable_files/figure-html/generating-curves-1.png" class="r-plt" alt="Figure 1. Assumed efficacy survival after blanking. Both generating patterns have 55% endpoint efficacy." width="100%"><p class="caption">
-Figure 1. Assumed efficacy survival after blanking. Both generating
+<img src="remarqable_files/figure-html/generating-curves-1.png" class="r-plt" alt="Figure 2. Assumed efficacy survival after blanking. Both generating patterns have 55% endpoint efficacy." width="100%"><p class="caption">
+Figure 2. Assumed efficacy survival after blanking. Both generating
 patterns have 55% endpoint efficacy.
 </p>
 </div>
@@ -519,8 +508,8 @@ passing final analysis, except after binding futility.</caption>
 </tbody>
 </table>
 <div class="figure">
-<img src="remarqable_files/figure-html/stopping-plot-1.png" class="r-plt" alt="Figure 2. Reasons for ending enrollment in the main scenarios. An early efficacy claim occurs at a later review and is not an enrollment-stopping category." width="100%"><p class="caption">
-Figure 2. Reasons for ending enrollment in the main scenarios. An early
+<img src="remarqable_files/figure-html/stopping-plot-1.png" class="r-plt" alt="Figure 3. Reasons for ending enrollment in the main scenarios. An early efficacy claim occurs at a later review and is not an enrollment-stopping category." width="100%"><p class="caption">
+Figure 3. Reasons for ending enrollment in the main scenarios. An early
 efficacy claim occurs at a later review and is not an
 enrollment-stopping category.
 </p>
