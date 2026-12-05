@@ -145,6 +145,7 @@ Both respect the interim calendar date.
 
 ### Documentation and verification
 
+- Improved the wording and clarified the examples in the vignettes.
 - Bayesian survival guidance recommends substantially more posterior
   draws for the final application under `empty_interval = "prior"`:
   50,000 as a starting point, with a larger prespecified budget, such as

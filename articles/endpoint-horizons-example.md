@@ -559,9 +559,19 @@ interval.
 
 ## Compare an earlier switch using the same paths
 
-An alternative schedule switches at N=300. It uses the same interim
-enrollment sizes, supported horizons, final endpoint, and analysis
-assumptions, so the saved paths are sufficient for this comparison.
+We now ask whether switching to the 18-month endpoint at N=300, rather
+than N=400, changes the probability of declaring success or the average
+number of participants enrolled. Under the null scenario, success is a
+false positive; under the alternative, its probability is the power of
+the adaptive design. The comparison holds the generating assumptions,
+analysis methods, and stopping thresholds fixed, so any difference is
+attributable to the endpoint schedule.
+
+The earlier schedule uses the same interim enrollment sizes and endpoint
+horizons as the original schedule. We can therefore apply both schedules
+to the same saved trials. Each simulated trial supplies the enrollment
+and event histories needed to determine its outcome under either
+schedule; no new trials need to be simulated.
 
 ``` r
 
@@ -597,15 +607,96 @@ knitr::kable(comparison[c(
 | alternative | N = 400             |   0.554 |    0.162 |  403.0 |
 | alternative | N = 300             |   0.554 |    0.162 |  401.8 |
 
-Different `Fn`, `Sn`, `Qn`, and `prob_ha` values can also be passed to
-[`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)
-without repeating simulation. A new generating scenario, prior, null
-margin, final horizon, or imputation count requires new paths. Candidate
-outcomes are paired by trial, so uncertainty in a difference should use
-paired outcomes rather than combine the two marginal Monte Carlo
-intervals as if they were independent. Selecting a schedule from these
-results calls for independent validation; this comparison does not
-select an optimal switch point.
+The table describes each schedule separately. To assess the effect of
+switching earlier, we also need the **difference between schedules** and
+the precision with which the simulations estimate that difference. Here,
+define the difference as the success probability with the switch at
+N=300 minus that with the switch at N=400. A positive value means higher
+power under the alternative, but a higher false-positive probability
+under the null.
+
+Both schedules are evaluated on the same simulated trials. To quantify
+Monte Carlo uncertainty in their difference in success probability,
+calculate the difference between the two success indicators within each
+trial, then summarize those differences across trials. The two estimated
+probabilities are correlated because they use the same simulated
+histories; treating them as estimates from independent simulation runs
+would ignore that correlation.
+
+For a worked comparison of power, first match the alternative-scenario
+outcomes by trial identifier. The check below requires an outcome under
+both schedules for every requested trial, so failed or missing results
+cannot be silently dropped from the comparison.
+
+``` r
+
+original <- results$alternative$sims
+earlier <- earlier_results$alternative$sims
+
+paired <- merge(
+  original[c("trial", "trial_success")],
+  earlier[c("trial", "trial_success")],
+  by = "trial", all = TRUE,
+  suffixes = c("_original", "_earlier")
+)
+stopifnot(nrow(paired) == fixed_design$N_trials, !anyNA(paired))
+```
+
+Subtracting the original schedule’s success indicator from the earlier
+schedule’s indicator gives one value per simulated trial:
+
+- **+1** if only the earlier-switch schedule succeeds;
+- **−1** if only the original schedule succeeds;
+- **0** if both succeed or both fail.
+
+The mean of these values estimates the difference in power. Their
+standard deviation, divided by the square root of the number of
+simulated trials, is its Monte Carlo standard error (MCSE). This
+measures uncertainty from using a finite number of simulations under the
+stated assumptions. We multiply both quantities by 100 to express them
+in percentage points.
+
+``` r
+
+success_difference <- paired$trial_success_earlier - paired$trial_success_original
+n_pairs <- nrow(paired)
+
+power_difference <- mean(success_difference)
+difference_mcse <- sd(success_difference) / sqrt(n_pairs)
+
+paired_summary <- data.frame(
+  Trials = n_pairs,
+  Difference_pp = 100 * power_difference,
+  MCSE_pp = 100 * difference_mcse
+)
+knitr::kable(paired_summary, digits = 3, col.names = c(
+  "Paired trials", "Power difference (percentage points)", "MCSE (percentage points)"
+))
+```
+
+| Paired trials | Power difference (percentage points) | MCSE (percentage points) |
+|---:|---:|---:|
+| 500 | 0 | 0.566 |
+
+In these simulations, 4 trials succeed only with the earlier switch and
+4 succeed only with the original switch. These counts cancel, giving an
+estimated power difference of 0 percentage points, but its MCSE is 0.57
+percentage points. The equal power estimates in the first table
+therefore do not establish that the two schedules have equal power. More
+simulated trials would improve the precision of this comparison.
+
+Using `$null` in both inputs instead gives the change in false-positive
+probability. The same principle applies to average enrollment: calculate
+the difference in `N_enrolled` within each trial, then summarize those
+differences. Assessing a schedule involves these trade-offs as well as
+its success probability.
+
+Different `Fn`, `Sn`, `Qn`, and `prob_ha` values can also be compared
+using the saved paths. A new generating scenario, prior, null margin,
+final horizon, or imputation count requires new paths. If these
+comparisons are used to choose a schedule, evaluate the chosen design in
+independent simulations; this illustrative comparison does not establish
+an optimal switch point or validate error control.
 
 ## Optional endpoint-specific margins
 
