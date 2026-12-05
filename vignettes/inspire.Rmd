@@ -1,0 +1,221 @@
+---
+title: "inspIRE: an effectiveness-only example"
+author: "Graeme L. Hickey"
+output:
+  rmarkdown::html_vignette:
+    self_contained: false
+    lib_dir: libs
+    css: libs/vignette.css
+vignette: >
+  %\VignetteIndexEntry{inspIRE: an effectiveness-only example}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+source("shared-vignette-resources.R")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                    fig.height = 4.5, out.width = "100%", dev = "png", dpi = 120)
+```
+
+```{r setup, message = FALSE}
+library(goldilocks)
+source(system.file("examples", "inspire.R", package = "goldilocks"))
+design <- inspire_design()
+```
+
+The inspIRE trial evaluated pulsed field ablation for drug-refractory, symptomatic paroxysmal atrial fibrillation [1]. Its pivotal Wave II used Bayesian prediction to select the sample size. This vignette adapts the effectiveness component to illustrate stopping enrollment while participants are still completing follow-up.
+
+**This is a simplified teaching example, not a reconstruction of the complete trial or a validated design.** It considers effectiveness alone, assumes no dropout, and omits the separate analysis for an early claim of success. The actual trial required both safety and effectiveness. Its reported overall power and type I error therefore do not provide numerical validation targets for this example [2,3].
+
+## Scope of the example
+
+| Feature | Treatment in this example |
+|:--|:--|
+| Endpoints | Effectiveness only; safety and joint trial success are not simulated. |
+| Population | One fully evaluable cohort. Wave I, roll-ins, and differences between the actual mITT and per-protocol populations are omitted. |
+| Effectiveness failures | A post-blanking time-to-first-failure model; acute procedural failures and individual clinical failure components are not generated separately. |
+| Follow-up | A 13-week blanking period followed by 39 weeks of effectiveness observation; no dropout or missing final outcomes. |
+| Enrollment decisions | Predictive analyses at 180 and 255 participants, with a maximum of 330. |
+| Early claim | Omitted. A promising interim decision stops enrollment; it does not establish effectiveness. |
+| Final inference | The completed binary endpoint is analyzed after follow-up, including after enrollment stops for futility. |
+
+The retained numerical settings come from the Wave II SAP, version 1.0, dated 20 January 2022, especially Appendix I [2]. The combined PDF begins with a different SAP for Wave I; the relevant Wave II appendix is on PDF pages 42--49.
+
+## Endpoint and final analysis
+
+Let $p_E$ be the probability of remaining free from effectiveness failure through the 39-week post-blanking evaluation period. The hypothesis is
+
+$$
+H_0: p_E \le 0.50, \qquad H_1: p_E > 0.50.
+$$
+
+For $s$ event-free participants among $n$ with complete outcomes, the Beta(1,1) prior gives
+
+$$
+p_E\mid s,n\sim\operatorname{Beta}(1+s,1+n-s).
+$$
+
+The final effectiveness criterion is $\Pr(p_E>0.50\mid s,n)>0.9775$. The package codes failures, so the corresponding settings are `method = "bayes-bin"`, `alternative = "less"`, `h0 = 0.50`, and `prior_bin = c(1, 1)`. A Beta distribution function evaluates this probability directly, without posterior Monte Carlo draws.
+
+```{r final-thresholds}
+sizes <- c(design$interim_look, design$N_total)
+minimum_successes <- vapply(sizes, function(n) {
+  failures <- 0:n
+  min((n - failures)[inspire_score(failures, n, design) > design$prob_ha])
+}, numeric(1))
+knitr::kable(data.frame(
+  `Complete outcomes` = sizes,
+  `Minimum event-free participants` = minimum_successes,
+  check.names = FALSE
+), caption = "Table 1. Exact final effectiveness thresholds in the simplified design.")
+```
+
+## Event times and calendar time
+
+The generating hazards have relative magnitudes $38.06:1.71:1$ in post-blanking intervals $(0,2]$, $(2,8]$, and $(8,39]$ weeks [2]. For a specified true effectiveness probability $p_E$, the helper calculates
+
+$$
+h_3=\frac{-\log(p_E)}{2(38.06)+6(1.71)+31},\qquad
+h_1=38.06h_3,\qquad h_2=1.71h_3.
+$$
+
+Thus $\exp\{-(2h_1+6h_2+31h_3)\}=p_E$ exactly. Recalculating these rates avoids using rounded hazards from the SAP's table.
+
+```{r generating-model}
+hazards <- inspire_hazard(0.65)
+knitr::kable(data.frame(
+  `Post-blanking interval (weeks)` = c("0-2", "2-8", "8-39"),
+  `Weekly hazard` = hazards,
+  check.names = FALSE
+), digits = 6, caption = "Table 2. Generating hazards at 65% effectiveness.")
+1 - ppwe(matrix(hazards, nrow = 1), end_of_study = 39,
+         cutpoints = c(2, 8))
+```
+
+The primary accrual schedule uses the SAP's realistic monthly expectations [2]:
+
+```{r accrual}
+design$accrual
+```
+
+The example assumes a piecewise-constant Poisson enrollment process using `enrollment()`, with the first participant at week zero. One month is defined as $52/12$ weeks. The last monthly rate continues if needed to reach 330 participants. The SAP supplies monthly expectations but does not specify the mechanism for individual arrival times; these are explicit choices for this example.
+
+If participant $i$ enrolls at calendar week $a_i$, the look at $n$ participants occurs at $a_n$. Their available post-blanking exposure is
+
+$$
+u_i=\min\{39,\max(0,a_n-a_i-13)\}.
+$$
+
+The helper uses the minimum of $u_i$ and the generated post-blanking event time. Participants still within blanking contribute zero events and zero exposure, but remain in the enrolled cohort and require prediction of their outcomes. Event-free participants who complete the evaluation period have known binary outcomes. There are no simulated acute failures during blanking.
+
+The blanking period cannot be omitted merely by setting a 39-week endpoint in `sim_trial()`: doing so would give recent enrollees effectiveness exposure that is not yet available. The supplied helper retains both clocks, uses `pwe_sim()` for event times, and stops enrollment according to the calculations below. Final analysis occurs at $a_n+52$, when the last enrolled participant has completed follow-up.
+
+## Predictive enrollment decisions
+
+For interval $j$, let $D_j$ and $Y_j$ denote observed failures and post-blanking person-weeks. Independent Gamma priors, in shape-rate form, yield
+
+$$
+h_j\mid D_j,Y_j\sim\operatorname{Gamma}(0.1+D_j,0.1+Y_j).
+$$
+
+For each predictive draw, one hazard vector is shared across all participants. Conditional on that draw, a participant event-free through $q$ weeks has remaining failure probability $1-\exp\{-[H(39)-H(q)]\}$. The helper samples the missing binary outcomes directly. Participants within blanking and future participants have $q=0$. This Bernoulli calculation has the same completed-binary-outcome distribution as simulating conditional event times; no dropout times are generated.
+
+Let $PP_n$ be the proportion of predictive completed datasets that meet the final effectiveness criterion with the current cohort. Let $PP_{330}$ use that cohort plus the additional participants needed to reach 330. At each look:
+
+1. Stop enrollment for a promising result if $PP_n>0.90$.
+2. Otherwise, stop enrollment for futility if $PP_{330}<0.025$.
+3. Otherwise, continue enrollment to the next look or the maximum sample size.
+
+Equality does not cross a boundary. Both rules are treated as **enrollment-stopping rules**: the final endpoint is evaluated after follow-up even following a futile enrollment stop. This interpretation follows the SAP's description of stopping enrollment [2]. It differs from `sim_trial()`'s binding futility rule, which counts such a stop as final failure. The helper records the enrollment decision and final result separately.
+
+There is no immediate-success decision. In package terminology `Qn = 1` disables that option. The actual trial's separate early-success analysis used a survival posterior and a follow-up requirement [2,3]; it cannot be represented simply by substituting its posterior threshold for `Qn`.
+
+```{r interim-example}
+set.seed(62)
+trial_data <- inspire_generate(effectiveness = 0.60)
+interim_data <- inspire_cut(trial_data, n = 180)
+set.seed(72)
+probabilities <- inspire_predict(interim_data, N_impute = 5000)
+probabilities
+inspire_decision(probabilities, look = 1)
+```
+
+The helper's predictions are checked against `evaluate_interim()` on an equivalent set of observed post-blanking exposures. Numerical tests also check shared hazard uncertainty against analytical Gamma integrals, final Beta probabilities against a binomial identity, interval boundaries, blanking, and final analysis after a futile enrollment stop.
+
+## Operating characteristics of the simplified design
+
+```{r saved-results, include = FALSE}
+results <- readRDS("inspire-results.rds")
+summary <- do.call(rbind, lapply(results$simulations, inspire_summary))
+rownames(summary) <- NULL
+```
+
+The saved calculation uses `r format(results$simulations[[1]]$settings$N_trials, big.mark = ",")` trials per scenario and `r format(results$simulations[[1]]$settings$N_impute, big.mark = ",")` predictive draws per analysis. Each scenario specifies its true effectiveness probability and independent seed. All scenarios use the same disclosed design, no dropout, and the realistic accrual schedule. No failed calculation is silently omitted.
+
+```{r operating-characteristics, echo = FALSE}
+knitr::kable(data.frame(
+  `True effectiveness` = summary$effectiveness,
+  `Rejection probability (95% MC interval)` = sprintf("%.4f (%.4f, %.4f)",
+                                                     summary$rejection,
+                                                     summary$lower, summary$upper),
+  `Mean N` = summary$mean_n,
+  `Futility stop` = summary$stop_futile,
+  check.names = FALSE
+), digits = c(2, 0, 1, 4),
+caption = "Table 3. Simulated operating characteristics of the effectiveness-only example.")
+```
+
+At $p_E=0.50$, rejection is a false-positive result at the null boundary. At larger values, it is power for the effectiveness component. These estimates do not describe the probability that both clinical endpoints succeed. The exact binomial 95% Monte Carlo intervals describe uncertainty from the finite number of simulated trials. They do not establish type I error control throughout the null parameter space or remove uncertainty from finite predictive simulation and the modeling assumptions. The inherited final threshold has not been recalibrated for this simplified design.
+
+```{r enrollment-distribution, echo = FALSE}
+knitr::kable(data.frame(
+  `True effectiveness` = summary$effectiveness,
+  `N = 180` = summary$n180, `N = 255` = summary$n255, `N = 330` = summary$n330,
+  `Futility stop and final success` = summary$futile_then_success,
+  check.names = FALSE
+), digits = 4, caption = "Table 4. Enrollment probabilities and final success after a futile enrollment stop.")
+```
+
+```{r power-and-enrollment, echo = FALSE, fig.cap = "Figure 1. Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level, not a calibrated guarantee."}
+old <- par(mfrow = c(1, 2), mar = c(4.3, 4.4, 1, 1), mgp = c(2.6, .7, 0))
+plot(summary$effectiveness, summary$rejection, type = "b", pch = 19,
+     col = "#176B82", ylim = c(0, 1), xlab = "True effectiveness",
+     ylab = "Rejection probability")
+arrows(summary$effectiveness, summary$lower, summary$effectiveness, summary$upper,
+       angle = 90, code = 3, length = .035, col = "#176B82")
+abline(h = .025, lty = 3, col = "#777777")
+plot(summary$effectiveness, summary$mean_n, type = "b", pch = 19,
+     col = "#176B82", ylim = c(180, 330), xlab = "True effectiveness",
+     ylab = "Mean sample size")
+arrows(summary$effectiveness, summary$mean_n - 1.96 * summary$mean_n_mcse,
+       summary$effectiveness, summary$mean_n + 1.96 * summary$mean_n_mcse,
+       angle = 90, code = 3, length = .035, col = "#176B82")
+par(old)
+```
+
+## Reproducing the example
+
+The installed helper is available through `system.file("examples", "inspire.R", package = "goldilocks")`. A short exploratory run is:
+
+```{r exploratory-run, eval = FALSE}
+simulation <- inspire_simulate(
+  effectiveness = 0.65, N_trials = 100, N_impute = 1000,
+  seed = 20261208, ncores = 1, design = inspire_design()
+)
+inspire_summary(simulation)
+```
+
+The small run illustrates usage; it is not suitable for precise operating-characteristic assessment. To regenerate the saved results from the repository root, run:
+
+```{bash, eval = FALSE}
+Rscript data-raw/inspire-sims.R 10000 5000 1
+```
+
+The script saves `vignettes/inspire-results.rds`, including every trial result, scenario seeds, design settings, source checksums, and R and package versions. Independent trial streams and look-specific substreams preserve reproducibility across worker counts and keep a changed predictive draw count from altering the generated trial histories. Rendering reads the saved results without repeating the simulations.
+
+## References
+
+1. Duytschaever M, De Potter T, Grimaldi M, et al. Paroxysmal atrial fibrillation ablation using a novel variable-loop biphasic pulsed field ablation catheter integrated with a 3-dimensional mapping system: 1-year outcomes of the multicenter inspIRE study. *Circ Arrhythm Electrophysiol*. 2023;16:e011780. [doi:10.1161/CIRCEP.122.011780](https://doi.org/10.1161/CIRCEP.122.011780).
+2. Biosense Webster, Inc. *Statistical Analysis Plan: inspIRE (Wave II)*. Protocol BWI_2019_08. Version 1.0; 20 January 2022. Sections 6 and 7.4; Appendix I. [Public SAP](https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/SAP_001.pdf).
+3. Biosense Webster, Inc. *inspIRE clinical study protocol*. BWI_2019_08. Version 1.0; 13 March 2020. Section 20.4.4. [Public protocol](https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/Prot_000.pdf).
