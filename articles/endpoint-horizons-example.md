@@ -228,6 +228,33 @@ Separate seeds generate independent null and alternative simulations.
 Within a scenario, candidate schedules will share the same trial
 histories and saved predictive evidence.
 
+We now apply the endpoint schedule and stopping thresholds to those
+saved calculations.
+[`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)
+determines when each trial would stop and returns its outcome. With
+`return_trace = TRUE`, it also returns the interim decision history: one
+row per interim up to and including an early stop, or all four interims
+if the trial continues to maximum enrollment. These histories are stored
+in `results`; the complete calculations remain in `paths`. No model
+fitting or imputation is repeated.
+
+``` r
+
+results <- list()
+
+results$null <- apply_horizon_rules(
+  paths$null, endpoint_schedule,
+  Fn = rule$Fn, Sn = rule$Sn, Qn = rule$Qn, prob_ha = rule$prob_ha,
+  return_trace = TRUE
+)
+
+results$alternative <- apply_horizon_rules(
+  paths$alternative, endpoint_schedule,
+  Fn = rule$Fn, Sn = rule$Sn, Qn = rule$Qn, prob_ha = rule$prob_ha,
+  return_trace = TRUE
+)
+```
+
 ## Examine operating characteristics
 
 [`summarise_sims()`](https://graemeleehickey.github.io/goldilocks/reference/summarise_sims.md)
@@ -428,80 +455,107 @@ for the distinction.
 
 ## Inspect a trial and its two predictive models
 
-The trace contains only looks reached under the applied rule. We select
-an alternative-scenario trial that reached the latest interim observed
-in these simulations, so the endpoint schedule is visible. This selected
-trace is illustrative; operating characteristics above use all evaluable
-trials.
+We first follow the interim decisions for trial 1 in the alternative
+scenario. With the seed and settings above, this trial continues through
+all four interims, showing the change from a 12-month to an 18-month
+success endpoint. It is an illustration; the operating characteristics
+above use all evaluable trials.
+
+The decision history below comes from `results$alternative$traces`. For
+a trial that stopped at N=200, this table would end at N=200, although
+`paths$alternative` would still contain its hypothetical calculations at
+N=300 and N=400.
 
 ``` r
 
-trace <- results$alternative$traces
-trial_id <- trace$trial[which.max(trace$planned_N)]
-trial_trace <- trace[trace$trial == trial_id, ]
-knitr::kable(trial_trace[c(
-  "planned_N", "calendar_time", "success_data_horizon", "futility_data_horizon",
-  "ppp_stop_now", "ppp_success_at_max", "decision"
-)], digits = 3, col.names = c(
-  "N", "Calendar month", "Success cut", "Futility cut", "P current", "P max", "Decision"
-))
+trial_id <- 1
+trial_history <- subset(results$alternative$traces, trial == trial_id)
+
+decision_table <- dplyr::select(
+  trial_history,
+  N = planned_N,
+  Month = calendar_time,
+  Endpoint = success_data_horizon,
+  P_stop = ppp_stop_now,
+  P_max = ppp_success_at_max,
+  Decision = decision
+)
+knitr::kable(decision_table, digits = 3, row.names = FALSE)
 ```
 
-|   N | Calendar month | Success cut | Futility cut | P current | P max | Decision |
-|----:|---------------:|------------:|-------------:|----------:|------:|:---------|
-| 100 |         11.820 |          12 |           18 |      0.00 |  0.26 | continue |
-| 200 |         22.258 |          12 |           18 |      0.01 |  0.12 | continue |
-| 300 |         31.316 |          12 |           18 |      0.01 |  0.32 | continue |
-| 400 |         39.159 |          18 |           18 |      0.02 |  0.05 | continue |
+|   N |  Month | Endpoint | P_stop | P_max | Decision |
+|----:|-------:|---------:|-------:|------:|:---------|
+| 100 | 11.820 |       12 |   0.00 |  0.26 | continue |
+| 200 | 22.258 |       12 |   0.01 |  0.12 | continue |
+| 300 | 31.316 |       12 |   0.01 |  0.32 | continue |
+| 400 | 39.159 |       18 |   0.02 |  0.05 | continue |
 
-`P current` predicts success in the enrolled cohort at that look’s
-endpoint; `P max` predicts success at N=500 and month 18. The
-current-cohort probability is compared with `Qn` and then `Sn`. Futility
-is checked only if neither success rule applies. Equality with a
-boundary does not trigger stopping.
+`Month` is calendar time since first enrollment; `Endpoint` is the
+success endpoint measured in months of participant follow-up. `P_stop`
+is the predictive probability of success if enrollment stops now and the
+enrolled participants are followed to that endpoint. `P_max` is the
+predictive probability of success if enrollment continues to N=500, with
+an 18-month endpoint. A low `P_max` supports stopping for futility. At
+N=400, it equals the futility threshold of 0.05; stopping requires a
+value strictly below that threshold, so this trial continues to maximum
+enrollment.
 
-The saved paths also contain the separate posterior diagnostics. The
-following table shows the Gamma updates for this trial at N=300. With a
-master cutpoint at month 12, the success model uses one interval per arm
-and the futility model uses two. Only follow-up already available on the
-look date enters either calculation.
+Next, inspect the data used to fit the two predictive models at N=300.
+The success model predicts the 12-month result in the 300 enrolled
+participants; the futility model predicts the 18-month result after
+enrollment of 500 participants. Both models are fitted using only
+follow-up already observed at this interim, at calendar month 31.3.
+
+We retrieve these model summaries from the complete calculations in
+`paths$alternative`. The third interim is N=300, and its two saved
+models are ordered by endpoint: 12 months first, then 18 months.
 
 ``` r
 
-trial_position <- match(trial_id, vapply(
-  paths$alternative$trials, function(x) x$trial, integer(1)
-))
-look_position <- match(300, endpoint_schedule$N)
-evidence <- paths$alternative$trials[[trial_position]]$interims[[look_position]]
-posterior_table <- do.call(rbind, lapply(seq_along(evidence), function(j) {
-  posterior <- evidence[[j]]$diagnostics$posterior
-  data.frame(
-    Horizon = attr(paths$alternative, "arguments")$horizon_settings$horizon[j],
-    posterior[c("arm", "interval_start", "interval_end", "observed_events",
-      "observed_exposure", "posterior_mean_hazard")]
-  )
-}))
-knitr::kable(posterior_table, digits = 3, row.names = FALSE, col.names = c(
-  "Cut", "Arm", "From", "To", "Events", "Exposure", "Mean hazard"
-))
+trial_path <- paths$alternative$trials[[trial_id]]
+at_300 <- trial_path$interims[[3]]
+
+success_model <- at_300[[1]]$diagnostics$posterior  # 12-month endpoint
+futility_model <- at_300[[2]]$diagnostics$posterior # 18-month endpoint
+
+success_model$Model <- "Success: 12 months"
+futility_model$Model <- "Futility: 18 months"
+model_table <- rbind(success_model, futility_model)
+
+model_table <- dplyr::select(
+  model_table,
+  Model, Arm = arm,
+  From = interval_start, To = interval_end,
+  Events = observed_events,
+  Follow_up = observed_exposure,
+  Mean_hazard = posterior_mean_hazard
+)
+knitr::kable(model_table, digits = 3, row.names = FALSE)
 ```
 
-| Cut | Arm       | From |  To | Events | Exposure | Mean hazard |
-|----:|:----------|-----:|----:|-------:|---------:|------------:|
-|  12 | control   |    0 |  12 |     34 | 1202.142 |       0.028 |
-|  12 | treatment |    0 |  12 |     30 | 1250.958 |       0.024 |
-|  18 | control   |    0 |  12 |     34 | 1202.142 |       0.028 |
-|  18 | control   |   12 |  18 |      7 |  272.790 |       0.026 |
-|  18 | treatment |    0 |  12 |     30 | 1250.958 |       0.024 |
-|  18 | treatment |   12 |  18 |      5 |  280.367 |       0.018 |
+| Model               | Arm       | From |  To | Events | Follow_up | Mean_hazard |
+|:--------------------|:----------|-----:|----:|-------:|----------:|------------:|
+| Success: 12 months  | control   |    0 |  12 |     34 |  1202.142 |       0.028 |
+| Success: 12 months  | treatment |    0 |  12 |     30 |  1250.958 |       0.024 |
+| Futility: 18 months | control   |    0 |  12 |     34 |  1202.142 |       0.028 |
+| Futility: 18 months | control   |   12 |  18 |      7 |   272.790 |       0.026 |
+| Futility: 18 months | treatment |    0 |  12 |     30 |  1250.958 |       0.024 |
+| Futility: 18 months | treatment |   12 |  18 |      5 |   280.367 |       0.018 |
 
-The 12-month success model has no contribution from exposure or events
-after month 12. The 18-month futility model includes available
-observations from the second interval. [Technical details of
-prespecified endpoint
+`From` and `To` define intervals of time since enrollment, in months.
+`Events` and `Follow_up` are the observed event counts and
+participant-months in each interval. `Mean_hazard` is the posterior mean
+hazard per month after combining those observations with the Gamma prior
+specified above.
+
+The 0–12-month rows are identical in the two models. The futility model
+additionally uses observed events and follow-up between months 12 and
+18; these observations do not enter the 12-month success model. This is
+why the two predictions can use different amounts of information at the
+same interim. [Technical details of prespecified endpoint
 horizons](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-technical.html#two-data-cuts-at-the-same-calendar-date)
-gives the general definition, including when a hazard interval spans the
-shorter endpoint.
+explains the data restrictions when an endpoint falls within a hazard
+interval.
 
 ## Compare an earlier switch using the same paths
 
