@@ -44,14 +44,13 @@ scheduled changes from taking effect. If the trial continues to maximum
 enrollment, its final analysis uses H_F after endpoint ascertainment;
 reaching N\_{\max} does not itself trigger an interim analysis.
 
-> **An expected-success stop fixes the cohort and its endpoint.** If
-> accrual stops at N=300 using a 12-month endpoint, the subsequent final
-> analysis uses those 300 participants at 12 months. If that analysis
-> fails, the trial remains unsuccessful; it does not resume enrollment
-> or switch to an 18-month analysis to establish success. Planned
-> collection through 18 months does not change this rule. Expected
-> success is a reason to stop accrual, not a declaration of final
-> success.
+An expected-success stop fixes the cohort and its endpoint. If accrual
+stops at N=300 using a 12-month endpoint, the subsequent final analysis
+uses those 300 participants at 12 months. If that analysis fails, the
+trial remains unsuccessful; it does not resume enrollment or switch to
+an 18-month analysis to establish success. Planned collection through 18
+months does not change this rule. Expected success is a reason to stop
+accrual, not a declaration of final success.
 
 ## Two data cuts at the same calendar date
 
@@ -64,8 +63,8 @@ X\_{i\ell}(H) = \min\\T_i, D_i, H, t\_\ell-E_i\\, \qquad
 \delta\_{i\ell}(H) = I\\T_i \le \min(D_i,H,t\_\ell-E_i)\\.
 
 The success data set uses H=H\_\ell; the futility data set uses H=H_F.
-Here, a **data cut** means the observations retained after restricting
-both calendar availability and each participant’s follow-up duration.
+Here, a data cut means the observations retained after restricting both
+calendar availability and each participant’s follow-up duration.
 Participants not yet enrolled contribute no observed events or exposure
 to either predictive model. Their predictive outcomes are generated
 through H_F, only for the futility assessment of success at maximum N.
@@ -112,13 +111,12 @@ are retained in the same order. A cutpoint equal to H does not create an
 interval beyond the endpoint. Later intervals and their priors are not
 combined with earlier ones.
 
-**If t_1 \< H \< t_2, distinguish the hazard parameter from the
-observations used to estimate it.** The master model still specifies one
-constant hazard on (t_1,t_2\]. For success prediction at H, its
-likelihood uses only events and exposure in (t_1,H\] that are available
-at the interim date. The original Gamma prior for that hazard is
-retained without rescaling. Thus, with prior \operatorname{Gamma}(a,b),
-the update is \operatorname{Gamma}\\a+d(t_1,H),b+y(t_1,H)\\. The fitted
+When the success horizon falls within a hazard interval (t_1 \< H \<
+t_2), the model assumes a constant hazard throughout (t_1,t_2\], but
+estimates it using only events and exposure in (t_1,H\] available at the
+interim date. The original Gamma prior for that hazard is retained
+without rescaling. Thus, with prior \operatorname{Gamma}(a,b), the
+update is \operatorname{Gamma}\\a+d(t_1,H),b+y(t_1,H)\\. The fitted
 interval is displayed as (t_1,H\] because the success prediction ends
 there; this does not introduce a new underlying hazard change at H.
 
@@ -133,10 +131,10 @@ An alternative would estimate the same hazard using all available
 observations in (t_1,t_2\], then predict only through H. This borrows
 information beyond the success endpoint under the constant-hazard
 assumption and may improve precision if that assumption is appropriate.
-It also allows post-H observations to change success stopping. **The
-current functions deliberately use the first approach: no observations
-beyond H inform success prediction, even within a shared hazard
-interval.** Futility uses its own observations through H_F.
+It also allows post-H observations to change success stopping. The
+current functions exclude observations beyond H from success prediction,
+even within a shared hazard interval. Futility uses its own observations
+through H_F.
 
 An interval with no observed exposure remains governed by its own prior
 under the default policy. This can matter substantially for the
@@ -223,10 +221,10 @@ applies. The diagram describes the decisions reconstructed by
 as well as direct simulation. Complete-path simulation evaluates all
 planned looks regardless of these hypothetical decisions.
 
-The endpoint remains fixed after an expected-success stop, as
-highlighted above. The futility probability concerns the final analysis
-at N\_{\max} and H_F; it is not the probability of declaring success at
-any remaining interim under the entire adaptive policy.
+The endpoint remains fixed after an expected-success stop. The futility
+probability concerns the final analysis at N\_{\max} and H_F; it is not
+the probability of declaring success at any remaining interim under the
+entire adaptive policy.
 
 Final analysis with dropout follows the method-specific choices for
 `imputed_final`. For `method = "bayes-surv"` with
@@ -362,8 +360,8 @@ Among futility stops alone, the corresponding fraction would be
 40/200=20\\. That conditional fraction is not what
 `futility_and_success_at_max` reports.
 
-**When futility is the only early stopping rule, the 4% is exactly a
-4-percentage-point loss of power.** The comparison is with no early
+When futility is the only early stopping rule, the 4% is exactly a
+4-percentage-point loss of power. The comparison is with no early
 stopping (`Fn = 0`, `Sn = Qn = 1`): all 1,000 trials reach the maximum-N
 final analysis. Adding binding futility classifies the 40 trials that
 would otherwise succeed as unsuccessful. This assumes matched trial
