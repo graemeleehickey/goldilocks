@@ -276,8 +276,8 @@ knitr::kable(operating[c(
 
 | Scenario    | Trials used | Success | MC lower | MC upper | Mean N |
 |:------------|------------:|--------:|---------:|---------:|-------:|
-| null        |         500 |   0.036 |    0.023 |    0.056 |  338.4 |
-| alternative |         500 |   0.554 |    0.510 |    0.597 |  403.0 |
+| null        |         500 |   0.036 |    0.023 |    0.056 |  341.2 |
+| alternative |         500 |   0.558 |    0.514 |    0.601 |  403.4 |
 
 The limits are 95% Monte Carlo intervals, describing uncertainty from a
 finite number of trial replicates. They are not clinical confidence
@@ -313,8 +313,8 @@ knitr::kable(operating[c(
 
 | Scenario | Futility | Futility and max-N success | MC lower | MC upper | Missing comparisons |
 |:---|---:|---:|---:|---:|---:|
-| null | 0.724 | 0.000 | 0.000 | 0.008 | 0 |
-| alternative | 0.162 | 0.028 | 0.017 | 0.046 | 0 |
+| null | 0.714 | 0.000 | 0.000 | 0.008 | 0 |
+| alternative | 0.154 | 0.024 | 0.014 | 0.041 | 0 |
 
 For example, if 200 of 1,000 trials stopped for futility and 40 of those
 would have succeeded at maximum N, the two reported probabilities would
@@ -426,9 +426,9 @@ knitr::kable(endpoint_summary, digits = 3, row.names = FALSE, col.names = c(
 
 | Outcome                              | Trials | Probability | MC lower | MC upper |
 |:-------------------------------------|-------:|------------:|---------:|---------:|
-| Success at 12 months: true benefit   |     87 |       0.174 |    0.142 |    0.210 |
+| Success at 12 months: true benefit   |     86 |       0.172 |    0.140 |    0.208 |
 | Success at 18 months: false positive |      6 |       0.012 |    0.004 |    0.026 |
-| Success at either endpoint           |     93 |       0.186 |    0.153 |    0.223 |
+| Success at either endpoint           |     92 |       0.184 |    0.151 |    0.221 |
 
 All three probabilities use the same denominator: 500 evaluable trials
 from 500 requested trials. There were 0 failed path calculations and 0
@@ -485,10 +485,10 @@ knitr::kable(decision_table, digits = 3, row.names = FALSE)
 
 |   N |  Month | Endpoint | P_stop | P_max | Decision |
 |----:|-------:|---------:|-------:|------:|:---------|
-| 100 | 11.820 |       12 |   0.00 |  0.26 | continue |
-| 200 | 22.258 |       12 |   0.01 |  0.12 | continue |
-| 300 | 31.316 |       12 |   0.01 |  0.32 | continue |
-| 400 | 39.159 |       18 |   0.02 |  0.05 | continue |
+| 100 | 11.820 |       12 |   0.00 |  0.23 | continue |
+| 200 | 22.258 |       12 |   0.01 |  0.10 | continue |
+| 300 | 31.316 |       12 |   0.01 |  0.30 | continue |
+| 400 | 39.159 |       18 |   0.02 |  0.07 | continue |
 
 `Month` is calendar time since first enrollment; `Endpoint` is the
 success endpoint measured in months of participant follow-up. `P_stop`
@@ -496,9 +496,8 @@ is the predictive probability of success if enrollment stops now and the
 enrolled participants are followed to that endpoint. `P_max` is the
 predictive probability of success if enrollment continues to N=500, with
 an 18-month endpoint. A low `P_max` supports stopping for futility. At
-N=400, it equals the futility threshold of 0.05; stopping requires a
-value strictly below that threshold, so this trial continues to maximum
-enrollment.
+N=400, it remains above the futility threshold of 0.05, so this trial
+continues to maximum enrollment.
 
 Next, inspect the data used to fit the two predictive models at N=300.
 The success model predicts the 12-month result in the 300 enrolled
@@ -602,10 +601,10 @@ knitr::kable(comparison[c(
 
 | Scenario    | Switch to 18 months | Success | Futility | Mean N |
 |:------------|:--------------------|--------:|---------:|-------:|
-| null        | N = 400             |   0.036 |    0.724 |  338.4 |
-| null        | N = 300             |   0.032 |    0.726 |  338.0 |
-| alternative | N = 400             |   0.554 |    0.162 |  403.0 |
-| alternative | N = 300             |   0.554 |    0.162 |  401.8 |
+| null        | N = 400             |   0.036 |    0.714 |  341.2 |
+| null        | N = 300             |   0.032 |    0.716 |  340.8 |
+| alternative | N = 400             |   0.558 |    0.154 |  403.4 |
+| alternative | N = 300             |   0.558 |    0.154 |  402.2 |
 
 The table describes each schedule separately. To assess the effect of
 switching earlier, we also need the **difference between schedules** and
@@ -785,9 +784,9 @@ knitr::kable(timing, format = "pipe", digits = 1, col.names = c(
 |:----------------------|---------:|-------:|---------------:|---------:|
 | `expected_success`    |       12 |     99 |           34.4 |     34.4 |
 | `expected_success`    |       18 |     61 |           58.0 |     58.0 |
-| `futility`            |       12 |     49 |           37.7 |     25.8 |
-| `futility`            |       18 |     32 |           57.8 |     39.9 |
-| `maximum_sample_size` |       18 |    259 |           67.8 |     67.8 |
+| `futility`            |       12 |     49 |           37.5 |     25.5 |
+| `futility`            |       18 |     28 |           58.0 |     40.1 |
+| `maximum_sample_size` |       18 |    263 |           67.8 |     67.8 |
 
 These are calendar months from first enrollment. For expected-success
 stops and maximum-enrollment trials, `decision_time` equals

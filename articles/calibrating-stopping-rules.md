@@ -193,14 +193,14 @@ knitr::kable(display, digits = 3, row.names = FALSE, col.names = c(
 
 | Candidate |   Fn |   Sn | prob_ha | Type I error | Lower | Upper | Mean N |
 |:----------|-----:|-----:|--------:|-------------:|------:|------:|-------:|
-| rule_1    | 0.05 | 0.80 |   0.950 |        0.041 | 0.030 | 0.055 |  71.58 |
-| rule_2    | 0.15 | 0.80 |   0.950 |        0.032 | 0.023 | 0.045 |  60.10 |
-| rule_3    | 0.05 | 0.95 |   0.950 |        0.035 | 0.025 | 0.048 |  74.72 |
-| rule_4    | 0.15 | 0.95 |   0.950 |        0.026 | 0.018 | 0.038 |  62.90 |
-| rule_5    | 0.05 | 0.80 |   0.975 |        0.018 | 0.011 | 0.028 |  69.20 |
-| rule_6    | 0.15 | 0.80 |   0.975 |        0.012 | 0.007 | 0.021 |  58.66 |
-| rule_7    | 0.05 | 0.95 |   0.975 |        0.018 | 0.011 | 0.028 |  71.96 |
-| rule_8    | 0.15 | 0.95 |   0.975 |        0.012 | 0.007 | 0.021 |  61.20 |
+| rule_1    | 0.05 | 0.80 |   0.950 |        0.039 | 0.029 | 0.053 |  71.22 |
+| rule_2    | 0.15 | 0.80 |   0.950 |        0.029 | 0.020 | 0.041 |  59.96 |
+| rule_3    | 0.05 | 0.95 |   0.950 |        0.035 | 0.025 | 0.048 |  74.24 |
+| rule_4    | 0.15 | 0.95 |   0.950 |        0.025 | 0.017 | 0.037 |  62.70 |
+| rule_5    | 0.05 | 0.80 |   0.975 |        0.019 | 0.012 | 0.029 |  69.22 |
+| rule_6    | 0.15 | 0.80 |   0.975 |        0.013 | 0.008 | 0.022 |  58.60 |
+| rule_7    | 0.05 | 0.95 |   0.975 |        0.019 | 0.012 | 0.029 |  71.58 |
+| rule_8    | 0.15 | 0.95 |   0.975 |        0.014 | 0.008 | 0.023 |  60.68 |
 
 The less stringent completed-data threshold generally gives a higher
 type I error and higher power. Changing `Fn` or `Sn` can also affect
@@ -239,14 +239,14 @@ knitr::kable(display, digits = 3, col.names = c(
 
 | Candidate | Power | Futility | Futility and max-N success | Mean N |
 |:----------|------:|---------:|---------------------------:|-------:|
-| rule_1    | 0.269 |    0.305 |                      0.032 |  74.54 |
-| rule_2    | 0.225 |    0.488 |                      0.078 |  65.46 |
-| rule_3    | 0.279 |    0.305 |                      0.032 |  80.16 |
-| rule_4    | 0.233 |    0.493 |                      0.079 |  70.76 |
-| rule_5    | 0.186 |    0.366 |                      0.029 |  74.22 |
-| rule_6    | 0.158 |    0.539 |                      0.057 |  65.14 |
-| rule_7    | 0.195 |    0.367 |                      0.029 |  78.94 |
-| rule_8    | 0.168 |    0.549 |                      0.057 |  69.58 |
+| rule_1    | 0.272 |    0.307 |                      0.034 |  74.92 |
+| rule_2    | 0.229 |    0.478 |                      0.078 |  66.30 |
+| rule_3    | 0.277 |    0.309 |                      0.034 |  80.42 |
+| rule_4    | 0.234 |    0.484 |                      0.078 |  71.52 |
+| rule_5    | 0.186 |    0.362 |                      0.030 |  74.22 |
+| rule_6    | 0.155 |    0.543 |                      0.061 |  64.98 |
+| rule_7    | 0.196 |    0.365 |                      0.030 |  79.60 |
+| rule_8    | 0.166 |    0.553 |                      0.061 |  70.04 |
 
 ## Review individual decisions
 
@@ -281,13 +281,11 @@ knitr::kable(audit, digits = 2, row.names = FALSE, col.names = c(
 
 | Trial |   N | Success if stopped now | Success at max. N | Decision              |
 |------:|----:|-----------------------:|------------------:|:----------------------|
-|     4 |  40 |                   0.11 |              0.20 | continue              |
-|     4 |  60 |                   0.00 |              0.09 | continue              |
-|     4 |  80 |                   0.00 |              0.01 | stop_futility         |
-|     2 |  40 |                   0.89 |              0.97 | stop_expected_success |
-|     1 |  40 |                   0.01 |              0.09 | continue              |
-|     1 |  60 |                   0.03 |              0.10 | continue              |
-|     1 |  80 |                   0.18 |              0.21 | continue              |
+|     8 |  40 |                   0.00 |              0.01 | stop_futility         |
+|     2 |  40 |                   0.87 |              0.97 | stop_expected_success |
+|     1 |  40 |                   0.04 |              0.05 | continue              |
+|     1 |  60 |                   0.03 |              0.14 | continue              |
+|     1 |  80 |                   0.16 |              0.19 | continue              |
 
 We take the first trial with each of three outcomes: a futility stop, an
 expected-success stop, and continuation to maximum N. The figure shows
@@ -329,7 +327,7 @@ knitr::kable(display, digits = 3, row.names = FALSE, col.names = c(
 
 | Trial | Final N | Posterior probability | Trial success | Success at max. N |
 |------:|--------:|----------------------:|:--------------|:------------------|
-|     4 |      80 |                 0.598 | FALSE         | FALSE             |
+|     8 |      40 |                 0.367 | FALSE         | FALSE             |
 |     2 |      40 |                 0.990 | TRUE          | TRUE              |
 |     1 |     100 |                 0.866 | FALSE         | FALSE             |
 

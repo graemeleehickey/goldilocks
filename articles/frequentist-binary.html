@@ -140,15 +140,15 @@ alternative:</p>
 <span></span>
 <span><span class="va">result</span></span>
 <span><span class="co">#&gt;   prob_threshold margin alternative N_treatment N_control N_enrolled N_max</span></span>
-<span><span class="co">#&gt; 1          0.975      0        less          20        20         40    80</span></span>
+<span><span class="co">#&gt; 1          0.975      0        less          40        40         80    80</span></span>
 <span><span class="co">#&gt;   post_prob_ha est_final ppp_success stop_futility stop_immediate_success</span></span>
-<span><span class="co">#&gt; 1    0.9266035      -0.1           0             1                      0</span></span>
-<span><span class="co">#&gt;   stop_expected_success trial_success stopping_reason decision_time</span></span>
-<span><span class="co">#&gt; 1                     0         FALSE        futility      4.643332</span></span>
+<span><span class="co">#&gt; 1    0.9945651     -0.15           0             0                      0</span></span>
+<span><span class="co">#&gt;   stop_expected_success trial_success     stopping_reason decision_time</span></span>
+<span><span class="co">#&gt; 1                     0          TRUE maximum_sample_size      20.10461</span></span>
 <span><span class="co">#&gt;   accrual_stop_time analysis_ready_time planned_completion_time</span></span>
-<span><span class="co">#&gt; 1          4.643332            16.64333                16.64333</span></span>
+<span><span class="co">#&gt; 1          8.104607            20.10461                20.10461</span></span>
 <span><span class="co">#&gt;   followup_person_time peak_active_followup</span></span>
-<span><span class="co">#&gt; 1             465.9974                   40</span></span></code></pre></div>
+<span><span class="co">#&gt; 1             923.4737                   77</span></span></code></pre></div>
 <p>For a non-inferiority design, <code>h0</code> can be a nonzero
 risk-difference margin. If an increase in undesirable events of no more
 than 5 percentage points is acceptable, use <code>h0 = 0.05</code> with
@@ -160,10 +160,13 @@ calculated from event risks constrained to differ by 0.05.</p>
 </h2>
 <p>At an interim look, each pending endpoint is completed from the
 piecewise-exponential predictive model before the selected
-risk-difference test is applied.
+risk-difference test is applied. Leaving <code>binary_imputation</code>
+unspecified selects <code>"bernoulli"</code>, which draws the fixed-time
+status directly. This is recommended for binary analyses because only
+endpoint indicators enter the test. Explicitly selecting
 <code>binary_imputation = "event-time"</code> samples a conditional
-event time; <code>binary_imputation = "bernoulli"</code> samples the
-equivalent fixed-time status directly.</p>
+event time and converts it to the same binary endpoint; this remains
+available for reproducing earlier simulations.</p>
 <p>At the final analysis, subjects lost before complete endpoint
 ascertainment are excluded when <code>imputed_final = FALSE</code>. With
 <code>imputed_final = TRUE</code>, the package uses the selected

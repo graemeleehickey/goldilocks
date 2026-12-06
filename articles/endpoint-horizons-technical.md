@@ -115,11 +115,12 @@ combined with earlier ones.
 When the success horizon falls within a hazard interval (t_1 \< H \<
 t_2), the model assumes a constant hazard throughout (t_1,t_2\], but
 estimates it using only events and exposure in (t_1,H\] available at the
-interim date. The original Gamma prior for that hazard is retained
-without rescaling. Thus, with prior \operatorname{Gamma}(a,b), the
-update is \operatorname{Gamma}\\a+d(t_1,H),b+y(t_1,H)\\. The fitted
-interval is displayed as (t_1,H\] because the success prediction ends
-there; this does not introduce a new underlying hazard change at H.
+interim date. For this interval j, the quantities d\_{zj\ell}(H) and
+y\_{zj\ell}(H) in the update above are the event count and exposure in
+(t_1,H\] for arm z at look \ell. The original Gamma prior for that
+hazard is retained without rescaling. The fitted interval is displayed
+as (t_1,H\] because the success prediction ends there; this does not
+introduce a new underlying hazard change at H.
 
 For example, with cutpoints at months 6 and 15 and success endpoint 12,
 the second hazard is updated using observations from months 6 to 12. An
@@ -147,14 +148,17 @@ discusses predictive and analysis priors in more detail.
 
 ### Predictive completion and success scores
 
-For each of the M= `N_impute` posterior draws, the success calculation
-imputes outstanding event times in the enrolled cohort through H\_\ell.
-The futility calculation imputes outstanding event times among enrolled
-participants and generates outcomes for the remaining participants up to
-N\_{\max}, all through H_F. Already observed events remain fixed.
-Imputation uses event times, including for binary analyses;
-independently imputed Bernoulli outcomes at different horizons are not
-used.
+For each of the M= `N_impute` posterior hazard draws, the success
+calculation completes outstanding outcomes in the enrolled cohort
+through H\_\ell. The futility calculation completes outstanding outcomes
+among enrolled participants and generates outcomes for the remaining
+participants up to N\_{\max}, all through H_F. Already observed events
+remain fixed. Binary analysis methods default to drawing endpoint
+indicators directly from their conditional Bernoulli distributions;
+survival methods require event times. Both use the piecewise-exponential
+predictive hazard model. Binary analyses can still select
+`binary_imputation = "event-time"`, but this draws event times that the
+completed-data analysis then discards.
 
 Each completed cohort is analyzed using the prespecified `method`. A
 Bayesian analysis returns the posterior probability of its alternative;

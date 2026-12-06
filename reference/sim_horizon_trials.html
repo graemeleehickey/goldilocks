@@ -81,7 +81,8 @@
 <span>  Sn <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  Qn <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  prob_ha <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  return_trace <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  return_trace <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  binary_imputation <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -329,6 +330,22 @@ compared with <code>1 - P</code>. The default is <code>0.95</code>.</p></dd>
 <dt id="arg-return-trace">return_trace<a class="anchor" aria-label="anchor" href="#arg-return-trace"></a></dt>
 <dd><p>Logical; whether to include a <code>traces</code> data frame containing the reached interim decisions in the returned list. Defaults to <code>FALSE</code>.</p></dd>
 
+
+<dt id="arg-binary-imputation">binary_imputation<a class="anchor" aria-label="anchor" href="#arg-binary-imputation"></a></dt>
+<dd><p>A single character string selecting the predictive
+imputation approach for <code>method = "bayes-bin"</code>, <code>method = "riskdiff-wald"</code>,
+or <code>method = "riskdiff-fm"</code>. The default <code>NULL</code> selects <code>"bernoulli"</code> for
+these binary methods, drawing endpoint status directly from its conditional
+event probability. Explicitly selecting <code>"event-time"</code> draws a conditional
+piecewise-exponential event time and reduces it to event status at the
+selected endpoint. Both choices use the same predictive hazard model.
+Bernoulli imputation is recommended for binary analyses: it gives the same
+predictive distribution of endpoint indicators without drawing event times
+that the completed-data analysis discards. Explicit event-time imputation
+remains available when reproducing earlier simulations.
+Time-to-event analysis methods always use event-time imputation and ignore
+this choice. Saved analysis settings record the resolved imputation method.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -338,7 +355,7 @@ compared with <code>1 - P</code>. The default is <code>0.95</code>.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>At a 12-month look with an eventual 18-month final endpoint, success imputation is fitted only to available data through month 12; futility imputation is fitted to available data through month 18. Both respect the look's calendar date. The schedule changes only if the trial reaches the corresponding look. It is not selected using interim outcomes.</p>
 <p>Looks with <code>Fn = 0</code>, <code>Sn = 1</code>, and <code>Qn = 1</code> are skipped before predictive calculations and omitted from the returned trace. If every interim look is skipped, <code>ppp_success</code> is <code>NA</code>, and the trial proceeds to its maximum-sample final analysis.</p>
-<p>Later interim calculations are skipped after a stop. The selected cohort's final analysis and the maximum-\(N\) final analysis are retained, including the counterfactual futility comparison. For the same seed, set of horizons, and other simulation settings, results agree with <code><a href="sim_horizon_paths.html">sim_horizon_paths()</a></code> followed by <code><a href="apply_horizon_rules.html">apply_horizon_rules()</a></code>. Event-time imputation, dropout interpretation, horizon-specific analysis settings, and the endpoint lock after a stop are described in <code><a href="sim_horizon_paths.html">sim_horizon_paths()</a></code>.</p>
+<p>Later interim calculations are skipped after a stop. The selected cohort's final analysis and the maximum-\(N\) final analysis are retained, including the counterfactual futility comparison. For the same seed, set of horizons, and other simulation settings, results agree with <code><a href="sim_horizon_paths.html">sim_horizon_paths()</a></code> followed by <code><a href="apply_horizon_rules.html">apply_horizon_rules()</a></code>. Predictive imputation, dropout interpretation, horizon-specific analysis settings, and the endpoint lock after a stop are described in <code><a href="sim_horizon_paths.html">sim_horizon_paths()</a></code>.</p>
     </div>
 
     <div class="section level2">

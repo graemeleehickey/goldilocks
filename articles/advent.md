@@ -757,8 +757,8 @@ knitr::kable(
 
 | Scenario | Trials used | Failed runs | Success probability | Expected success stop | Futility stop | Maximum N | Mean N |
 |:---|---:|---:|---:|---:|---:|---:|---:|
-| margin: PFA failure 50% | 500 | 0 | 0.068 | 0.066 | 0.664 | 0.27 | 556.8 |
-| target: equal 35% failure | 500 | 0 | 0.984 | 0.946 | 0.004 | 0.05 | 466.2 |
+| margin: PFA failure 50% | 500 | 0 | 0.068 | 0.066 | 0.666 | 0.268 | 560.0 |
+| target: equal 35% failure | 500 | 0 | 0.984 | 0.948 | 0.004 | 0.048 | 465.8 |
 
 The table displays selected operating characteristics; `oc_small`
 retains the full summary, including Monte Carlo uncertainty. Each

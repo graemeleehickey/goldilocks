@@ -117,15 +117,15 @@ two_arm_args <- list(
 out_two_arm <- do.call(sim_trial, two_arm_args)
 out_two_arm
 #>   prob_threshold margin alternative N_treatment N_control N_enrolled N_max
-#> 1           0.95      0        less          60        60        120   120
+#> 1           0.95      0        less          40        40         80   120
 #>   post_prob_ha  est_final ppp_success stop_futility stop_immediate_success
-#> 1    0.9178978 -0.1129032        0.85             0                      0
-#>   stop_expected_success trial_success     stopping_reason decision_time
-#> 1                     0         FALSE maximum_sample_size        22.911
+#> 1     0.955885 -0.1666667        0.95             0                      0
+#>   stop_expected_success trial_success  stopping_reason decision_time
+#> 1                     1          TRUE expected_success      19.44827
 #>   accrual_stop_time analysis_ready_time planned_completion_time
-#> 1            10.911              22.911                  22.911
+#> 1          7.448274            19.44827                19.44827
 #>   followup_person_time peak_active_followup
-#> 1             1193.166                  106
+#> 1             789.7915                   72
 ```
 
 For `method = "bayes-bin"`, `est_final` is the posterior mean binary
@@ -135,14 +135,11 @@ difference is below `h0` when `alternative = "less"`.
 
 ## Choosing the binary imputation approach
 
-The default `binary_imputation = "event-time"` approach samples a future
-event time from the piecewise-exponential model, conditional on the
-subject remaining event-free through the available follow-up time T. The
-sampled time is then converted to event or no event at the endpoint
-T^\*.
-
-With `binary_imputation = "bernoulli"`, the package skips the unused
-event time and calculates the endpoint probability directly:
+For binary analysis methods, leaving `binary_imputation` unspecified
+selects `"bernoulli"`. This is the recommended choice because the
+completed-data analysis uses only endpoint indicators. Conditional on a
+posterior hazard draw and remaining event-free through follow-up time T,
+the package calculates the event probability by endpoint T^\* directly:
 
 \begin{aligned} p &= \Pr(T\_{\text{event}} \leq T^\* \mid
 T\_{\text{event}} \> T) \\ &= \frac{S(T) - S(T^\*)}{S(T)} \\ &= 1 -
@@ -150,8 +147,14 @@ T\_{\text{event}} \> T) \\ &= \frac{S(T) - S(T^\*)}{S(T)} \\ &= 1 -
 
 It then draws X \sim \operatorname{Bernoulli}(p). For subjects who are
 not yet enrolled, T=0. Observed events are not imputed. Each completed
-dataset still uses a sampled posterior hazard, so both approaches retain
-uncertainty in the predictive piecewise-exponential model.
+dataset uses a sampled posterior hazard, retaining uncertainty in the
+predictive piecewise-exponential model.
+
+Explicitly selecting `binary_imputation = "event-time"` instead samples
+a conditional event time and converts it to event or no event at T^\*.
+This remains available for reproducing earlier simulations, but drawing
+the event time adds no information to the binary analysis. Survival
+analysis methods continue to use event-time imputation.
 
 The two approaches imply the same endpoint distribution. Finite Monte
 Carlo estimates can nevertheless differ, so comparisons should use
@@ -235,7 +238,7 @@ out_single_arm
 #>   prob_threshold margin alternative N_treatment N_control N_enrolled N_max
 #> 1           0.95    0.3        less          50         0         50    80
 #>   post_prob_ha est_final ppp_success stop_futility stop_immediate_success
-#> 1    0.9980375 0.1346154           1             0                      0
+#> 1    0.9980375 0.1346154        0.95             0                      0
 #>   stop_expected_success trial_success  stopping_reason decision_time
 #> 1                     1          TRUE expected_success      17.96506
 #>   accrual_stop_time analysis_ready_time planned_completion_time

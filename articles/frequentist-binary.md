@@ -72,15 +72,15 @@ result <- sim_trial(
 
 result
 #>   prob_threshold margin alternative N_treatment N_control N_enrolled N_max
-#> 1          0.975      0        less          20        20         40    80
+#> 1          0.975      0        less          40        40         80    80
 #>   post_prob_ha est_final ppp_success stop_futility stop_immediate_success
-#> 1    0.9266035      -0.1           0             1                      0
-#>   stop_expected_success trial_success stopping_reason decision_time
-#> 1                     0         FALSE        futility      4.643332
+#> 1    0.9945651     -0.15           0             0                      0
+#>   stop_expected_success trial_success     stopping_reason decision_time
+#> 1                     0          TRUE maximum_sample_size      20.10461
 #>   accrual_stop_time analysis_ready_time planned_completion_time
-#> 1          4.643332            16.64333                16.64333
+#> 1          8.104607            20.10461                20.10461
 #>   followup_person_time peak_active_followup
-#> 1             465.9974                   40
+#> 1             923.4737                   77
 ```
 
 For a non-inferiority design, `h0` can be a nonzero risk-difference
@@ -93,9 +93,12 @@ event risks constrained to differ by 0.05.
 
 At an interim look, each pending endpoint is completed from the
 piecewise-exponential predictive model before the selected
-risk-difference test is applied. `binary_imputation = "event-time"`
-samples a conditional event time; `binary_imputation = "bernoulli"`
-samples the equivalent fixed-time status directly.
+risk-difference test is applied. Leaving `binary_imputation` unspecified
+selects `"bernoulli"`, which draws the fixed-time status directly. This
+is recommended for binary analyses because only endpoint indicators
+enter the test. Explicitly selecting `binary_imputation = "event-time"`
+samples a conditional event time and converts it to the same binary
+endpoint; this remains available for reproducing earlier simulations.
 
 At the final analysis, subjects lost before complete endpoint
 ascertainment are excluded when `imputed_final = FALSE`. With

@@ -43,7 +43,8 @@ sim_horizon_trials(
   Sn = 0.9,
   Qn = 1,
   prob_ha = 0.95,
-  return_trace = FALSE
+  return_trace = FALSE,
+  binary_imputation = NULL
 )
 ```
 
@@ -380,6 +381,23 @@ sim_horizon_trials(
   Logical; whether to include a `traces` data frame containing the
   reached interim decisions in the returned list. Defaults to `FALSE`.
 
+- binary_imputation:
+
+  A single character string selecting the predictive imputation approach
+  for `method = "bayes-bin"`, `method = "riskdiff-wald"`, or
+  `method = "riskdiff-fm"`. The default `NULL` selects `"bernoulli"` for
+  these binary methods, drawing endpoint status directly from its
+  conditional event probability. Explicitly selecting `"event-time"`
+  draws a conditional piecewise-exponential event time and reduces it to
+  event status at the selected endpoint. Both choices use the same
+  predictive hazard model. Bernoulli imputation is recommended for
+  binary analyses: it gives the same predictive distribution of endpoint
+  indicators without drawing event times that the completed-data
+  analysis discards. Explicit event-time imputation remains available
+  when reproducing earlier simulations. Time-to-event analysis methods
+  always use event-time imputation and ignore this choice. Saved
+  analysis settings record the resolved imputation method.
+
 ## Value
 
 A simulation result as described in
@@ -407,7 +425,7 @@ seed, set of horizons, and other simulation settings, results agree with
 [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
 followed by
 [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md).
-Event-time imputation, dropout interpretation, horizon-specific analysis
+Predictive imputation, dropout interpretation, horizon-specific analysis
 settings, and the endpoint lock after a stop are described in
 [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md).
 

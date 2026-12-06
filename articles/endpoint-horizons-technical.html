@@ -221,12 +221,14 @@ create an interval beyond the endpoint. Later intervals and their priors
 are not combined with earlier ones.</p>
 <p>When the success horizon falls within a hazard interval (<span class="math inline">t_1 &lt; H &lt; t_2</span>), the model assumes a
 constant hazard throughout <span class="math inline">(t_1,t_2]</span>,
-but estimates it using only events and exposure in <span class="math inline">(t_1,H]</span> available at the interim date. The
-original Gamma prior for that hazard is retained without rescaling.
-Thus, with prior <span class="math inline">\operatorname{Gamma}(a,b)</span>, the update is
-<span class="math inline">\operatorname{Gamma}\{a+d(t_1,H),b+y(t_1,H)\}</span>.
-The fitted interval is displayed as <span class="math inline">(t_1,H]</span> because the success prediction ends
-there; this does not introduce a new underlying hazard change at <span class="math inline">H</span>.</p>
+but estimates it using only events and exposure in <span class="math inline">(t_1,H]</span> available at the interim date. For
+this interval <span class="math inline">j</span>, the quantities <span class="math inline">d_{zj\ell}(H)</span> and <span class="math inline">y_{zj\ell}(H)</span> in the update above are the
+event count and exposure in <span class="math inline">(t_1,H]</span> for
+arm <span class="math inline">z</span> at look <span class="math inline">\ell</span>. The original Gamma prior for that
+hazard is retained without rescaling. The fitted interval is displayed
+as <span class="math inline">(t_1,H]</span> because the success
+prediction ends there; this does not introduce a new underlying hazard
+change at <span class="math inline">H</span>.</p>
 <p>For example, with cutpoints at months 6 and 15 and success endpoint
 12, the second hazard is updated using observations from months 6 to 12.
 An observed event at month 14 supplies no event or post-12-month
@@ -254,13 +256,16 @@ discusses predictive and analysis priors in more detail.</p>
 <h3 id="predictive-completion-and-success-scores">Predictive completion and success scores<a class="anchor" aria-label="anchor" href="#predictive-completion-and-success-scores"></a>
 </h3>
 <p>For each of the <span class="math inline">M=</span>
-<code>N_impute</code> posterior draws, the success calculation imputes
-outstanding event times in the enrolled cohort through <span class="math inline">H_\ell</span>. The futility calculation imputes
-outstanding event times among enrolled participants and generates
-outcomes for the remaining participants up to <span class="math inline">N_{\max}</span>, all through <span class="math inline">H_F</span>. Already observed events remain fixed.
-Imputation uses event times, including for binary analyses;
-independently imputed Bernoulli outcomes at different horizons are not
-used.</p>
+<code>N_impute</code> posterior hazard draws, the success calculation
+completes outstanding outcomes in the enrolled cohort through <span class="math inline">H_\ell</span>. The futility calculation completes
+outstanding outcomes among enrolled participants and generates outcomes
+for the remaining participants up to <span class="math inline">N_{\max}</span>, all through <span class="math inline">H_F</span>. Already observed events remain fixed.
+Binary analysis methods default to drawing endpoint indicators directly
+from their conditional Bernoulli distributions; survival methods require
+event times. Both use the piecewise-exponential predictive hazard model.
+Binary analyses can still select
+<code>binary_imputation = "event-time"</code>, but this draws event
+times that the completed-data analysis then discards.</p>
 <p>Each completed cohort is analyzed using the prespecified
 <code>method</code>. A Bayesian analysis returns the posterior
 probability of its alternative; a frequentist analysis returns <span class="math inline">1-p</span> for the specified test. At interim look

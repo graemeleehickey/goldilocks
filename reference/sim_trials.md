@@ -40,7 +40,7 @@ sim_trials(
   ncores = 1L,
   backend = c("auto", "fork", "psock", "sequential"),
   seed = NULL,
-  binary_imputation = c("event-time", "bernoulli"),
+  binary_imputation = NULL,
   prior_surv_final = prior_surv,
   generation_cutpoints = cutpoints,
   Qn = 1,
@@ -402,11 +402,18 @@ sim_trials(
 
   A single character string selecting the predictive imputation approach
   for `method = "bayes-bin"`, `method = "riskdiff-wald"`, or
-  `method = "riskdiff-fm"`. `"event-time"` (the default) draws a
-  conditional piecewise-exponential event time and reduces it to event
-  status at `end_of_study`. `"bernoulli"` draws the endpoint status
-  directly from its conditional event probability. This argument is
-  ignored for time-to-event analysis methods.
+  `method = "riskdiff-fm"`. The default `NULL` selects `"bernoulli"` for
+  these binary methods, drawing endpoint status directly from its
+  conditional event probability. Explicitly selecting `"event-time"`
+  draws a conditional piecewise-exponential event time and reduces it to
+  event status at the selected endpoint. Both choices use the same
+  predictive hazard model. Bernoulli imputation is recommended for
+  binary analyses: it gives the same predictive distribution of endpoint
+  indicators without drawing event times that the completed-data
+  analysis discards. Explicit event-time imputation remains available
+  when reproducing earlier simulations. Time-to-event analysis methods
+  always use event-time imputation and ignore this choice. Saved
+  analysis settings record the resolved imputation method.
 
 - prior_surv_final:
 

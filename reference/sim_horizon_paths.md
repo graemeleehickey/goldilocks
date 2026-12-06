@@ -39,7 +39,8 @@ sim_horizon_paths(
   backend = c("auto", "fork", "psock", "sequential"),
   seed = NULL,
   prior_surv_final = prior_surv,
-  generation_cutpoints = cutpoints
+  generation_cutpoints = cutpoints,
+  binary_imputation = NULL
 )
 ```
 
@@ -346,6 +347,23 @@ sim_horizon_paths(
   preserving the historical behavior in which generation and analysis
   used one partition.
 
+- binary_imputation:
+
+  A single character string selecting the predictive imputation approach
+  for `method = "bayes-bin"`, `method = "riskdiff-wald"`, or
+  `method = "riskdiff-fm"`. The default `NULL` selects `"bernoulli"` for
+  these binary methods, drawing endpoint status directly from its
+  conditional event probability. Explicitly selecting `"event-time"`
+  draws a conditional piecewise-exponential event time and reduces it to
+  event status at the selected endpoint. Both choices use the same
+  predictive hazard model. Bernoulli imputation is recommended for
+  binary analyses: it gives the same predictive distribution of endpoint
+  indicators without drawing event times that the completed-data
+  analysis discards. Explicit event-time imputation remains available
+  when reproducing earlier simulations. Time-to-event analysis methods
+  always use event-time imputation and ignore this choice. Saved
+  analysis settings record the resolved imputation method.
+
 ## Value
 
 A `goldilocks_horizon_paths` object with `trials`, a calculation-level
@@ -371,12 +389,15 @@ success model, including when a hazard interval crosses H. When H equals
 `final_horizon`, the two predictions share a fitted predictive model.
 
 Event times are generated once through `final_horizon` and re-censored
-for each analysis. Predictive imputation uses event times; independently
-imputed binary outcomes at different horizons are not supported. When
-the success and futility endpoints differ, the two models make separate
-posterior and imputation draws. The first completed data set from each
-model is not the same future trial observed for different durations;
-draw numbers cannot be matched to estimate joint predictive outcomes.
+for each analysis. Predictive imputation defaults to direct Bernoulli
+endpoint indicators for binary analysis methods and event times for
+survival methods. Binary analyses can explicitly select
+`binary_imputation = "event-time"`; both choices use the same predictive
+hazard model. When the success and futility endpoints differ, the two
+models make separate posterior and imputation draws. The first completed
+data set from each model is not the same future trial observed for
+different durations; draw numbers cannot be matched to estimate joint
+predictive outcomes.
 
 The final analysis after an expected-success stop uses that look's
 endpoint, even if it fails. It never resumes the trial at a longer

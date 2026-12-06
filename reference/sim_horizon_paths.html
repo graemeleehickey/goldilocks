@@ -76,7 +76,8 @@
 <span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"fork"</span>, <span class="st">"psock"</span>, <span class="st">"sequential"</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  prior_surv_final <span class="op">=</span> <span class="va">prior_surv</span>,</span>
-<span>  generation_cutpoints <span class="op">=</span> <span class="va">cutpoints</span></span>
+<span>  generation_cutpoints <span class="op">=</span> <span class="va">cutpoints</span>,</span>
+<span>  binary_imputation <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -301,6 +302,22 @@ piecewise-exponential model used to generate event times.
 resulting interval. Defaults to <code>cutpoints</code>, preserving the historical
 behavior in which generation and analysis used one partition.</p></dd>
 
+
+<dt id="arg-binary-imputation">binary_imputation<a class="anchor" aria-label="anchor" href="#arg-binary-imputation"></a></dt>
+<dd><p>A single character string selecting the predictive
+imputation approach for <code>method = "bayes-bin"</code>, <code>method = "riskdiff-wald"</code>,
+or <code>method = "riskdiff-fm"</code>. The default <code>NULL</code> selects <code>"bernoulli"</code> for
+these binary methods, drawing endpoint status directly from its conditional
+event probability. Explicitly selecting <code>"event-time"</code> draws a conditional
+piecewise-exponential event time and reduces it to event status at the
+selected endpoint. Both choices use the same predictive hazard model.
+Bernoulli imputation is recommended for binary analyses: it gives the same
+predictive distribution of endpoint indicators without drawing event times
+that the completed-data analysis discards. Explicit event-time imputation
+remains available when reproducing earlier simulations.
+Time-to-event analysis methods always use event-time imputation and ignore
+this choice. Saved analysis settings record the resolved imputation method.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -309,7 +326,7 @@ behavior in which generation and analysis used one partition.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Success prediction at horizon H fits its predictive hazard model using only follow-up through H that is available at the look's calendar date. It imputes completed outcomes through H among currently enrolled participants. Futility prediction uses a separate model fitted to available follow-up through <code>final_horizon</code>, and predicts success at that horizon at maximum \(N\). Follow-up after H cannot inform the success model, including when a hazard interval crosses H. When H equals <code>final_horizon</code>, the two predictions share a fitted predictive model.</p>
-<p>Event times are generated once through <code>final_horizon</code> and re-censored for each analysis. Predictive imputation uses event times; independently imputed binary outcomes at different horizons are not supported. When the success and futility endpoints differ, the two models make separate posterior and imputation draws. The first completed data set from each model is not the same future trial observed for different durations; draw numbers cannot be matched to estimate joint predictive outcomes.</p>
+<p>Event times are generated once through <code>final_horizon</code> and re-censored for each analysis. Predictive imputation defaults to direct Bernoulli endpoint indicators for binary analysis methods and event times for survival methods. Binary analyses can explicitly select <code>binary_imputation = "event-time"</code>; both choices use the same predictive hazard model. When the success and futility endpoints differ, the two models make separate posterior and imputation draws. The first completed data set from each model is not the same future trial observed for different durations; draw numbers cannot be matched to estimate joint predictive outcomes.</p>
 <p>The final analysis after an expected-success stop uses that look's endpoint, even if it fails. It never resumes the trial at a longer endpoint. Futility targets the maximum-\(N\) final analysis, rather than success at any remaining interim. Interim sample sizes must be less than <code>N_total</code>; maximum \(N\) is followed by final endpoint ascertainment.</p>
 <p><code>prop_loss</code> describes an exponential dropout distribution independently of the analysis endpoint. For example, <code>prop_loss = 0.05, dropout_horizon = 12, final_horizon = 18</code> retains a 5% dropout probability by month 12 while generating follow-up through month 18. Dropout after month 12 does not make the 12-month endpoint missing.</p>
 <p>All other fixed design settings and analysis restrictions follow <code><a href="sim_trial_paths.html">sim_trial_paths()</a></code>. Explicit seeds preserve the caller's random-number state and reproduce results across supported computation methods. Use different explicit seeds for separate batches; trial identifiers start at 1 in each call. Changing the set of retained horizons changes the allocation of random numbers. Changing only a candidate schedule or thresholds does not. Select designs using one set of trial paths and assess the complete adaptive design using independent simulations.</p>

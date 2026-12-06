@@ -182,15 +182,15 @@ p_{\text{control}}</span></p>
 <span><span class="va">out_two_arm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trial</span>, <span class="va">two_arm_args</span><span class="op">)</span></span>
 <span><span class="va">out_two_arm</span></span>
 <span><span class="co">#&gt;   prob_threshold margin alternative N_treatment N_control N_enrolled N_max</span></span>
-<span><span class="co">#&gt; 1           0.95      0        less          60        60        120   120</span></span>
+<span><span class="co">#&gt; 1           0.95      0        less          40        40         80   120</span></span>
 <span><span class="co">#&gt;   post_prob_ha  est_final ppp_success stop_futility stop_immediate_success</span></span>
-<span><span class="co">#&gt; 1    0.9178978 -0.1129032        0.85             0                      0</span></span>
-<span><span class="co">#&gt;   stop_expected_success trial_success     stopping_reason decision_time</span></span>
-<span><span class="co">#&gt; 1                     0         FALSE maximum_sample_size        22.911</span></span>
+<span><span class="co">#&gt; 1     0.955885 -0.1666667        0.95             0                      0</span></span>
+<span><span class="co">#&gt;   stop_expected_success trial_success  stopping_reason decision_time</span></span>
+<span><span class="co">#&gt; 1                     1          TRUE expected_success      19.44827</span></span>
 <span><span class="co">#&gt;   accrual_stop_time analysis_ready_time planned_completion_time</span></span>
-<span><span class="co">#&gt; 1            10.911              22.911                  22.911</span></span>
+<span><span class="co">#&gt; 1          7.448274            19.44827                19.44827</span></span>
 <span><span class="co">#&gt;   followup_person_time peak_active_followup</span></span>
-<span><span class="co">#&gt; 1             1193.166                  106</span></span></code></pre></div>
+<span><span class="co">#&gt; 1             789.7915                   72</span></span></code></pre></div>
 <p>For <code>method = "bayes-bin"</code>, <code>est_final</code> is the
 posterior mean binary effect: the treatment event probability minus the
 control event probability. <code>post_prob_ha</code> is the posterior
@@ -200,14 +200,12 @@ probability that this difference is below <code>h0</code> when
 <div class="section level2">
 <h2 id="choosing-the-binary-imputation-approach">Choosing the binary imputation approach<a class="anchor" aria-label="anchor" href="#choosing-the-binary-imputation-approach"></a>
 </h2>
-<p>The default <code>binary_imputation = "event-time"</code> approach
-samples a future event time from the piecewise-exponential model,
-conditional on the subject remaining event-free through the available
-follow-up time <span class="math inline">T</span>. The sampled time is
-then converted to event or no event at the endpoint <span class="math inline">T^*</span>.</p>
-<p>With <code>binary_imputation = "bernoulli"</code>, the package skips
-the unused event time and calculates the endpoint probability
-directly:</p>
+<p>For binary analysis methods, leaving <code>binary_imputation</code>
+unspecified selects <code>"bernoulli"</code>. This is the recommended
+choice because the completed-data analysis uses only endpoint
+indicators. Conditional on a posterior hazard draw and remaining
+event-free through follow-up time <span class="math inline">T</span>,
+the package calculates the event probability by endpoint <span class="math inline">T^*</span> directly:</p>
 <p><span class="math display">
 \begin{aligned}
 p
@@ -219,9 +217,14 @@ p
 <p>It then draws <span class="math inline">X \sim
 \operatorname{Bernoulli}(p)</span>. For subjects who are not yet
 enrolled, <span class="math inline">T=0</span>. Observed events are not
-imputed. Each completed dataset still uses a sampled posterior hazard,
-so both approaches retain uncertainty in the predictive
-piecewise-exponential model.</p>
+imputed. Each completed dataset uses a sampled posterior hazard,
+retaining uncertainty in the predictive piecewise-exponential model.</p>
+<p>Explicitly selecting <code>binary_imputation = "event-time"</code>
+instead samples a conditional event time and converts it to event or no
+event at <span class="math inline">T^*</span>. This remains available
+for reproducing earlier simulations, but drawing the event time adds no
+information to the binary analysis. Survival analysis methods continue
+to use event-time imputation.</p>
 <p>The two approaches imply the same endpoint distribution. Finite Monte
 Carlo estimates can nevertheless differ, so comparisons should use
 adequate numbers of trials and imputations. The following small
@@ -299,7 +302,7 @@ exceeds <code>prob_ha</code>.</p>
 <span><span class="co">#&gt;   prob_threshold margin alternative N_treatment N_control N_enrolled N_max</span></span>
 <span><span class="co">#&gt; 1           0.95    0.3        less          50         0         50    80</span></span>
 <span><span class="co">#&gt;   post_prob_ha est_final ppp_success stop_futility stop_immediate_success</span></span>
-<span><span class="co">#&gt; 1    0.9980375 0.1346154           1             0                      0</span></span>
+<span><span class="co">#&gt; 1    0.9980375 0.1346154        0.95             0                      0</span></span>
 <span><span class="co">#&gt;   stop_expected_success trial_success  stopping_reason decision_time</span></span>
 <span><span class="co">#&gt; 1                     1          TRUE expected_success      17.96506</span></span>
 <span><span class="co">#&gt;   accrual_stop_time analysis_ready_time planned_completion_time</span></span>

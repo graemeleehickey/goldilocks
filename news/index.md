@@ -74,6 +74,17 @@ Both respect the interim calendar date.
 
 ### Scope and compatibility
 
+- Binary analysis methods (`"bayes-bin"`, `"riskdiff-wald"`, and
+  `"riskdiff-fm"`) now default to direct Bernoulli endpoint imputation
+  when `binary_imputation` is omitted or `NULL`. This is recommended
+  because the completed-data analysis discards event times. Explicit
+  `"event-time"` remains available, and both horizon simulation
+  functions now expose the same choice. Survival methods continue to use
+  event-time imputation. The predictive model and endpoint distribution
+  are unchanged, but results from a particular random seed can change;
+  select `"event-time"` explicitly to reproduce earlier simulations.
+  Previously saved paths retain their original calculations and
+  imputation settings.
 - Simplified simulation summaries by removing support for arbitrary
   grouping. Use
   [`dplyr::ungroup()`](https://dplyr.tidyverse.org/reference/group_by.html)
@@ -121,16 +132,11 @@ Both respect the interim calendar date.
   The separate collection summaries `collection_ready_time`,
   `planned_collection_time`, and `collection_person_time` have also been
   removed; analysis and decision times remain available.
-- [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md),
-  [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md),
-  and
-  [`evaluate_interim()`](https://graemeleehickey.github.io/goldilocks/reference/evaluate_interim.md)
-  interfaces are unchanged. Complete paths use separate trial and stage
-  streams, so their results need not match ordinary simulations with the
-  same seed. Horizon designs use event-time imputation and retain
-  existing analysis-method restrictions. Endpoint schedules are
-  prespecified; choosing extensions from observed interim results is
-  outside their scope.
+- Complete paths use separate trial and stage streams, so their results
+  need not match ordinary simulations with the same seed. Horizon
+  designs retain existing analysis-method restrictions. Endpoint
+  schedules are prespecified; choosing extensions from observed interim
+  results is outside their scope.
 - For `method = "bayes-surv"` with `empty_interval = "prior"`, both
   `imputed_final` flags now use the observed-data posterior under
   `prior_surv_final`, retaining events and censored exposure. Averaging
