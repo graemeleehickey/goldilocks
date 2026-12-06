@@ -86,17 +86,18 @@ design</a> cover the underlying fixed-horizon methods.</p>
 <div class="section level2">
 <h2 id="design-specification">Design specification<a class="anchor" aria-label="anchor" href="#design-specification"></a>
 </h2>
-<p>Let the interim enrollment sizes be <span class="math inline">n_1
-&lt; \cdots &lt; n_L &lt; N_{\max}</span>, with success endpoint times
-<span class="math inline">H_1 \le \cdots \le H_L \le H_F</span>. Here,
-<span class="math inline">H_F</span> is the endpoint for the
-maximum-<span class="math inline">N</span> final analysis and for every
-futility prediction. All participants have planned outcome collection
-through <span class="math inline">H_F</span> from enrollment, including
-participants recruited before the endpoint changes.
-<code>final_horizon</code> therefore specifies both the eventual
-endpoint and collection duration; no separate collection-horizon
-argument is needed.</p>
+<p>Let <span class="math inline">L</span> be the number of planned
+interim analyses, indexed by <span class="math inline">\ell=1,\ldots,L</span>. Their enrollment sizes are
+<span class="math inline">n_1 &lt; \cdots &lt; n_L &lt; N_{\max}</span>,
+with success endpoint times <span class="math inline">H_1 \le \cdots \le
+H_L \le H_F</span>. Here, <span class="math inline">H_F</span> is the
+endpoint for the maximum-<span class="math inline">N</span> final
+analysis and for every futility prediction. All participants have
+planned outcome collection through <span class="math inline">H_F</span>
+from enrollment, including participants recruited before the endpoint
+changes. <code>final_horizon</code> therefore specifies both the
+eventual endpoint and collection duration; no separate
+collection-horizon argument is needed.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -262,10 +263,10 @@ independently imputed Bernoulli outcomes at different horizons are not
 used.</p>
 <p>Each completed cohort is analyzed using the prespecified
 <code>method</code>. A Bayesian analysis returns the posterior
-probability of its alternative; a frequentist analysis returns <span class="math inline">1-p</span> for the specified test. Write these
-scores as <span class="math inline">s^{\mathrm{now}}_{\ell m}</span> and
-<span class="math inline">s^{\max}_{\ell m}</span>. For <span class="math inline">c=</span> <code>prob_ha</code>, the predictive
-probabilities are</p>
+probability of its alternative; a frequentist analysis returns <span class="math inline">1-p</span> for the specified test. At interim look
+<span class="math inline">\ell</span>, write these scores as <span class="math inline">s^{\mathrm{now}}_{\ell m}</span> and <span class="math inline">s^{\max}_{\ell m}</span>, where <span class="math inline">m=1,\ldots,M</span> indexes the predictive
+completions. For <span class="math inline">c=</span>
+<code>prob_ha</code>, the predictive probabilities are</p>
 <p><span class="math display">
 \widehat P_\ell = \frac{1}{M}\sum_{m=1}^{M} I(s^{\mathrm{now}}_{\ell
 m}&gt;c),
@@ -273,6 +274,9 @@ m}&gt;c),
 \widehat P_{\max,\ell} = \frac{1}{M}\sum_{m=1}^{M} I(s^{\max}_{\ell
 m}&gt;c).
 </span></p>
+<p>Both probabilities use information available at look <span class="math inline">\ell</span>: <span class="math inline">\widehat
+P_\ell</span> estimates success for the enrolled cohort at <span class="math inline">H_\ell</span>, while <span class="math inline">\widehat P_{\max,\ell}</span> estimates success for
+the maximum cohort at <span class="math inline">H_F</span>.</p>
 <p><code>prior_surv</code> supplies the predictive hazard priors. For
 <code>method = "bayes-surv"</code>, each completed-data analysis forms a
 fresh posterior using <code>prior_surv_final</code> and the completed

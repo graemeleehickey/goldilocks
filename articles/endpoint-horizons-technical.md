@@ -21,14 +21,15 @@ cover the underlying fixed-horizon methods.
 
 ## Design specification
 
-Let the interim enrollment sizes be n_1 \< \cdots \< n_L \< N\_{\max},
-with success endpoint times H_1 \le \cdots \le H_L \le H_F. Here, H_F is
-the endpoint for the maximum-N final analysis and for every futility
-prediction. All participants have planned outcome collection through H_F
-from enrollment, including participants recruited before the endpoint
-changes. `final_horizon` therefore specifies both the eventual endpoint
-and collection duration; no separate collection-horizon argument is
-needed.
+Let L be the number of planned interim analyses, indexed by
+\ell=1,\ldots,L. Their enrollment sizes are n_1 \< \cdots \< n_L \<
+N\_{\max}, with success endpoint times H_1 \le \cdots \le H_L \le H_F.
+Here, H_F is the endpoint for the maximum-N final analysis and for every
+futility prediction. All participants have planned outcome collection
+through H_F from enrollment, including participants recruited before the
+endpoint changes. `final_horizon` therefore specifies both the eventual
+endpoint and collection duration; no separate collection-horizon
+argument is needed.
 
 | Quantity | R argument | Interpretation |
 |:---|:---|:---|
@@ -157,13 +158,18 @@ used.
 
 Each completed cohort is analyzed using the prespecified `method`. A
 Bayesian analysis returns the posterior probability of its alternative;
-a frequentist analysis returns 1-p for the specified test. Write these
-scores as s^{\mathrm{now}}\_{\ell m} and s^{\max}\_{\ell m}. For c=
-`prob_ha`, the predictive probabilities are
+a frequentist analysis returns 1-p for the specified test. At interim
+look \ell, write these scores as s^{\mathrm{now}}\_{\ell m} and
+s^{\max}\_{\ell m}, where m=1,\ldots,M indexes the predictive
+completions. For c= `prob_ha`, the predictive probabilities are
 
 \widehat P\_\ell = \frac{1}{M}\sum\_{m=1}^{M} I(s^{\mathrm{now}}\_{\ell
 m}\>c), \qquad \widehat P\_{\max,\ell} = \frac{1}{M}\sum\_{m=1}^{M}
 I(s^{\max}\_{\ell m}\>c).
+
+Both probabilities use information available at look \ell: \widehat
+P\_\ell estimates success for the enrolled cohort at H\_\ell, while
+\widehat P\_{\max,\ell} estimates success for the maximum cohort at H_F.
 
 `prior_surv` supplies the predictive hazard priors. For
 `method = "bayes-surv"`, each completed-data analysis forms a fresh
