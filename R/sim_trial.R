@@ -136,7 +136,9 @@
 #'   `interim_look = NULL`), then `Sn` is not used in the simulations or
 #'   analysis. Supply either one value, which is repeated at every interim look,
 #'   or exactly one value per `interim_look`. Other lengths are rejected rather
-#'   than recycled. The default is `0.9`.
+#'   than recycled. The default is `0.9`. `Sn = 1` requires `Qn = 1` and
+#'   disables both success-stopping rules. To allow immediate success without
+#'   an expected-success accrual stop, set `Sn` equal to `Qn` below `1`.
 #' @param Qn A numeric vector of probabilities in `[0, 1]`. Each value is the
 #'   upper predictive-probability threshold for declaring immediate trial
 #'   success at the \eqn{i}-th look. If there are no interim looks (i.e.
@@ -156,7 +158,7 @@
 #'   For `method = "bayes-surv"` with `empty_interval = "prior"`, this controls
 #'   interim prediction only; the final analysis uses `N_mcmc` posterior draws.
 #' @param N_mcmc A positive integer giving the number of posterior draws used for Bayesian survival analyses and Bayesian binomial analyses with `bin_method = "mc"`. The default is `1000`. Ignored for all other analyses, including `bin_method = "normal"` and `"quadrature"` with `method = "bayes-bin"`; `NULL` is allowed when ignored.
-#'   For the final application of `method = "bayes-surv"` with `empty_interval = "prior"`, use substantially more than the default: `50000` draws is a starting point, with a larger prespecified budget (for example, `500000`) near the success threshold. Assess Monte Carlo uncertainty relative to `prob_ha`; no fixed count guarantees a stable decision arbitrarily close to the threshold. These are independent Gamma posterior draws, despite the argument name. This setting also controls posterior draws within interim predictions, so increasing it increases interim computation; there is no separate final-only draw argument. Small counts in examples are illustrative, and operating characteristics should be assessed using the intended analysis settings.
+#'   Choose the draw count by assessing Monte Carlo precision and computing time for the intended design; there is no generally recommended count. This setting also controls posterior draws within every interim predictive completion, so increasing it can be costly; there is no separate final-only draw argument. Compare results at feasible draw counts during design evaluation, particularly for decisions near `prob_ha`, and assess operating characteristics using the intended settings. Bayesian survival analyses use independent Gamma posterior draws, despite the argument name.
 #' @param mc_conf_level A single numeric probability strictly between `0.5` and
 #'   `1`, giving the confidence level for one-sided exact binomial bounds
 #'   reported as diagnostics of finite Monte Carlo uncertainty. The bounds do

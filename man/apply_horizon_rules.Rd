@@ -21,7 +21,7 @@ apply_horizon_rules(
 
 \item{Fn}{Futility threshold: one probability repeated at every interim or one per scheduled look. \code{NULL} or zero disables futility; the default is \code{0.05}.}
 
-\item{Sn}{Expected-success threshold: one probability repeated at every interim or one per scheduled look. The default is \code{0.9}; one disables expected-success stopping.}
+\item{Sn}{Expected-success threshold: one probability repeated at every interim or one per scheduled look. The default is \code{0.9}. \code{Sn = 1} requires \code{Qn = 1} and disables both success-stopping rules. To allow immediate success without an expected-success accrual stop, set \code{Sn} equal to \code{Qn} below \code{1}.}
 
 \item{Qn}{Immediate-success threshold: one probability repeated at every interim or one per scheduled look. It must be at least \code{Sn} at every look. The default, one, disables immediate-success stopping.}
 

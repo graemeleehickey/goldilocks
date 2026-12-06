@@ -31,7 +31,9 @@ expected success. If there are no interim looks (i.e.
 \code{interim_look = NULL}), then \code{Sn} is not used in the simulations or
 analysis. Supply either one value, which is repeated at every interim look,
 or exactly one value per \code{interim_look}. Other lengths are rejected rather
-than recycled. The default is \code{0.9}.}
+than recycled. The default is \code{0.9}. \code{Sn = 1} requires \code{Qn = 1} and
+disables both success-stopping rules. To allow immediate success without
+an expected-success accrual stop, set \code{Sn} equal to \code{Qn} below \code{1}.}
 
 \item{Qn}{A numeric vector of probabilities in \verb{[0, 1]}. Each value is the
 upper predictive-probability threshold for declaring immediate trial
