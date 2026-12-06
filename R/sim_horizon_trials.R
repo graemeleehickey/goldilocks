@@ -7,7 +7,7 @@
 #'
 #' Looks with `Fn = 0`, `Sn = 1`, and `Qn = 1` are skipped before predictive calculations and omitted from the returned trace. If every interim look is skipped, `ppp_success` is `NA`, and the trial proceeds to its maximum-sample final analysis.
 #'
-#' Later interim calculations are skipped after a stop. The selected cohort's final analysis and the maximum-\eqn{N} final analysis are retained, including the counterfactual futility comparison. For the same seed, set of horizons, and other simulation settings, results agree with [sim_horizon_paths()] followed by [apply_horizon_rules()]. Event-time imputation, dropout interpretation, horizon-specific analysis settings, and the endpoint lock after a stop are described in [sim_horizon_paths()].
+#' Later interim calculations are skipped after a stop. The selected cohort's final analysis and the maximum-\eqn{N} final analysis are retained, including the counterfactual futility comparison. For the same seed, set of horizons, and other simulation settings, results agree with [sim_horizon_paths()] followed by [apply_horizon_rules()]. Predictive imputation, dropout interpretation, horizon-specific analysis settings, and the endpoint lock after a stop are described in [sim_horizon_paths()].
 #' @return A simulation result as described in [apply_horizon_rules()]. The `calculation_failures` component additionally records failed simulation stages. The complete trial paths are not retained.
 #' @export
 #' @examples
@@ -54,7 +54,8 @@ sim_horizon_trials <- function(
   Sn = 0.9,
   Qn = 1,
   prob_ha = 0.95,
-  return_trace = FALSE
+  return_trace = FALSE,
+  binary_imputation = NULL
 ) {
   Call <- match.call()
   if (is.function(Call[[1L]])) {

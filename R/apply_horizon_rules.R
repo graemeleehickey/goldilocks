@@ -77,7 +77,7 @@ validate_horizon_paths <- function(paths) {
     )
   }
   args <- attr(paths, "arguments", exact = TRUE)
-  required <- names(formals(sim_horizon_paths))
+  required <- setdiff(names(formals(sim_horizon_paths)), "binary_imputation")
   if (identical(paths$schema_version, 1L)) {
     required <- c(
       setdiff(required, "endpoint_schedule"),

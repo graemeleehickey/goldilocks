@@ -21,6 +21,10 @@ validate_endpoint_schedule <- function(endpoint_schedule, args) {
 }
 
 validate_horizon_arguments <- function(args) {
+  # Saved horizon paths created before this option used event-time imputation.
+  if (!"binary_imputation" %in% names(args)) {
+    args$binary_imputation <- "event-time"
+  }
   if ("endpoint_schedule" %in% names(args)) {
     schedule <- args$endpoint_schedule
     if (
@@ -74,7 +78,6 @@ validate_horizon_arguments <- function(args) {
     c("prior", "propagate", "error")
   )
   args$end_of_study <- args$followup_horizon
-  args$binary_imputation <- "event-time"
   args$rmst_tau <- args$final_horizon
   args <- validate_path_arguments(args)
 
@@ -133,7 +136,6 @@ validate_horizon_arguments <- function(args) {
 horizon_analysis_config <- function(args, horizon) {
   config <- args
   config$single_arm <- is.null(args$hazard_control)
-  config$binary_imputation <- "event-time"
   config$end_of_study <- horizon
   cutpoints <- args$cutpoints[args$cutpoints < horizon]
   config["cutpoints"] <- list(if (length(cutpoints)) cutpoints else NULL)

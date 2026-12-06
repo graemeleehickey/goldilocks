@@ -77,11 +77,17 @@
 #'   Symmetry and posterior mean-variance checks issue one combined warning per simulation run if they detect an inaccurate two-arm quadrature probability, using an absolute tolerance of `1e-6`. Affected results retain a `quadrature_diagnostics` attribute with counts of flagged calculations. The checks do not change probabilities, stopping decisions, or trial inclusion; absence of a warning does not establish numerical accuracy.
 #' @param binary_imputation A single character string selecting the predictive
 #'   imputation approach for `method = "bayes-bin"`, `method = "riskdiff-wald"`,
-#'   or `method = "riskdiff-fm"`. `"event-time"` (the default) draws a
-#'   conditional piecewise-exponential event time and reduces it to event status
-#'   at `end_of_study`. `"bernoulli"` draws the endpoint status directly from
-#'   its conditional event probability. This argument is ignored for
-#'   time-to-event analysis methods.
+#'   or `method = "riskdiff-fm"`. The default `NULL` selects `"bernoulli"` for
+#'   these binary methods, drawing endpoint status directly from its conditional
+#'   event probability. Explicitly selecting `"event-time"` draws a conditional
+#'   piecewise-exponential event time and reduces it to event status at the
+#'   selected endpoint. Both choices use the same predictive hazard model.
+#'   Bernoulli imputation is recommended for binary analyses: it gives the same
+#'   predictive distribution of endpoint indicators without drawing event times
+#'   that the completed-data analysis discards. Explicit event-time imputation
+#'   remains available when reproducing earlier simulations.
+#'   Time-to-event analysis methods always use event-time imputation and ignore
+#'   this choice. Saved analysis settings record the resolved imputation method.
 #' @param alternative A single character string specifying the alternative
 #'   hypothesis. It must be one of `"greater"` (the default), `"less"`, or
 #'   `"two.sided"`. One-sided alternatives (`"greater"` and `"less"`) are
@@ -612,7 +618,7 @@ sim_trial <- function(
   method = "logrank",
   imputed_final = FALSE,
   return_trace = FALSE,
-  binary_imputation = c("event-time", "bernoulli"),
+  binary_imputation = NULL,
   prior_surv_final = prior_surv,
   generation_cutpoints = cutpoints,
   Qn = 1,
@@ -699,7 +705,7 @@ sim_trial <- function(
   )
   rownames(prior_design) <- NULL
   empty_interval <- match.arg(empty_interval)
-  binary_imputation <- match.arg(binary_imputation)
+  binary_imputation <- normalize_binary_imputation(binary_imputation, method)
   Arguments$empty_interval <- empty_interval
   Arguments$binary_imputation <- binary_imputation
   validate_logical_scalar(return_trace, "return_trace")

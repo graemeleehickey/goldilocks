@@ -87,11 +87,7 @@ variance is then calculated from event risks constrained to differ by 0.05.
 
 ## Pending and missing endpoint outcomes
 
-At an interim look, each pending endpoint is completed from the
-piecewise-exponential predictive model before the selected risk-difference test
-is applied. `binary_imputation = "event-time"` samples a conditional event time;
-`binary_imputation = "bernoulli"` samples the equivalent fixed-time status
-directly.
+At an interim look, each pending endpoint is completed from the piecewise-exponential predictive model before the selected risk-difference test is applied. Leaving `binary_imputation` unspecified selects `"bernoulli"`, which draws the fixed-time status directly. This is recommended for binary analyses because only endpoint indicators enter the test. Explicitly selecting `binary_imputation = "event-time"` samples a conditional event time and converts it to the same binary endpoint; this remains available for reproducing earlier simulations.
 
 At the final analysis, subjects lost before complete endpoint ascertainment are
 excluded when `imputed_final = FALSE`. With `imputed_final = TRUE`, the package

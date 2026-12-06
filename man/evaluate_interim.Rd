@@ -26,7 +26,7 @@ evaluate_interim(
   mc_conf_level = 0.95,
   empty_interval = c("prior", "propagate", "error"),
   method = "logrank",
-  binary_imputation = c("event-time", "bernoulli"),
+  binary_imputation = NULL,
   seed = NULL,
   Qn = 1,
   rmst_tau = end_of_study,
@@ -196,11 +196,17 @@ warning. The default is \code{"logrank"}. See Details.}
 
 \item{binary_imputation}{A single character string selecting the predictive
 imputation approach for \code{method = "bayes-bin"}, \code{method = "riskdiff-wald"},
-or \code{method = "riskdiff-fm"}. \code{"event-time"} (the default) draws a
-conditional piecewise-exponential event time and reduces it to event status
-at \code{end_of_study}. \code{"bernoulli"} draws the endpoint status directly from
-its conditional event probability. This argument is ignored for
-time-to-event analysis methods.}
+or \code{method = "riskdiff-fm"}. The default \code{NULL} selects \code{"bernoulli"} for
+these binary methods, drawing endpoint status directly from its conditional
+event probability. Explicitly selecting \code{"event-time"} draws a conditional
+piecewise-exponential event time and reduces it to event status at the
+selected endpoint. Both choices use the same predictive hazard model.
+Bernoulli imputation is recommended for binary analyses: it gives the same
+predictive distribution of endpoint indicators without drawing event times
+that the completed-data analysis discards. Explicit event-time imputation
+remains available when reproducing earlier simulations.
+Time-to-event analysis methods always use event-time imputation and ignore
+this choice. Saved analysis settings record the resolved imputation method.}
 
 \item{seed}{\code{NULL} (the default), or a single non-negative integer used for
 the predictive Monte Carlo calculation. A supplied seed makes the result

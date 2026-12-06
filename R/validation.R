@@ -958,6 +958,16 @@ normalize_analysis_method <- function(method) {
   method
 }
 
+# Choose the imputation default from the completed-data analysis method.
+normalize_binary_imputation <- function(binary_imputation, method) {
+  binary_method <- method %in% c("bayes-bin", "riskdiff-wald", "riskdiff-fm")
+  if (is.null(binary_imputation)) {
+    return(if (binary_method) "bernoulli" else "event-time")
+  }
+  selected <- match.arg(binary_imputation, c("event-time", "bernoulli"))
+  if (binary_method) selected else "event-time"
+}
+
 #' @title Validate analysis-method configuration
 #'
 #' @description Checks the mutually compatible analysis settings shared by trial

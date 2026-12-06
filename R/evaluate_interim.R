@@ -160,7 +160,7 @@ evaluate_interim <- function(
   mc_conf_level = 0.95,
   empty_interval = c("prior", "propagate", "error"),
   method = "logrank",
-  binary_imputation = c("event-time", "bernoulli"),
+  binary_imputation = NULL,
   seed = NULL,
   Qn = 1,
   rmst_tau = end_of_study,
@@ -170,7 +170,7 @@ evaluate_interim <- function(
   caller_rng_kind <- RNGkind()
   method <- normalize_analysis_method(method)
   empty_interval <- match.arg(empty_interval)
-  binary_imputation <- match.arg(binary_imputation)
+  binary_imputation <- normalize_binary_imputation(binary_imputation, method)
 
   validate_positive_integer_scalar(look, "look")
   validate_positive_integer_scalar(N_total, "N_total")

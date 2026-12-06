@@ -39,7 +39,8 @@ sim_horizon_trials(
   Sn = 0.9,
   Qn = 1,
   prob_ha = 0.95,
-  return_trace = FALSE
+  return_trace = FALSE,
+  binary_imputation = NULL
 )
 }
 \arguments{
@@ -213,6 +214,20 @@ the posterior probability of the alternative; for frequentist methods it is
 compared with \code{1 - P}. The default is \code{0.95}.}
 
 \item{return_trace}{Logical; whether to include a \code{traces} data frame containing the reached interim decisions in the returned list. Defaults to \code{FALSE}.}
+
+\item{binary_imputation}{A single character string selecting the predictive
+imputation approach for \code{method = "bayes-bin"}, \code{method = "riskdiff-wald"},
+or \code{method = "riskdiff-fm"}. The default \code{NULL} selects \code{"bernoulli"} for
+these binary methods, drawing endpoint status directly from its conditional
+event probability. Explicitly selecting \code{"event-time"} draws a conditional
+piecewise-exponential event time and reduces it to event status at the
+selected endpoint. Both choices use the same predictive hazard model.
+Bernoulli imputation is recommended for binary analyses: it gives the same
+predictive distribution of endpoint indicators without drawing event times
+that the completed-data analysis discards. Explicit event-time imputation
+remains available when reproducing earlier simulations.
+Time-to-event analysis methods always use event-time imputation and ignore
+this choice. Saved analysis settings record the resolved imputation method.}
 }
 \value{
 A simulation result as described in \code{\link[=apply_horizon_rules]{apply_horizon_rules()}}. The \code{calculation_failures} component additionally records failed simulation stages. The complete trial paths are not retained.
@@ -225,7 +240,7 @@ At a 12-month look with an eventual 18-month final endpoint, success imputation 
 
 Looks with \code{Fn = 0}, \code{Sn = 1}, and \code{Qn = 1} are skipped before predictive calculations and omitted from the returned trace. If every interim look is skipped, \code{ppp_success} is \code{NA}, and the trial proceeds to its maximum-sample final analysis.
 
-Later interim calculations are skipped after a stop. The selected cohort's final analysis and the maximum-\eqn{N} final analysis are retained, including the counterfactual futility comparison. For the same seed, set of horizons, and other simulation settings, results agree with \code{\link[=sim_horizon_paths]{sim_horizon_paths()}} followed by \code{\link[=apply_horizon_rules]{apply_horizon_rules()}}. Event-time imputation, dropout interpretation, horizon-specific analysis settings, and the endpoint lock after a stop are described in \code{\link[=sim_horizon_paths]{sim_horizon_paths()}}.
+Later interim calculations are skipped after a stop. The selected cohort's final analysis and the maximum-\eqn{N} final analysis are retained, including the counterfactual futility comparison. For the same seed, set of horizons, and other simulation settings, results agree with \code{\link[=sim_horizon_paths]{sim_horizon_paths()}} followed by \code{\link[=apply_horizon_rules]{apply_horizon_rules()}}. Predictive imputation, dropout interpretation, horizon-specific analysis settings, and the endpoint lock after a stop are described in \code{\link[=sim_horizon_paths]{sim_horizon_paths()}}.
 }
 \examples{
 schedule <- data.frame(N = c(20, 40), horizon = c(12, 18))

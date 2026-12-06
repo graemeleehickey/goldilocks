@@ -355,7 +355,7 @@ decision_table <- dplyr::select(
 knitr::kable(decision_table, digits = 3, row.names = FALSE)
 ```
 
-`Month` is calendar time since first enrollment; `Endpoint` is the success endpoint measured in months of participant follow-up. `P_stop` is the predictive probability of success if enrollment stops now and the enrolled participants are followed to that endpoint. `P_max` is the predictive probability of success if enrollment continues to $N=500$, with an 18-month endpoint. A low `P_max` supports stopping for futility. At $N=400$, it equals the futility threshold of 0.05; stopping requires a value strictly below that threshold, so this trial continues to maximum enrollment.
+`Month` is calendar time since first enrollment; `Endpoint` is the success endpoint measured in months of participant follow-up. `P_stop` is the predictive probability of success if enrollment stops now and the enrolled participants are followed to that endpoint. `P_max` is the predictive probability of success if enrollment continues to $N=500$, with an 18-month endpoint. A low `P_max` supports stopping for futility. At $N=400$, it remains above the futility threshold of 0.05, so this trial continues to maximum enrollment.
 
 Next, inspect the data used to fit the two predictive models at $N=300$. The success model predicts the 12-month result in the 300 enrolled participants; the futility model predicts the 18-month result after enrollment of 500 participants. Both models are fitted using only follow-up already observed at this interim, at calendar month `r round(trial_history$calendar_time[trial_history$planned_N == 300], 1)`.
 

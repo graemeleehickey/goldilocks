@@ -144,7 +144,7 @@ sim_trials <- function(
   ncores = 1L,
   backend = c("auto", "fork", "psock", "sequential"),
   seed = NULL,
-  binary_imputation = c("event-time", "bernoulli"),
+  binary_imputation = NULL,
   prior_surv_final = prior_surv,
   generation_cutpoints = cutpoints,
   Qn = 1,
@@ -155,7 +155,7 @@ sim_trials <- function(
   method <- normalize_analysis_method(method)
   Arguments$method <- method
   empty_interval <- match.arg(empty_interval)
-  binary_imputation <- match.arg(binary_imputation)
+  binary_imputation <- normalize_binary_imputation(binary_imputation, method)
   backend <- match.arg(backend)
   Arguments$empty_interval <- empty_interval
   Arguments$binary_imputation <- binary_imputation

@@ -34,7 +34,8 @@ sim_horizon_paths(
   backend = c("auto", "fork", "psock", "sequential"),
   seed = NULL,
   prior_surv_final = prior_surv,
-  generation_cutpoints = cutpoints
+  generation_cutpoints = cutpoints,
+  binary_imputation = NULL
 )
 }
 \arguments{
@@ -195,6 +196,20 @@ piecewise-exponential model used to generate event times.
 \code{hazard_treatment} and \code{hazard_control} must each have one value per
 resulting interval. Defaults to \code{cutpoints}, preserving the historical
 behavior in which generation and analysis used one partition.}
+
+\item{binary_imputation}{A single character string selecting the predictive
+imputation approach for \code{method = "bayes-bin"}, \code{method = "riskdiff-wald"},
+or \code{method = "riskdiff-fm"}. The default \code{NULL} selects \code{"bernoulli"} for
+these binary methods, drawing endpoint status directly from its conditional
+event probability. Explicitly selecting \code{"event-time"} draws a conditional
+piecewise-exponential event time and reduces it to event status at the
+selected endpoint. Both choices use the same predictive hazard model.
+Bernoulli imputation is recommended for binary analyses: it gives the same
+predictive distribution of endpoint indicators without drawing event times
+that the completed-data analysis discards. Explicit event-time imputation
+remains available when reproducing earlier simulations.
+Time-to-event analysis methods always use event-time imputation and ignore
+this choice. Saved analysis settings record the resolved imputation method.}
 }
 \value{
 A \code{goldilocks_horizon_paths} object with \code{trials}, a calculation-level \code{failures} table including \code{horizon}, \code{schema_version}, and \code{call}. Each trial retains per-look evidence for each horizon and final analyses for each cohort and horizon. Separate posterior diagnostics record the event counts, exposure, and Gamma updates used at each data cut. Attributes retain evaluated arguments, horizon-specific priors, enrollment design, and random-number and computation settings. Save and restore paths with \code{\link[=saveRDS]{saveRDS()}} and \code{\link[=readRDS]{readRDS()}}. Memory grows with trials, looks, horizons, and imputation count.
@@ -205,7 +220,7 @@ Generates one set of event and dropout histories per trial and evaluates every p
 \details{
 Success prediction at horizon H fits its predictive hazard model using only follow-up through H that is available at the look's calendar date. It imputes completed outcomes through H among currently enrolled participants. Futility prediction uses a separate model fitted to available follow-up through \code{final_horizon}, and predicts success at that horizon at maximum \eqn{N}. Follow-up after H cannot inform the success model, including when a hazard interval crosses H. When H equals \code{final_horizon}, the two predictions share a fitted predictive model.
 
-Event times are generated once through \code{final_horizon} and re-censored for each analysis. Predictive imputation uses event times; independently imputed binary outcomes at different horizons are not supported. When the success and futility endpoints differ, the two models make separate posterior and imputation draws. The first completed data set from each model is not the same future trial observed for different durations; draw numbers cannot be matched to estimate joint predictive outcomes.
+Event times are generated once through \code{final_horizon} and re-censored for each analysis. Predictive imputation defaults to direct Bernoulli endpoint indicators for binary analysis methods and event times for survival methods. Binary analyses can explicitly select \code{binary_imputation = "event-time"}; both choices use the same predictive hazard model. When the success and futility endpoints differ, the two models make separate posterior and imputation draws. The first completed data set from each model is not the same future trial observed for different durations; draw numbers cannot be matched to estimate joint predictive outcomes.
 
 The final analysis after an expected-success stop uses that look's endpoint, even if it fails. It never resumes the trial at a longer endpoint. Futility targets the maximum-\eqn{N} final analysis, rather than success at any remaining interim. Interim sample sizes must be less than \code{N_total}; maximum \eqn{N} is followed by final endpoint ascertainment.
 

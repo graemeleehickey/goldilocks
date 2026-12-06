@@ -100,9 +100,7 @@ the treatment event probability minus the control event probability.
 
 ## Choosing the binary imputation approach
 
-The default `binary_imputation = "event-time"` approach samples a future event time from the piecewise-exponential model, conditional on the subject remaining event-free through the available follow-up time \(T\). The sampled time is then converted to event or no event at the endpoint \(T^*\).
-
-With `binary_imputation = "bernoulli"`, the package skips the unused event time and calculates the endpoint probability directly:
+For binary analysis methods, leaving `binary_imputation` unspecified selects `"bernoulli"`. This is the recommended choice because the completed-data analysis uses only endpoint indicators. Conditional on a posterior hazard draw and remaining event-free through follow-up time \(T\), the package calculates the event probability by endpoint \(T^*\) directly:
 
 $$
 \begin{aligned}
@@ -113,12 +111,11 @@ p
 \end{aligned}
 $$
 
-It then draws \(X \sim \operatorname{Bernoulli}(p)\). For subjects who are not yet enrolled, \(T=0\). Observed events are not imputed. Each completed dataset still uses a sampled posterior hazard, so both approaches retain uncertainty in the predictive piecewise-exponential model.
+It then draws \(X \sim \operatorname{Bernoulli}(p)\). For subjects who are not yet enrolled, \(T=0\). Observed events are not imputed. Each completed dataset uses a sampled posterior hazard, retaining uncertainty in the predictive piecewise-exponential model.
 
-The two approaches imply the same endpoint distribution. Finite Monte Carlo
-estimates can nevertheless differ, so comparisons should use adequate numbers
-of trials and imputations. The following small comparison uses a common seed to
-make the numerical results reproducible:
+Explicitly selecting `binary_imputation = "event-time"` instead samples a conditional event time and converts it to event or no event at \(T^*\). This remains available for reproducing earlier simulations, but drawing the event time adds no information to the binary analysis. Survival analysis methods continue to use event-time imputation.
+
+The two approaches imply the same endpoint distribution. Finite Monte Carlo estimates can nevertheless differ, so comparisons should use adequate numbers of trials and imputations. The following small comparison uses a common seed to make the numerical results reproducible:
 
 ```{r compare_binary_imputation}
 compare_binary_imputation <- function(imputation) {

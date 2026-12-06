@@ -14,7 +14,7 @@
 #'
 #' @details Success prediction at horizon H fits its predictive hazard model using only follow-up through H that is available at the look's calendar date. It imputes completed outcomes through H among currently enrolled participants. Futility prediction uses a separate model fitted to available follow-up through `final_horizon`, and predicts success at that horizon at maximum \eqn{N}. Follow-up after H cannot inform the success model, including when a hazard interval crosses H. When H equals `final_horizon`, the two predictions share a fitted predictive model.
 #'
-#' Event times are generated once through `final_horizon` and re-censored for each analysis. Predictive imputation uses event times; independently imputed binary outcomes at different horizons are not supported. When the success and futility endpoints differ, the two models make separate posterior and imputation draws. The first completed data set from each model is not the same future trial observed for different durations; draw numbers cannot be matched to estimate joint predictive outcomes.
+#' Event times are generated once through `final_horizon` and re-censored for each analysis. Predictive imputation defaults to direct Bernoulli endpoint indicators for binary analysis methods and event times for survival methods. Binary analyses can explicitly select `binary_imputation = "event-time"`; both choices use the same predictive hazard model. When the success and futility endpoints differ, the two models make separate posterior and imputation draws. The first completed data set from each model is not the same future trial observed for different durations; draw numbers cannot be matched to estimate joint predictive outcomes.
 #'
 #' The final analysis after an expected-success stop uses that look's endpoint, even if it fails. It never resumes the trial at a longer endpoint. Futility targets the maximum-\eqn{N} final analysis, rather than success at any remaining interim. Interim sample sizes must be less than `N_total`; maximum \eqn{N} is followed by final endpoint ascertainment.
 #'
@@ -66,7 +66,8 @@ sim_horizon_paths <- function(
   backend = c("auto", "fork", "psock", "sequential"),
   seed = NULL,
   prior_surv_final = prior_surv,
-  generation_cutpoints = cutpoints
+  generation_cutpoints = cutpoints,
+  binary_imputation = NULL
 ) {
   Call <- match.call()
   if (is.function(Call[[1L]])) {

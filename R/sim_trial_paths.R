@@ -88,7 +88,7 @@ sim_trial_paths <- function(
   ncores = 1L,
   backend = c("auto", "fork", "psock", "sequential"),
   seed = NULL,
-  binary_imputation = c("event-time", "bernoulli"),
+  binary_imputation = NULL,
   prior_surv_final = prior_surv,
   generation_cutpoints = cutpoints,
   rmst_tau = end_of_study
@@ -99,7 +99,6 @@ sim_trial_paths <- function(
   args <- capture_arguments(sim_trial_paths, environment())
   args$backend <- match.arg(backend)
   args$empty_interval <- match.arg(empty_interval)
-  args$binary_imputation <- match.arg(binary_imputation)
   args <- validate_path_arguments(args)
   config <- args
   config$single_arm <- is.null(args$hazard_control)
@@ -224,6 +223,9 @@ sim_trial_paths <- function(
 # Validate fixed settings before workers or random-number generation begin.
 validate_path_arguments <- function(args) {
   args$method <- normalize_analysis_method(args$method)
+  args$binary_imputation <- normalize_binary_imputation(
+    args$binary_imputation, args$method
+  )
   for (name in c("N_total", "N_trials", "N_impute", "ncores")) {
     validate_positive_integer_scalar(args[[name]], name)
   }
