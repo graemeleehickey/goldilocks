@@ -131,11 +131,11 @@ success is assessed at 12 months.
 The completed-data analysis is Bayesian binary, comparing
 treatment-minus-control event risk against zero in the `"less"`
 direction. It uses independent Beta(1, 1) priors and numerical
-quadrature. The predictive Gamma model generates missing event times; it
-is distinct from this beta-binomial analysis. With no missing final
-endpoint outcomes, `prior_surv_final` does not enter the completed
-binary analysis, but it is specified explicitly alongside the other
-simulation settings.
+quadrature. The predictive Gamma model supplies the probabilities for
+imputing missing endpoint indicators; it is distinct from this
+beta-binomial analysis. With no missing final endpoint outcomes,
+`prior_surv_final` does not enter the completed binary analysis, but it
+is specified explicitly alongside the other simulation settings.
 
 ``` r
 
@@ -185,21 +185,26 @@ the operating-characteristic estimates. Changing `N_impute` changes the
 precision of the stopping calculation itself, so it should be specified
 when calibrating and validating the design.
 
-## Simulate all looks and both horizons
+## Simulate paths for schedule comparisons
 
-We first simulate complete trial paths. Both endpoint horizons are
-evaluated at every planned look, including combinations not used by the
-current schedule. This permits later comparisons of when to switch
-endpoints without repeating model fitting or imputation.
-
+By default,
 [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
-derives the look sizes from `endpoint_schedule$N` and saves
-`sort(unique(c(endpoint_schedule$horizon, final_horizon)))` at every
-look. Here, that gives months 12 and 18, supporting either a switch at
-N=300 or a switch at N=400. Including `final_horizon` also ensures
-18-month predictions are available if all interims use 12 months.
-Outcome collection runs through `final_horizon = 18` for every
-participant from enrollment.
+evaluates current-cohort success only at the endpoint scheduled for each
+look. It also evaluates maximum-cohort success at 18 months for futility
+and retains the final analyses needed to compare stopping thresholds.
+Thus, the first three looks need 12-month current-cohort success and
+18-month maximum-cohort success; the fourth needs both at 18 months. No
+separate 18-month current-cohort success calculation is needed at the
+earlier looks.
+
+This example also compares switching endpoints at N=300 versus N=400. We
+therefore explicitly select `horizon_scope = "all"` below, evaluating
+both horizons at every planned look. The extra calculations allow
+different schedules to be applied without repeating model fitting or
+imputation. For a fixed schedule, omit this option to use the more
+economical default, `horizon_scope = "scheduled"`. Outcome collection
+runs through `final_horizon = 18` for every participant from enrollment
+in either case.
 
 ``` r
 
@@ -213,13 +218,14 @@ alternative_args <- c(fixed_design, list(
 ))
 
 paths <- list(
-  null = do.call(sim_horizon_paths, null_args),
-  alternative = do.call(sim_horizon_paths, alternative_args)
+  null = do.call(sim_horizon_paths, c(null_args, list(horizon_scope = "all"))),
+  alternative = do.call(sim_horizon_paths, c(alternative_args, list(horizon_scope = "all")))
 )
 paths$alternative
 #> Goldilocks endpoint-horizon paths
 #> 500 trials; 4 interim looks; horizons: 12, 18 
 #> Maximum N: 500 ; final endpoint: 18 
+#> Horizon calculations: all 
 #> Failed calculations: 0 
 #> Memory: 42.5 Mb
 ```
@@ -276,8 +282,8 @@ knitr::kable(operating[c(
 
 | Scenario    | Trials used | Success | MC lower | MC upper | Mean N |
 |:------------|------------:|--------:|---------:|---------:|-------:|
-| null        |         500 |   0.036 |    0.023 |    0.056 |  341.2 |
-| alternative |         500 |   0.558 |    0.514 |    0.601 |  403.4 |
+| null        |         500 |   0.036 |    0.023 |    0.056 |  340.8 |
+| alternative |         500 |   0.556 |    0.512 |    0.599 |  404.8 |
 
 The limits are 95% Monte Carlo intervals, describing uncertainty from a
 finite number of trial replicates. They are not clinical confidence
@@ -313,8 +319,8 @@ knitr::kable(operating[c(
 
 | Scenario | Futility | Futility and max-N success | MC lower | MC upper | Missing comparisons |
 |:---|---:|---:|---:|---:|---:|
-| null | 0.714 | 0.000 | 0.000 | 0.008 | 0 |
-| alternative | 0.154 | 0.024 | 0.014 | 0.041 | 0 |
+| null | 0.722 | 0.000 | 0.000 | 0.008 | 0 |
+| alternative | 0.146 | 0.026 | 0.015 | 0.044 | 0 |
 
 For example, if 200 of 1,000 trials stopped for futility and 40 of those
 would have succeeded at maximum N, the two reported probabilities would
@@ -426,9 +432,9 @@ knitr::kable(endpoint_summary, digits = 3, row.names = FALSE, col.names = c(
 
 | Outcome                              | Trials | Probability | MC lower | MC upper |
 |:-------------------------------------|-------:|------------:|---------:|---------:|
-| Success at 12 months: true benefit   |     86 |       0.172 |    0.140 |    0.208 |
-| Success at 18 months: false positive |      6 |       0.012 |    0.004 |    0.026 |
-| Success at either endpoint           |     92 |       0.184 |    0.151 |    0.221 |
+| Success at 12 months: true benefit   |     81 |       0.162 |    0.131 |    0.197 |
+| Success at 18 months: false positive |      7 |       0.014 |    0.006 |    0.029 |
+| Success at either endpoint           |     88 |       0.176 |    0.144 |    0.212 |
 
 All three probabilities use the same denominator: 500 evaluable trials
 from 500 requested trials. There were 0 failed path calculations and 0
@@ -485,10 +491,10 @@ knitr::kable(decision_table, digits = 3, row.names = FALSE)
 
 |   N |  Month | Endpoint | P_stop | P_max | Decision |
 |----:|-------:|---------:|-------:|------:|:---------|
-| 100 | 11.820 |       12 |   0.00 |  0.23 | continue |
-| 200 | 22.258 |       12 |   0.01 |  0.10 | continue |
-| 300 | 31.316 |       12 |   0.01 |  0.30 | continue |
-| 400 | 39.159 |       18 |   0.02 |  0.07 | continue |
+| 100 | 11.820 |       12 |   0.00 |  0.29 | continue |
+| 200 | 22.258 |       12 |   0.01 |  0.16 | continue |
+| 300 | 31.316 |       12 |   0.00 |  0.31 | continue |
+| 400 | 39.159 |       18 |   0.01 |  0.05 | continue |
 
 `Month` is calendar time since first enrollment; `Endpoint` is the
 success endpoint measured in months of participant follow-up. `P_stop`
@@ -496,8 +502,9 @@ is the predictive probability of success if enrollment stops now and the
 enrolled participants are followed to that endpoint. `P_max` is the
 predictive probability of success if enrollment continues to N=500, with
 an 18-month endpoint. A low `P_max` supports stopping for futility. At
-N=400, it remains above the futility threshold of 0.05, so this trial
-continues to maximum enrollment.
+N=400, it equals the futility threshold of 0.05. Futility requires a
+value strictly below the threshold, so this trial continues to maximum
+enrollment.
 
 Next, inspect the data used to fit the two predictive models at N=300.
 The success model predicts the 12-month result in the 300 enrolled
@@ -601,10 +608,10 @@ knitr::kable(comparison[c(
 
 | Scenario    | Switch to 18 months | Success | Futility | Mean N |
 |:------------|:--------------------|--------:|---------:|-------:|
-| null        | N = 400             |   0.036 |    0.714 |  341.2 |
-| null        | N = 300             |   0.032 |    0.716 |  340.8 |
-| alternative | N = 400             |   0.558 |    0.154 |  403.4 |
-| alternative | N = 300             |   0.558 |    0.154 |  402.2 |
+| null        | N = 400             |   0.036 |    0.722 |  340.8 |
+| null        | N = 300             |   0.032 |    0.724 |  340.4 |
+| alternative | N = 400             |   0.556 |    0.146 |  404.8 |
+| alternative | N = 300             |   0.560 |    0.146 |  404.8 |
 
 The table describes each schedule separately. To assess the effect of
 switching earlier, we also need the **difference between schedules** and
@@ -675,12 +682,12 @@ knitr::kable(paired_summary, digits = 3, col.names = c(
 
 | Paired trials | Power difference (percentage points) | MCSE (percentage points) |
 |---:|---:|---:|
-| 500 | 0 | 0.566 |
+| 500 | 0.4 | 0.566 |
 
-In these simulations, 4 trials succeed only with the earlier switch and
-4 succeed only with the original switch. These counts cancel, giving an
-estimated power difference of 0 percentage points, but its MCSE is 0.57
-percentage points. The equal power estimates in the first table
+In these simulations, 5 trials succeed only with the earlier switch and
+3 succeed only with the original switch. These counts cancel, giving an
+estimated power difference of 0.4 percentage points, but its MCSE is
+0.57 percentage points. The equal power estimates in the first table
 therefore do not establish that the two schedules have equal power. More
 simulated trials would improve the precision of this comparison.
 
@@ -732,7 +739,9 @@ this binary analysis.
 
 When evaluating one fixed schedule,
 [`sim_horizon_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_trials.md)
-skips interim calculations after a terminal stop. The short run below
+calculates current-cohort success only at the scheduled endpoint,
+retains the required final-horizon futility prediction, and skips
+interim calculations after a terminal stop. The short run below
 reproduces the first three alternative-scenario trials from the
 complete-path calculation. It retains the same set of horizons,
 settings, and seed; only the number of requested trials is reduced.
@@ -782,11 +791,11 @@ knitr::kable(timing, format = "pipe", digits = 1, col.names = c(
 
 | Stopping reason       | Endpoint | Trials | Analysis ready | Decision |
 |:----------------------|---------:|-------:|---------------:|---------:|
-| `expected_success`    |       12 |     99 |           34.4 |     34.4 |
-| `expected_success`    |       18 |     61 |           58.0 |     58.0 |
-| `futility`            |       12 |     49 |           37.5 |     25.5 |
-| `futility`            |       18 |     28 |           58.0 |     40.1 |
-| `maximum_sample_size` |       18 |    263 |           67.8 |     67.8 |
+| `expected_success`    |       12 |    100 |           34.7 |     34.7 |
+| `expected_success`    |       18 |     58 |           58.1 |     58.1 |
+| `futility`            |       12 |     48 |           36.9 |     25.0 |
+| `futility`            |       18 |     25 |           57.9 |     40.0 |
+| `maximum_sample_size` |       18 |    269 |           67.8 |     67.8 |
 
 These are calendar months from first enrollment. For expected-success
 stops and maximum-enrollment trials, `decision_time` equals

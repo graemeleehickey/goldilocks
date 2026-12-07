@@ -500,29 +500,41 @@ derived as
 The final horizon is included even if every interim uses a shorter
 endpoint. There is no separate <code>interim_look</code> or
 <code>endpoint_horizons</code> argument in these functions.</p>
-<p>For the schedule <span class="math inline">(100,12), (200,12),
-(300,12), (400,18)</span>, <code><a href="../reference/sim_horizon_paths.html">sim_horizon_paths()</a></code> evaluates
-current-cohort success at both 12 and 18 months at each of the four
-looks. It also saves maximum-cohort futility predictions at <span class="math inline">H_F=18</span> and final analyses for each cohort and
-endpoint. <code><a href="../reference/apply_horizon_rules.html">apply_horizon_rules()</a></code> then selects one saved
-success endpoint per look. This permits comparison of a switch at <span class="math inline">N=300</span> with a switch at <span class="math inline">N=400</span> without new simulations. A candidate
-requiring an endpoint time absent from the original schedule and final
-horizon needs new paths.</p>
-<p>Saving the individual completed-data scores, rather than only a
-predictive probability at one <code>prob_ha</code>, also permits
-recalibration of that success threshold. Reuse can change the
-nondecreasing success-horizon schedule within the retained looks and
-horizons, and <code>Fn</code>, <code>Sn</code>, <code>Qn</code>, and
-<code>prob_ha</code>. The generating scenario, final horizon, dropout
-model, analysis method, priors, horizon-specific analysis settings,
-maximum sample size, look sizes, and Monte Carlo counts remain
+<p>The default, <code>horizon_scope = "scheduled"</code>, evaluates
+current-cohort success only at each look’s scheduled endpoint. For the
+schedule <span class="math inline">(100,12), (200,12), (300,12),
+(400,18)</span>, this means 12-month success at the first three looks
+and 18-month success at the fourth. Maximum-cohort futility predictions
+still use <span class="math inline">H_F=18</span> at every look. The
+saved final analyses use each cohort’s scheduled endpoint, plus the
+maximum cohort at <span class="math inline">H_F</span>. These
+calculations are sufficient to compare stopping thresholds with the
+schedule fixed; an extra 18-month current-cohort success analysis is
+unnecessary at the first three looks.</p>
+<p>Select <code>horizon_scope = "all"</code> to evaluate both success
+horizons at every look and retain final analyses for every
+cohort-horizon combination. This permits comparison of a switch at <span class="math inline">N=300</span> with a switch at <span class="math inline">N=400</span> without new simulations, at the cost of
+additional computation and storage. Applying a different schedule to
+paths generated with <code>"scheduled"</code> raises an error. A
+candidate requiring an endpoint time absent from the original schedule
+and final horizon also needs new paths.</p>
+<p>Saving individual completed-data scores permits recalibration of
+<code>Fn</code>, <code>Sn</code>, <code>Qn</code>, and
+<code>prob_ha</code> under either scope. With <code>"all"</code>, the
+nondecreasing success-horizon schedule can also change within the
+retained looks and horizons. The generating scenario, final horizon,
+dropout model, analysis method, priors, horizon-specific analysis
+settings, maximum sample size, look sizes, and Monte Carlo counts remain
 fixed.</p>
-<p>Direct simulation with <code><a href="../reference/sim_horizon_trials.html">sim_horizon_trials()</a></code> skips looks
+<p>Direct simulation with <code><a href="../reference/sim_horizon_trials.html">sim_horizon_trials()</a></code> evaluates
+current-cohort success only at the scheduled endpoint and skips looks
 after stopping. With the same seed, settings, and endpoint times, it
 agrees trial by trial with <code><a href="../reference/sim_horizon_paths.html">sim_horizon_paths()</a></code> followed by
-<code><a href="../reference/apply_horizon_rules.html">apply_horizon_rules()</a></code>. Removing an endpoint time changes
-the random-number sequence, so those two approaches may then give
-different individual trials while representing the same design.</p>
+<code><a href="../reference/apply_horizon_rules.html">apply_horizon_rules()</a></code>, using either scope. Shared
+calculations agree because their random draws are unaffected by skipping
+an unused cohort analysis. Removing an endpoint time changes the
+random-number sequence, so those two approaches may then give different
+individual trials while representing the same design.</p>
 </div>
 </div>
 <div class="section level2">

@@ -1,9 +1,12 @@
 # Simulate trials with a prespecified endpoint-horizon schedule
 
 Simulates only reached interim looks under a prespecified schedule,
-using separate success and futility prediction data cuts. Use
+evaluating current-cohort success only at the scheduled endpoint and
+maximum-cohort futility at the final endpoint. Use
 [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
-when comparing many schedules or stopping thresholds.
+to compare stopping thresholds, or
+[`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
+with `horizon_scope = "all"` to compare endpoint schedules.
 
 ## Usage
 
@@ -100,11 +103,8 @@ sim_horizon_trials(
   Data frame with exactly two numeric columns, `N` and `horizon`,
   containing every planned interim enrollment size in increasing order
   and a positive, nondecreasing endpoint horizon at each look. All
-  interim sizes must be less than `N_total`. The saved horizons are
-  derived as `sort(unique(c(endpoint_schedule$horizon, final_horizon)))`
-  and evaluated at every look, allowing subsequent comparison of
-  schedules using the same looks and endpoint times. Use a zero-row data
-  frame with numeric columns when there are no interims.
+  interim sizes must be less than `N_total`. Use a zero-row data frame
+  with numeric columns when there are no interims.
 
 - final_horizon:
 

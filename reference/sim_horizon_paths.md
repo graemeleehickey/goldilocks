@@ -1,10 +1,11 @@
 # Simulate complete trial paths for prespecified endpoint horizons
 
 Generates one set of event and dropout histories per trial and evaluates
-every planned interim at each supported endpoint horizon. The saved
-evidence can be reused by
+every planned interim at its scheduled success horizon, with futility
+prediction at the final horizon. The saved evidence can be reused by
 [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)
-to calibrate stopping thresholds and prespecified horizon schedules.
+to calibrate stopping thresholds. Set `horizon_scope = "all"` to compare
+different endpoint schedules as well.
 
 ## Usage
 
@@ -40,7 +41,8 @@ sim_horizon_paths(
   seed = NULL,
   prior_surv_final = prior_surv,
   generation_cutpoints = cutpoints,
-  binary_imputation = NULL
+  binary_imputation = NULL,
+  horizon_scope = c("scheduled", "all")
 )
 ```
 
@@ -96,11 +98,8 @@ sim_horizon_paths(
   Data frame with exactly two numeric columns, `N` and `horizon`,
   containing every planned interim enrollment size in increasing order
   and a positive, nondecreasing endpoint horizon at each look. All
-  interim sizes must be less than `N_total`. The saved horizons are
-  derived as `sort(unique(c(endpoint_schedule$horizon, final_horizon)))`
-  and evaluated at every look, allowing subsequent comparison of
-  schedules using the same looks and endpoint times. Use a zero-row data
-  frame with numeric columns when there are no interims.
+  interim sizes must be less than `N_total`. Use a zero-row data frame
+  with numeric columns when there are no interims.
 
 - final_horizon:
 
@@ -361,18 +360,31 @@ sim_horizon_paths(
   always use event-time imputation and ignore this choice. Saved
   analysis settings record the resolved imputation method.
 
+- horizon_scope:
+
+  Which success horizons to evaluate at each interim. The default,
+  `"scheduled"`, evaluates only that look's scheduled horizon and
+  retains the corresponding cohort's final analysis. This supports
+  comparisons of stopping thresholds with the schedule fixed. `"all"`
+  evaluates every distinct horizon in `endpoint_schedule` and
+  `final_horizon` at every look, retaining final analyses for all
+  cohort-horizon combinations. Use it when comparing different endpoint
+  schedules; it requires more computation and storage. Both choices
+  retain maximum-cohort futility predictions and the maximum-sample
+  final analysis at `final_horizon`.
+
 ## Value
 
 A `goldilocks_horizon_paths` object with `trials`, a calculation-level
 `failures` table including `horizon`, `schema_version`, and `call`. Each
-trial retains per-look evidence for each horizon and final analyses for
-each cohort and horizon. Separate posterior diagnostics record the event
-counts, exposure, and Gamma updates used at each data cut. Attributes
-retain evaluated arguments, horizon-specific priors, enrollment design,
-and random-number and computation settings. Save and restore paths with
-[`saveRDS()`](https://rdrr.io/r/base/readRDS.html) and
-[`readRDS()`](https://rdrr.io/r/base/readRDS.html). Memory grows with
-trials, looks, horizons, and imputation count.
+trial retains per-look evidence and cohort final analyses for the
+requested `horizon_scope`. Separate posterior diagnostics record the
+event counts, exposure, and Gamma updates used at each evaluated data
+cut. Attributes retain evaluated arguments, horizon-specific priors,
+enrollment design, and random-number and computation settings. Save and
+restore paths with [`saveRDS()`](https://rdrr.io/r/base/readRDS.html)
+and [`readRDS()`](https://rdrr.io/r/base/readRDS.html). Memory grows
+with trials, looks, evaluated horizons, and imputation count.
 
 ## Details
 
@@ -414,10 +426,13 @@ All other fixed design settings and analysis restrictions follow
 Explicit seeds preserve the caller's random-number state and reproduce
 results across supported computation methods. Use different explicit
 seeds for separate batches; trial identifiers start at 1 in each call.
-Changing the set of retained horizons changes the allocation of random
-numbers. Changing only a candidate schedule or thresholds does not.
-Select designs using one set of trial paths and assess the complete
-adaptive design using independent simulations.
+For the same seed, set of horizons, and other settings, shared
+calculations agree between `"scheduled"` and `"all"`. Changing the set
+of horizons changes the allocation of random numbers. Changing only a
+candidate schedule or thresholds does not. With `"scheduled"`, applying
+a different endpoint schedule raises an error; simulate with `"all"` to
+support that comparison. Select designs using one set of trial paths and
+assess the complete adaptive design using independent simulations.
 
 ## See also
 

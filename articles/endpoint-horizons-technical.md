@@ -333,36 +333,46 @@ horizon is included even if every interim uses a shorter endpoint. There
 is no separate `interim_look` or `endpoint_horizons` argument in these
 functions.
 
-For the schedule (100,12), (200,12), (300,12), (400,18),
-[`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
-evaluates current-cohort success at both 12 and 18 months at each of the
-four looks. It also saves maximum-cohort futility predictions at H_F=18
-and final analyses for each cohort and endpoint.
-[`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)
-then selects one saved success endpoint per look. This permits
-comparison of a switch at N=300 with a switch at N=400 without new
-simulations. A candidate requiring an endpoint time absent from the
-original schedule and final horizon needs new paths.
+The default, `horizon_scope = "scheduled"`, evaluates current-cohort
+success only at each look’s scheduled endpoint. For the schedule
+(100,12), (200,12), (300,12), (400,18), this means 12-month success at
+the first three looks and 18-month success at the fourth. Maximum-cohort
+futility predictions still use H_F=18 at every look. The saved final
+analyses use each cohort’s scheduled endpoint, plus the maximum cohort
+at H_F. These calculations are sufficient to compare stopping thresholds
+with the schedule fixed; an extra 18-month current-cohort success
+analysis is unnecessary at the first three looks.
 
-Saving the individual completed-data scores, rather than only a
-predictive probability at one `prob_ha`, also permits recalibration of
-that success threshold. Reuse can change the nondecreasing
-success-horizon schedule within the retained looks and horizons, and
-`Fn`, `Sn`, `Qn`, and `prob_ha`. The generating scenario, final horizon,
+Select `horizon_scope = "all"` to evaluate both success horizons at
+every look and retain final analyses for every cohort-horizon
+combination. This permits comparison of a switch at N=300 with a switch
+at N=400 without new simulations, at the cost of additional computation
+and storage. Applying a different schedule to paths generated with
+`"scheduled"` raises an error. A candidate requiring an endpoint time
+absent from the original schedule and final horizon also needs new
+paths.
+
+Saving individual completed-data scores permits recalibration of `Fn`,
+`Sn`, `Qn`, and `prob_ha` under either scope. With `"all"`, the
+nondecreasing success-horizon schedule can also change within the
+retained looks and horizons. The generating scenario, final horizon,
 dropout model, analysis method, priors, horizon-specific analysis
 settings, maximum sample size, look sizes, and Monte Carlo counts remain
 fixed.
 
 Direct simulation with
 [`sim_horizon_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_trials.md)
+evaluates current-cohort success only at the scheduled endpoint and
 skips looks after stopping. With the same seed, settings, and endpoint
 times, it agrees trial by trial with
 [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
 followed by
-[`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md).
-Removing an endpoint time changes the random-number sequence, so those
-two approaches may then give different individual trials while
-representing the same design.
+[`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md),
+using either scope. Shared calculations agree because their random draws
+are unaffected by skipping an unused cohort analysis. Removing an
+endpoint time changes the random-number sequence, so those two
+approaches may then give different individual trials while representing
+the same design.
 
 ## Interpreting the two futility measures
 

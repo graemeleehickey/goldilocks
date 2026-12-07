@@ -239,11 +239,12 @@ success is assessed at 12 months.</p>
 <p>The completed-data analysis is Bayesian binary, comparing
 treatment-minus-control event risk against zero in the
 <code>"less"</code> direction. It uses independent Beta(1, 1) priors and
-numerical quadrature. The predictive Gamma model generates missing event
-times; it is distinct from this beta-binomial analysis. With no missing
-final endpoint outcomes, <code>prior_surv_final</code> does not enter
-the completed binary analysis, but it is specified explicitly alongside
-the other simulation settings.</p>
+numerical quadrature. The predictive Gamma model supplies the
+probabilities for imputing missing endpoint indicators; it is distinct
+from this beta-binomial analysis. With no missing final endpoint
+outcomes, <code>prior_surv_final</code> does not enter the completed
+binary analysis, but it is specified explicitly alongside the other
+simulation settings.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fixed_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  hazard_control <span class="op">=</span> <span class="va">control_hazard</span>,</span>
@@ -291,20 +292,23 @@ calculation itself, so it should be specified when calibrating and
 validating the design.</p>
 </div>
 <div class="section level2">
-<h2 id="simulate-all-looks-and-both-horizons">Simulate all looks and both horizons<a class="anchor" aria-label="anchor" href="#simulate-all-looks-and-both-horizons"></a>
+<h2 id="simulate-paths-for-schedule-comparisons">Simulate paths for schedule comparisons<a class="anchor" aria-label="anchor" href="#simulate-paths-for-schedule-comparisons"></a>
 </h2>
-<p>We first simulate complete trial paths. Both endpoint horizons are
-evaluated at every planned look, including combinations not used by the
-current schedule. This permits later comparisons of when to switch
-endpoints without repeating model fitting or imputation.</p>
-<p><code><a href="../reference/sim_horizon_paths.html">sim_horizon_paths()</a></code> derives the look sizes from
-<code>endpoint_schedule$N</code> and saves
-<code>sort(unique(c(endpoint_schedule$horizon, final_horizon)))</code>
-at every look. Here, that gives months 12 and 18, supporting either a
-switch at <span class="math inline">N=300</span> or a switch at <span class="math inline">N=400</span>. Including <code>final_horizon</code>
-also ensures 18-month predictions are available if all interims use 12
-months. Outcome collection runs through <code>final_horizon = 18</code>
-for every participant from enrollment.</p>
+<p>By default, <code><a href="../reference/sim_horizon_paths.html">sim_horizon_paths()</a></code> evaluates current-cohort
+success only at the endpoint scheduled for each look. It also evaluates
+maximum-cohort success at 18 months for futility and retains the final
+analyses needed to compare stopping thresholds. Thus, the first three
+looks need 12-month current-cohort success and 18-month maximum-cohort
+success; the fourth needs both at 18 months. No separate 18-month
+current-cohort success calculation is needed at the earlier looks.</p>
+<p>This example also compares switching endpoints at <span class="math inline">N=300</span> versus <span class="math inline">N=400</span>. We therefore explicitly select
+<code>horizon_scope = "all"</code> below, evaluating both horizons at
+every planned look. The extra calculations allow different schedules to
+be applied without repeating model fitting or imputation. For a fixed
+schedule, omit this option to use the more economical default,
+<code>horizon_scope = "scheduled"</code>. Outcome collection runs
+through <code>final_horizon = 18</code> for every participant from
+enrollment in either case.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">null_args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fixed_design</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  hazard_treatment <span class="op">=</span> <span class="va">control_hazard</span>,</span>
@@ -316,13 +320,14 @@ for every participant from enrollment.</p>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="va">null_args</span><span class="op">)</span>,</span>
-<span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="va">alternative_args</span><span class="op">)</span></span>
+<span>  null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">null_args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>horizon_scope <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">alternative_args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>horizon_scope <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">paths</span><span class="op">$</span><span class="va">alternative</span></span>
 <span><span class="co">#&gt; Goldilocks endpoint-horizon paths</span></span>
 <span><span class="co">#&gt; 500 trials; 4 interim looks; horizons: 12, 18 </span></span>
 <span><span class="co">#&gt; Maximum N: 500 ; final endpoint: 18 </span></span>
+<span><span class="co">#&gt; Horizon calculations: all </span></span>
 <span><span class="co">#&gt; Failed calculations: 0 </span></span>
 <span><span class="co">#&gt; Memory: 42.5 Mb</span></span></code></pre></div>
 <p>Separate seeds generate independent null and alternative simulations.
@@ -383,15 +388,15 @@ design, which may establish success at either endpoint.</p>
 <td align="right">0.036</td>
 <td align="right">0.023</td>
 <td align="right">0.056</td>
-<td align="right">341.2</td>
+<td align="right">340.8</td>
 </tr>
 <tr class="even">
 <td align="left">alternative</td>
 <td align="right">500</td>
-<td align="right">0.558</td>
-<td align="right">0.514</td>
-<td align="right">0.601</td>
-<td align="right">403.4</td>
+<td align="right">0.556</td>
+<td align="right">0.512</td>
+<td align="right">0.599</td>
+<td align="right">404.8</td>
 </tr>
 </tbody>
 </table>
@@ -442,7 +447,7 @@ futility.</p>
 <tbody>
 <tr class="odd">
 <td align="left">null</td>
-<td align="right">0.714</td>
+<td align="right">0.722</td>
 <td align="right">0.000</td>
 <td align="right">0.000</td>
 <td align="right">0.008</td>
@@ -450,10 +455,10 @@ futility.</p>
 </tr>
 <tr class="even">
 <td align="left">alternative</td>
-<td align="right">0.154</td>
-<td align="right">0.024</td>
-<td align="right">0.014</td>
-<td align="right">0.041</td>
+<td align="right">0.146</td>
+<td align="right">0.026</td>
+<td align="right">0.015</td>
+<td align="right">0.044</td>
 <td align="right">0</td>
 </tr>
 </tbody>
@@ -593,24 +598,24 @@ both endpoints.</p>
 <tbody>
 <tr class="odd">
 <td align="left">Success at 12 months: true benefit</td>
-<td align="right">86</td>
-<td align="right">0.172</td>
-<td align="right">0.140</td>
-<td align="right">0.208</td>
+<td align="right">81</td>
+<td align="right">0.162</td>
+<td align="right">0.131</td>
+<td align="right">0.197</td>
 </tr>
 <tr class="even">
 <td align="left">Success at 18 months: false positive</td>
-<td align="right">6</td>
-<td align="right">0.012</td>
-<td align="right">0.004</td>
-<td align="right">0.026</td>
+<td align="right">7</td>
+<td align="right">0.014</td>
+<td align="right">0.006</td>
+<td align="right">0.029</td>
 </tr>
 <tr class="odd">
 <td align="left">Success at either endpoint</td>
-<td align="right">92</td>
-<td align="right">0.184</td>
-<td align="right">0.151</td>
-<td align="right">0.221</td>
+<td align="right">88</td>
+<td align="right">0.176</td>
+<td align="right">0.144</td>
+<td align="right">0.212</td>
 </tr>
 </tbody>
 </table>
@@ -675,7 +680,7 @@ calculations at <span class="math inline">N=300</span> and <span class="math inl
 <td align="right">11.820</td>
 <td align="right">12</td>
 <td align="right">0.00</td>
-<td align="right">0.23</td>
+<td align="right">0.29</td>
 <td align="left">continue</td>
 </tr>
 <tr class="even">
@@ -683,23 +688,23 @@ calculations at <span class="math inline">N=300</span> and <span class="math inl
 <td align="right">22.258</td>
 <td align="right">12</td>
 <td align="right">0.01</td>
-<td align="right">0.10</td>
+<td align="right">0.16</td>
 <td align="left">continue</td>
 </tr>
 <tr class="odd">
 <td align="right">300</td>
 <td align="right">31.316</td>
 <td align="right">12</td>
-<td align="right">0.01</td>
-<td align="right">0.30</td>
+<td align="right">0.00</td>
+<td align="right">0.31</td>
 <td align="left">continue</td>
 </tr>
 <tr class="even">
 <td align="right">400</td>
 <td align="right">39.159</td>
 <td align="right">18</td>
-<td align="right">0.02</td>
-<td align="right">0.07</td>
+<td align="right">0.01</td>
+<td align="right">0.05</td>
 <td align="left">continue</td>
 </tr>
 </tbody>
@@ -710,8 +715,9 @@ participant follow-up. <code>P_stop</code> is the predictive probability
 of success if enrollment stops now and the enrolled participants are
 followed to that endpoint. <code>P_max</code> is the predictive
 probability of success if enrollment continues to <span class="math inline">N=500</span>, with an 18-month endpoint. A low
-<code>P_max</code> supports stopping for futility. At <span class="math inline">N=400</span>, it remains above the futility
-threshold of 0.05, so this trial continues to maximum enrollment.</p>
+<code>P_max</code> supports stopping for futility. At <span class="math inline">N=400</span>, it equals the futility threshold of
+0.05. Futility requires a value strictly below the threshold, so this
+trial continues to maximum enrollment.</p>
 <p>Next, inspect the data used to fit the two predictive models at <span class="math inline">N=300</span>. The success model predicts the
 12-month result in the 300 enrolled participants; the futility model
 predicts the 18-month result after enrollment of 500 participants. Both
@@ -880,29 +886,29 @@ either schedule; no new trials need to be simulated.</p>
 <td align="left">null</td>
 <td align="left">N = 400</td>
 <td align="right">0.036</td>
-<td align="right">0.714</td>
-<td align="right">341.2</td>
+<td align="right">0.722</td>
+<td align="right">340.8</td>
 </tr>
 <tr class="even">
 <td align="left">null</td>
 <td align="left">N = 300</td>
 <td align="right">0.032</td>
-<td align="right">0.716</td>
-<td align="right">340.8</td>
+<td align="right">0.724</td>
+<td align="right">340.4</td>
 </tr>
 <tr class="odd">
 <td align="left">alternative</td>
 <td align="left">N = 400</td>
-<td align="right">0.558</td>
-<td align="right">0.154</td>
-<td align="right">403.4</td>
+<td align="right">0.556</td>
+<td align="right">0.146</td>
+<td align="right">404.8</td>
 </tr>
 <tr class="even">
 <td align="left">alternative</td>
 <td align="left">N = 300</td>
-<td align="right">0.558</td>
-<td align="right">0.154</td>
-<td align="right">402.2</td>
+<td align="right">0.560</td>
+<td align="right">0.146</td>
+<td align="right">404.8</td>
 </tr>
 </tbody>
 </table>
@@ -982,13 +988,13 @@ in percentage points.</p>
 </tr></thead>
 <tbody><tr class="odd">
 <td align="right">500</td>
-<td align="right">0</td>
+<td align="right">0.4</td>
 <td align="right">0.566</td>
 </tr></tbody>
 </table>
-<p>In these simulations, 4 trials succeed only with the earlier switch
-and 4 succeed only with the original switch. These counts cancel, giving
-an estimated power difference of 0 percentage points, but its MCSE is
+<p>In these simulations, 5 trials succeed only with the earlier switch
+and 3 succeed only with the original switch. These counts cancel, giving
+an estimated power difference of 0.4 percentage points, but its MCSE is
 0.57 percentage points. The equal power estimates in the first table
 therefore do not establish that the two schedules have equal power. More
 simulated trials would improve the precision of this comparison.</p>
@@ -1039,7 +1045,9 @@ rather than this binary analysis.</p>
 <h2 id="direct-simulation-and-analysis-dates">Direct simulation and analysis dates<a class="anchor" aria-label="anchor" href="#direct-simulation-and-analysis-dates"></a>
 </h2>
 <p>When evaluating one fixed schedule, <code><a href="../reference/sim_horizon_trials.html">sim_horizon_trials()</a></code>
-skips interim calculations after a terminal stop. The short run below
+calculates current-cohort success only at the scheduled endpoint,
+retains the required final-horizon futility prediction, and skips
+interim calculations after a terminal stop. The short run below
 reproduces the first three alternative-scenario trials from the
 complete-path calculation. It retains the same set of horizons,
 settings, and seed; only the number of requested trials is reduced.</p>
@@ -1117,35 +1125,35 @@ alternative scenario, separately by stopping reason and endpoint.</p>
 <tr class="odd">
 <td align="left"><code>expected_success</code></td>
 <td align="right">12</td>
-<td align="right">99</td>
-<td align="right">34.4</td>
-<td align="right">34.4</td>
+<td align="right">100</td>
+<td align="right">34.7</td>
+<td align="right">34.7</td>
 </tr>
 <tr class="even">
 <td align="left"><code>expected_success</code></td>
 <td align="right">18</td>
-<td align="right">61</td>
-<td align="right">58.0</td>
-<td align="right">58.0</td>
+<td align="right">58</td>
+<td align="right">58.1</td>
+<td align="right">58.1</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>futility</code></td>
 <td align="right">12</td>
-<td align="right">49</td>
-<td align="right">37.5</td>
-<td align="right">25.5</td>
+<td align="right">48</td>
+<td align="right">36.9</td>
+<td align="right">25.0</td>
 </tr>
 <tr class="even">
 <td align="left"><code>futility</code></td>
 <td align="right">18</td>
-<td align="right">28</td>
-<td align="right">58.0</td>
-<td align="right">40.1</td>
+<td align="right">25</td>
+<td align="right">57.9</td>
+<td align="right">40.0</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>maximum_sample_size</code></td>
 <td align="right">18</td>
-<td align="right">263</td>
+<td align="right">269</td>
 <td align="right">67.8</td>
 <td align="right">67.8</td>
 </tr>

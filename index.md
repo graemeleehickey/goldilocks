@@ -135,14 +135,16 @@ These are illustrative settings, not a calibrated design. For repeated
 calibration, use
 [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
 with the same `endpoint_schedule = schedule` and `final_horizon = 18`,
-then pass the trial paths and candidate schedules to
+then compare stopping thresholds with
 [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md).
-Stopping for expected success fixes that cohort’s endpoint for its final
-analysis. `dropout_horizon` fixes the reference time for `prop_loss`,
-and `horizon_settings` supplies endpoint-specific analysis assumptions
-when needed. Results identify the endpoint used and distinguish endpoint
-completion from continued outcome collection. See [Extending an endpoint
-from 12 to 18
+By default, current-cohort success is evaluated only at each look’s
+scheduled endpoint; futility retains the final horizon. Select
+`horizon_scope = "all"` when simulating paths to compare different
+endpoint schedules as well. Stopping for expected success fixes that
+cohort’s endpoint for its final analysis. `dropout_horizon` fixes the
+reference time for `prop_loss`, and `horizon_settings` supplies
+endpoint-specific analysis assumptions when needed. See [Extending an
+endpoint from 12 to 18
 months](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-example.html)
 for a worked example and [Technical details of prespecified endpoint
 horizons](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-technical.html)

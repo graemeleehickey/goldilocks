@@ -36,12 +36,17 @@ Both respect the interim calendar date.
   cohort and its endpoint for final analysis; a failed final analysis
   does not restart enrollment or extend the endpoint.
 - [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
-  retains every planned look at each saved endpoint horizon.
-  [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)
-  reuses these paths to compare prespecified schedules and `Fn`, `Sn`,
-  `Qn`, and `prob_ha` without repeating imputation or fitting. Direct
-  simulation and saved-path evaluation agree for the same settings and
-  seed.
+  now defaults to `horizon_scope = "scheduled"`: current-cohort success
+  is evaluated only at each look’s scheduled endpoint, while
+  maximum-cohort futility still uses `final_horizon`. Saved paths
+  support comparisons of `Fn`, `Sn`, `Qn`, and `prob_ha` with the
+  schedule fixed. Select `horizon_scope = "all"` to compare endpoint
+  schedules as well. Direct simulation also omits unused current-cohort
+  analyses. Shared calculations agree between both scopes and direct
+  simulation for the same horizons, settings, and seed. The allocation
+  of random draws has changed for simulations with multiple horizons, so
+  earlier seeded results can change; previously saved paths retain their
+  original calculations and coverage of all horizons.
 - `endpoint_schedule` defines the interim looks and endpoint times;
   `final_horizon` defines the maximum-*N* endpoint, every futility
   prediction, and planned outcome collection from enrollment. Event and

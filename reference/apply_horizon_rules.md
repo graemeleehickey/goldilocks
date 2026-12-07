@@ -28,9 +28,14 @@ apply_horizon_rules(
 
   Data frame with exactly two columns, `N` and `horizon`, containing
   every planned interim enrollment size in increasing order and a
-  nondecreasing endpoint horizon at each look. Horizons must be
-  available in the saved paths. Use a zero-row data frame with numeric
-  columns when there are no interims.
+  nondecreasing endpoint horizon at each look. With paths generated
+  using `horizon_scope = "scheduled"`, this must match the original
+  schedule. Use `horizon_scope = "all"` in
+  [`sim_horizon_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_horizon_paths.md)
+  to compare schedules using the same looks and available endpoint
+  horizons. Previously saved paths without a scope setting retain their
+  original coverage of all horizons. Use a zero-row data frame with
+  numeric columns when there are no interims.
 
 - Fn:
 

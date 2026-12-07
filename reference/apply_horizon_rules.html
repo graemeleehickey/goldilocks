@@ -66,7 +66,7 @@
 
 
 <dt id="arg-endpoint-schedule">endpoint_schedule<a class="anchor" aria-label="anchor" href="#arg-endpoint-schedule"></a></dt>
-<dd><p>Data frame with exactly two columns, <code>N</code> and <code>horizon</code>, containing every planned interim enrollment size in increasing order and a nondecreasing endpoint horizon at each look. Horizons must be available in the saved paths. Use a zero-row data frame with numeric columns when there are no interims.</p></dd>
+<dd><p>Data frame with exactly two columns, <code>N</code> and <code>horizon</code>, containing every planned interim enrollment size in increasing order and a nondecreasing endpoint horizon at each look. With paths generated using <code>horizon_scope = "scheduled"</code>, this must match the original schedule. Use <code>horizon_scope = "all"</code> in <code><a href="sim_horizon_paths.html">sim_horizon_paths()</a></code> to compare schedules using the same looks and available endpoint horizons. Previously saved paths without a scope setting retain their original coverage of all horizons. Use a zero-row data frame with numeric columns when there are no interims.</p></dd>
 
 
 <dt id="arg-fn">Fn<a class="anchor" aria-label="anchor" href="#arg-fn"></a></dt>
