@@ -404,13 +404,14 @@ Among futility stops alone, the corresponding fraction would be
 `futility_and_success_at_max` reports.
 
 When futility is the only early stopping rule, the 4% is exactly a
-4-percentage-point loss of power. The comparison is with no early
-stopping (`Fn = 0`, `Sn = Qn = 1`): all 1,000 trials reach the maximum-N
-final analysis. Adding binding futility classifies the 40 trials that
-would otherwise succeed as unsuccessful. This assumes matched trial
-histories, analysis settings, and complete calculations. When other
-stopping rules are present, such as stopping for expected success, the
-interpretation is more complex.
+4-percentage-point loss of power. The comparator is a fixed-sample-size
+trial design with no early stopping (`Fn = 0`, `Sn = Qn = 1`) and a
+single final analysis at N\_{\max} using endpoint horizon H_F. All 1,000
+trials reach that final analysis. Adding binding futility classifies the
+40 trials that would otherwise succeed as unsuccessful. This assumes
+matched trial histories, analysis settings, and complete calculations.
+When other stopping rules are present, such as stopping for expected
+success, the interpretation is more complex.
 
 ## Type I error across endpoint times
 
