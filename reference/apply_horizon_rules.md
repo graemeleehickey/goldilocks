@@ -41,8 +41,10 @@ apply_horizon_rules(
 - Sn:
 
   Expected-success threshold: one probability repeated at every interim
-  or one per scheduled look. The default is `0.9`; one disables
-  expected-success stopping.
+  or one per scheduled look. The default is `0.9`. `Sn = 1` requires
+  `Qn = 1` and disables both success-stopping rules. To allow immediate
+  success without an expected-success accrual stop, set `Sn` equal to
+  `Qn` below `1`.
 
 - Qn:
 

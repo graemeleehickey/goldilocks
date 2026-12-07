@@ -268,18 +268,16 @@ model.</p>
 posterior draws. <code>N_impute</code> has no effect on the analysis of
 a fixed final dataset, although it controls interim prediction and can
 therefore affect the selected cohort.</p>
-<p><strong>Choose posterior draws to resolve the success
-decision.</strong> The default <code>N_mcmc = 1000</code> and the 2000
-draws used below are small illustrative settings. For a final survival
-analysis, 50,000 draws is a useful starting point, increasing to 500,000
-or more when the probability is close to <code>prob_ha</code>. At 50,000
-draws, the Monte Carlo standard error is about 0.00097 near 0.95 and
-0.00070 near 0.975. Assess that uncertainty relative to the threshold;
-no fixed draw count resolves every close decision. Despite its name,
-<code>N_mcmc</code> counts independent Gamma draws here. It also
-controls posterior sampling inside interim predictions, so larger values
-increase computing time. The <a href="technical-methods.html#loss-to-follow-up-at-the-final-analysis">technical
-methods vignette</a> gives the precision calculation.</p>
+<p>Choose <code>N_mcmc</code> by assessing Monte Carlo precision and
+computing time for the intended design; there is no generally
+recommended draw count. The default is 1000, and the example below uses
+2000 for illustration. Despite its name, <code>N_mcmc</code> counts
+independent Gamma draws here. It also controls posterior sampling within
+every interim predictive completion, so increasing it can be costly.
+Compare results at feasible draw counts during design evaluation, paying
+attention to decisions near <code>prob_ha</code>. The <a href="technical-methods.html#loss-to-follow-up-at-the-final-analysis">technical
+methods vignette</a> gives the Monte Carlo standard error
+calculation.</p>
 <p>Interim predictive calculations remain unchanged. They estimate the
 probability that a future completed dataset will pass the final success
 threshold, averaging indicators of <span class="math inline">\Pr(\Delta&lt;h_0\mid

@@ -44,7 +44,10 @@ apply_stopping_rules(
   `interim_look = NULL`), then `Sn` is not used in the simulations or
   analysis. Supply either one value, which is repeated at every interim
   look, or exactly one value per `interim_look`. Other lengths are
-  rejected rather than recycled. The default is `0.9`.
+  rejected rather than recycled. The default is `0.9`. `Sn = 1` requires
+  `Qn = 1` and disables both success-stopping rules. To allow immediate
+  success without an expected-success accrual stop, set `Sn` equal to
+  `Qn` below `1`.
 
 - Qn:
 

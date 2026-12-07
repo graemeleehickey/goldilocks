@@ -74,7 +74,7 @@
 
 
 <dt id="arg-sn">Sn<a class="anchor" aria-label="anchor" href="#arg-sn"></a></dt>
-<dd><p>Expected-success threshold: one probability repeated at every interim or one per scheduled look. The default is <code>0.9</code>; one disables expected-success stopping.</p></dd>
+<dd><p>Expected-success threshold: one probability repeated at every interim or one per scheduled look. The default is <code>0.9</code>. <code>Sn = 1</code> requires <code>Qn = 1</code> and disables both success-stopping rules. To allow immediate success without an expected-success accrual stop, set <code>Sn</code> equal to <code>Qn</code> below <code>1</code>.</p></dd>
 
 
 <dt id="arg-qn">Qn<a class="anchor" aria-label="anchor" href="#arg-qn"></a></dt>

@@ -214,18 +214,16 @@ The direct final analysis uses `N_mcmc` independent posterior draws.
 although it controls interim prediction and can therefore affect the
 selected cohort.
 
-**Choose posterior draws to resolve the success decision.** The default
-`N_mcmc = 1000` and the 2000 draws used below are small illustrative
-settings. For a final survival analysis, 50,000 draws is a useful
-starting point, increasing to 500,000 or more when the probability is
-close to `prob_ha`. At 50,000 draws, the Monte Carlo standard error is
-about 0.00097 near 0.95 and 0.00070 near 0.975. Assess that uncertainty
-relative to the threshold; no fixed draw count resolves every close
-decision. Despite its name, `N_mcmc` counts independent Gamma draws
-here. It also controls posterior sampling inside interim predictions, so
-larger values increase computing time. The [technical methods
+Choose `N_mcmc` by assessing Monte Carlo precision and computing time
+for the intended design; there is no generally recommended draw count.
+The default is 1000, and the example below uses 2000 for illustration.
+Despite its name, `N_mcmc` counts independent Gamma draws here. It also
+controls posterior sampling within every interim predictive completion,
+so increasing it can be costly. Compare results at feasible draw counts
+during design evaluation, paying attention to decisions near `prob_ha`.
+The [technical methods
 vignette](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.html#loss-to-follow-up-at-the-final-analysis)
-gives the precision calculation.
+gives the Monte Carlo standard error calculation.
 
 Interim predictive calculations remain unchanged. They estimate the
 probability that a future completed dataset will pass the final success

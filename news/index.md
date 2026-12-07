@@ -162,15 +162,12 @@ Both respect the interim calendar date.
   simplifications, and includes reproducible simulations and numerical
   checks.
 - Improved the wording and clarified the examples in the vignettes.
-- Bayesian survival guidance recommends substantially more posterior
-  draws for the final application under `empty_interval = "prior"`:
-  50,000 as a starting point, with a larger prespecified budget, such as
-  500,000, near the success threshold. Help pages and vignettes explain
-  Monte Carlo precision at thresholds 0.95 and 0.975, the shared interim
-  computation cost, and the illustrative role of small example counts.
-  Tests verify that both `imputed_final` settings use the requested
-  larger draw counts. The default remains 1,000, and analysis methods
-  and interim calculations are unchanged.
+- Help pages and vignettes explain how to choose posterior draw counts
+  using Monte Carlo precision and computing cost, without recommending a
+  fixed count. The default remains 1,000. The endpoint-horizon vignette
+  also clarifies the roles of predictive and analysis priors, how to
+  allow immediate success without an expected-success accrual stop, and
+  how `imputed_final` interacts with the analysis method.
 - Two-arm Bayesian binary quadrature now checks symmetry and posterior
   mean-variance bounds, with one combined warning per simulation run,
   including parallel runs. Diagnostic counts are retained with the

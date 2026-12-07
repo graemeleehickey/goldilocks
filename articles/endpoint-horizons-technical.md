@@ -175,15 +175,23 @@ Both probabilities use information available at look \ell: \widehat
 P\_\ell estimates success for the enrolled cohort at H\_\ell, while
 \widehat P\_{\max,\ell} estimates success for the maximum cohort at H_F.
 
-`prior_surv` supplies the predictive hazard priors. For
-`method = "bayes-surv"`, each completed-data analysis forms a fresh
-posterior using `prior_surv_final` and the completed cohort. It does not
-use the predictive posterior as a new prior, which would count the
-observed information twice. For `method = "bayes-bin"`, the completed
-endpoint indicators are analyzed with `prior_bin`; the Gamma model
-supplies the imputation. `prior_surv_final` also governs hazard-based
-imputation at the actual final analysis when the selected method and
-empty-interval policy require it.
+`prior_surv` supplies the hazard priors used to predict outstanding
+outcomes. For `method = "bayes-surv"`, `prior_surv_final` supplies the
+hazard priors for assessing success: each hypothetical completed cohort
+at an interim look, and the actual final cohort, is analyzed using this
+prior. Despite its name, it therefore affects interim predictions as
+well as the final analysis. Each completed-data analysis updates the
+original analysis prior with the completed cohort; using the predictive
+posterior as a new prior would count the observed information twice.
+
+The default `prior_surv_final = prior_surv` uses the same prior for both
+roles. They need only differ if the design calls for it, for example, to
+use external information for prediction while keeping the analysis prior
+weak. For `method = "bayes-bin"`, the completed endpoint indicators are
+instead analyzed with `prior_bin`; frequentist completed-data tests do
+not use an analysis prior. `prior_surv_final` also supplies the hazard
+prior for final imputation when the selected method and `imputed_final`
+setting require it.
 
 The optional `horizon_settings` data frame specifies horizon-specific
 `h0`, `rmst_tau`, or `prior_bin`. Without overrides, the common null
@@ -219,10 +227,17 @@ used.
 | \widehat P\_\ell\le S\_\ell and \widehat P\_{\max,\ell}\<F\_\ell | Binding futility | Stop and classify the adaptive trial as unsuccessful |
 | Otherwise | Continue | Reach the next scheduled look, or enroll to maximum N and analyze at H_F |
 
-All comparisons are strict. `Qn = 1` disables immediate success,
-`Sn = 1` disables expected-success stopping, and `Fn = 0` or `NULL`
-disables futility. The Monte Carlo bounds in a trace are diagnostics and
-do not replace the point estimates in these comparisons.
+Success requires exceeding its threshold, and futility requires falling
+below its threshold. `Qn = 1` disables immediate success. Setting
+`Sn = 1` requires `Qn = 1` because S\_\ell\le Q\_\ell, so it disables
+both success-stopping rules. To allow immediate predictive success
+without stopping accrual merely for expected success, set `Sn` equal to
+`Qn` below 1 at each relevant look. This leaves no expected-success
+region: the trial either declares immediate success above the common
+threshold or proceeds to the futility and continuation rules. `Fn = 0`
+or `NULL` independently disables futility. The Monte Carlo bounds in a
+trace are diagnostics and do not replace the point estimates in these
+comparisons.
 
 **Figure 2. The stopping sequence for a prespecified schedule.**
 Futility is evaluated only when enabled and neither success rule
@@ -236,21 +251,29 @@ probability concerns the final analysis at N\_{\max} and H_F; it is not
 the probability of declaring success at any remaining interim under the
 entire adaptive policy.
 
-Final analysis with dropout follows the method-specific choices for
-`imputed_final`. For `method = "bayes-surv"` with
-`empty_interval = "prior"`, both flags use the observed-data posterior
-at the selected endpoint, retaining observed events and censored
-exposure. Averaging completed-data posterior probabilities and mean
-effects under the same model and prior targets these summaries directly,
-so final imputation is redundant; `N_mcmc` controls final precision,
-while `N_impute` still controls interim prediction. For other settings,
-`FALSE` retains right-censoring in survival analyses and excludes
-incomplete endpoint statuses in binary analyses; with `TRUE`, supported
-methods impute missing endpoint outcomes. Independent dropout does not
-by itself make complete-case binary analysis unbiased. These choices and
-the restrictions on log-rank and Farrington-Manning final imputation are
-described in the [technical methods
-vignette](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.html#loss-to-follow-up-at-the-final-analysis).
+`imputed_final` controls how the final analysis handles outcomes missing
+because of dropout. With `imputed_final = FALSE`, survival methods
+(`"bayes-surv"`, `"logrank"`, `"cox"`, and `"rmst"`) retain observed
+events and right-censored follow-up. Binary methods (`"bayes-bin"`,
+`"riskdiff-wald"`, and `"riskdiff-fm"`) exclude participants whose
+endpoint status is incomplete. Independent dropout does not by itself
+make this complete-case binary analysis unbiased.
+
+For `method = "bayes-surv"` with `empty_interval = "prior"`,
+`imputed_final = TRUE` gives the same observed-data analysis as `FALSE`.
+Averaging completed-data posterior probabilities and mean effects under
+the same model and prior targets the observed-data summaries directly,
+so final imputation is redundant. `N_mcmc` controls final posterior
+precision, while `N_impute` still controls interim prediction.
+
+Setting `imputed_final = TRUE` imputes missing final outcomes for
+`"bayes-bin"`, `"riskdiff-wald"`, `"cox"`, and `"rmst"`, and for
+`"bayes-surv"` with `empty_interval = "propagate"` or `"error"`. It is
+unavailable for `"logrank"`; `"riskdiff-fm"` permits it only when no
+final outcomes are missing. The [technical methods
+vignette](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.html#loss-to-follow-up-at-the-final-analysis)
+explains how the analyses combine results across imputations and why
+these restrictions apply.
 
 For Bayesian survival analyses, choose `N_mcmc` to give adequate
 precision at the selected endpoint. The [Bayesian survival

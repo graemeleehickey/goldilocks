@@ -282,16 +282,24 @@ m}&gt;c).
 <p>Both probabilities use information available at look <span class="math inline">\ell</span>: <span class="math inline">\widehat
 P_\ell</span> estimates success for the enrolled cohort at <span class="math inline">H_\ell</span>, while <span class="math inline">\widehat P_{\max,\ell}</span> estimates success for
 the maximum cohort at <span class="math inline">H_F</span>.</p>
-<p><code>prior_surv</code> supplies the predictive hazard priors. For
-<code>method = "bayes-surv"</code>, each completed-data analysis forms a
-fresh posterior using <code>prior_surv_final</code> and the completed
-cohort. It does not use the predictive posterior as a new prior, which
-would count the observed information twice. For
-<code>method = "bayes-bin"</code>, the completed endpoint indicators are
-analyzed with <code>prior_bin</code>; the Gamma model supplies the
-imputation. <code>prior_surv_final</code> also governs hazard-based
-imputation at the actual final analysis when the selected method and
-empty-interval policy require it.</p>
+<p><code>prior_surv</code> supplies the hazard priors used to predict
+outstanding outcomes. For <code>method = "bayes-surv"</code>,
+<code>prior_surv_final</code> supplies the hazard priors for assessing
+success: each hypothetical completed cohort at an interim look, and the
+actual final cohort, is analyzed using this prior. Despite its name, it
+therefore affects interim predictions as well as the final analysis.
+Each completed-data analysis updates the original analysis prior with
+the completed cohort; using the predictive posterior as a new prior
+would count the observed information twice.</p>
+<p>The default <code>prior_surv_final = prior_surv</code> uses the same
+prior for both roles. They need only differ if the design calls for it,
+for example, to use external information for prediction while keeping
+the analysis prior weak. For <code>method = "bayes-bin"</code>, the
+completed endpoint indicators are instead analyzed with
+<code>prior_bin</code>; frequentist completed-data tests do not use an
+analysis prior. <code>prior_surv_final</code> also supplies the hazard
+prior for final imputation when the selected method and
+<code>imputed_final</code> setting require it.</p>
 <p>The optional <code>horizon_settings</code> data frame specifies
 horizon-specific <code>h0</code>, <code>rmst_tau</code>, or
 <code>prior_bin</code>. Without overrides, the common null value and
@@ -362,11 +370,19 @@ unsuccessful</td>
 </tr>
 </tbody>
 </table>
-<p>All comparisons are strict. <code>Qn = 1</code> disables immediate
-success, <code>Sn = 1</code> disables expected-success stopping, and
-<code>Fn = 0</code> or <code>NULL</code> disables futility. The Monte
-Carlo bounds in a trace are diagnostics and do not replace the point
-estimates in these comparisons.</p>
+<p>Success requires exceeding its threshold, and futility requires
+falling below its threshold. <code>Qn = 1</code> disables immediate
+success. Setting <code>Sn = 1</code> requires <code>Qn = 1</code>
+because <span class="math inline">S_\ell\le Q_\ell</span>, so it
+disables both success-stopping rules. To allow immediate predictive
+success without stopping accrual merely for expected success, set
+<code>Sn</code> equal to <code>Qn</code> below 1 at each relevant look.
+This leaves no expected-success region: the trial either declares
+immediate success above the common threshold or proceeds to the futility
+and continuation rules. <code>Fn = 0</code> or <code>NULL</code>
+independently disables futility. The Monte Carlo bounds in a trace are
+diagnostics and do not replace the point estimates in these
+comparisons.</p>
 <div id="htmlwidget-e5c8c404fe174e4c81bd" style="width:100%;height:760px;" class="grViz html-widget"></div>
 <script type="application/json" data-for="htmlwidget-e5c8c404fe174e4c81bd">{"x":{"diagram":"\ndigraph decisions {\n  graph [rankdir=TB, nodesep=0.35, ranksep=0.30]\n  node [shape=box, style=\"rounded,filled\", fontname=Helvetica,\n        fontsize=13, color=\"#596777\", fillcolor=\"#f3f5f7\", margin=0.12]\n  edge [fontname=Helvetica, fontsize=11, color=\"#596777\"]\n  start [label=\"Reached look\nUse its scheduled success endpoint\"]\n  immediate [shape=diamond, label=\"Current-cohort probability\nabove Qn?\", fillcolor=\"#fff0ce\"]\n  expected [shape=diamond, label=\"Current-cohort probability\nabove Sn?\", fillcolor=\"#fff0ce\"]\n  futile [shape=diamond, label=\"Maximum-cohort probability\nbelow Fn?\", fillcolor=\"#fff0ce\"]\n  success [label=\"Declare immediate success\nTerminal decision\", fillcolor=\"#e4f2e9\"]\n  final_current [label=\"Stop accrual and fix current endpoint\nFinal analysis of enrolled cohort\nSuccess or failure is terminal\", fillcolor=\"#e4effa\"]\n  failure [label=\"Stop for binding futility\nTerminal failure\", fillcolor=\"#f8e5e2\"]\n  more [shape=diamond, label=\"Further interim\nscheduled?\", fillcolor=\"#fff0ce\"]\n  next [label=\"Continue accrual to next look\nApply its scheduled endpoint\"]\n  final_max [label=\"Enroll to maximum N\nFinal analysis at final endpoint\", fillcolor=\"#e4effa\"]\n  start -> immediate\n  immediate -> success [label=\"Yes\"]\n  immediate -> expected [label=\"No\"]\n  expected -> final_current [label=\"Yes\"]\n  expected -> futile [label=\"No\"]\n  futile -> failure [label=\"Yes\"]\n  futile -> more [label=\"No\"]\n  more -> next [label=\"Yes\"]\n  more -> final_max [label=\"No\"]\n  {rank=same; immediate; success}\n  {rank=same; expected; final_current}\n  {rank=same; futile; failure}\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>Figure 2. The stopping sequence for a prespecified
 schedule.</strong> Futility is evaluated only when enabled and neither
@@ -377,22 +393,32 @@ hypothetical decisions.</p>
 <p>The endpoint remains fixed after an expected-success stop. The
 futility probability concerns the final analysis at <span class="math inline">N_{\max}</span> and <span class="math inline">H_F</span>; it is not the probability of declaring
 success at any remaining interim under the entire adaptive policy.</p>
-<p>Final analysis with dropout follows the method-specific choices for
-<code>imputed_final</code>. For <code>method = "bayes-surv"</code> with
-<code>empty_interval = "prior"</code>, both flags use the observed-data
-posterior at the selected endpoint, retaining observed events and
-censored exposure. Averaging completed-data posterior probabilities and
-mean effects under the same model and prior targets these summaries
-directly, so final imputation is redundant; <code>N_mcmc</code> controls
-final precision, while <code>N_impute</code> still controls interim
-prediction. For other settings, <code>FALSE</code> retains
-right-censoring in survival analyses and excludes incomplete endpoint
-statuses in binary analyses; with <code>TRUE</code>, supported methods
-impute missing endpoint outcomes. Independent dropout does not by itself
-make complete-case binary analysis unbiased. These choices and the
-restrictions on log-rank and Farrington-Manning final imputation are
-described in the <a href="technical-methods.html#loss-to-follow-up-at-the-final-analysis">technical
-methods vignette</a>.</p>
+<p><code>imputed_final</code> controls how the final analysis handles
+outcomes missing because of dropout. With
+<code>imputed_final = FALSE</code>, survival methods
+(<code>"bayes-surv"</code>, <code>"logrank"</code>, <code>"cox"</code>,
+and <code>"rmst"</code>) retain observed events and right-censored
+follow-up. Binary methods (<code>"bayes-bin"</code>,
+<code>"riskdiff-wald"</code>, and <code>"riskdiff-fm"</code>) exclude
+participants whose endpoint status is incomplete. Independent dropout
+does not by itself make this complete-case binary analysis unbiased.</p>
+<p>For <code>method = "bayes-surv"</code> with
+<code>empty_interval = "prior"</code>, <code>imputed_final = TRUE</code>
+gives the same observed-data analysis as <code>FALSE</code>. Averaging
+completed-data posterior probabilities and mean effects under the same
+model and prior targets the observed-data summaries directly, so final
+imputation is redundant. <code>N_mcmc</code> controls final posterior
+precision, while <code>N_impute</code> still controls interim
+prediction.</p>
+<p>Setting <code>imputed_final = TRUE</code> imputes missing final
+outcomes for <code>"bayes-bin"</code>, <code>"riskdiff-wald"</code>,
+<code>"cox"</code>, and <code>"rmst"</code>, and for
+<code>"bayes-surv"</code> with <code>empty_interval = "propagate"</code>
+or <code>"error"</code>. It is unavailable for <code>"logrank"</code>;
+<code>"riskdiff-fm"</code> permits it only when no final outcomes are
+missing. The <a href="technical-methods.html#loss-to-follow-up-at-the-final-analysis">technical
+methods vignette</a> explains how the analyses combine results across
+imputations and why these restrictions apply.</p>
 <p>For Bayesian survival analyses, choose <code>N_mcmc</code> to give
 adequate precision at the selected endpoint. The <a href="bayes-piecewise.html#final-analysis-with-incomplete-follow-up">Bayesian
 survival vignette</a> explains how draw counts affect the success
