@@ -421,7 +421,9 @@ evaluate_interim_evidence <- function(
   check_futility,
   rmst_tau = end_of_study,
   prior_surv_final = prior_surv,
-  isolate_errors = FALSE
+  isolate_errors = FALSE,
+  check_success = TRUE,
+  analysis_streams = NULL
 ) {
   required_columns <- c(
     "time",
@@ -516,6 +518,11 @@ evaluate_interim_evidence <- function(
   )
 
   binary_count_reuse <- NULL
+  analysis_rng <- if (!is.null(analysis_streams)) {
+    list2env(analysis_streams, parent = emptyenv())
+  } else {
+    NULL
+  }
   if (method %in% c("bayes-bin", "riskdiff-wald", "riskdiff-fm")) {
     completed_counts <- predictive_binary_counts(
       data_in = data_interim,
@@ -535,7 +542,9 @@ evaluate_interim_evidence <- function(
       check_futility = check_futility,
       prob_ha = NULL,
       mc_conf_level = NULL,
-      isolate_errors = isolate_errors
+      isolate_errors = isolate_errors,
+      check_success = check_success,
+      analysis_rng = analysis_rng
     )
     scores <- binary_result$scores
     binary_count_reuse <- binary_result$reuse
@@ -545,7 +554,7 @@ evaluate_interim_evidence <- function(
       imputations = imputations,
       check_futility = check_futility
     )
-    current_analyses <- vector("list", N_impute)
+    current_analyses <- if (check_success) vector("list", N_impute) else NULL
     maximum_analyses <- if (check_futility) vector("list", N_impute) else NULL
     for (j in seq_len(N_impute)) {
       stop_check <- withCallingHandlers(
@@ -567,19 +576,27 @@ evaluate_interim_evidence <- function(
           check_futility = check_futility,
           mc_conf_level = NULL,
           prob_ha = NULL,
-          isolate_errors = isolate_errors
+          isolate_errors = isolate_errors,
+          check_success = check_success,
+          analysis_rng = analysis_rng
         ),
         warning = capture_warning,
         goldilocks_empty_interval = capture_empty_interval
       )
 
-      current_analyses[[j]] <- stop_check$success_now
+      if (check_success) {
+        current_analyses[[j]] <- stop_check$success_now
+      }
       if (check_futility) {
         maximum_analyses[[j]] <- stop_check$success_max
       }
     }
     scores <- list(
-      current = pack_analysis_scores(current_analyses),
+      current = if (check_success) {
+        pack_analysis_scores(current_analyses)
+      } else {
+        NULL
+      },
       maximum = if (check_futility) {
         pack_analysis_scores(maximum_analyses)
       } else {

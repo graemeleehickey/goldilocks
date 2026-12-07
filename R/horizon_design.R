@@ -17,10 +17,27 @@ validate_endpoint_schedule <- function(endpoint_schedule, args) {
       "'endpoint_schedule' must have columns N and horizon, with every planned interim N in order and nondecreasing horizons available in the saved paths"
     )
   }
+  if (
+    args$horizon_scope == "scheduled" &&
+      !identical(
+        as.numeric(endpoint_schedule$horizon),
+        as.numeric(args$endpoint_schedule$horizon)
+      )
+  ) {
+    stop(
+      "These paths contain only the scheduled success horizons at each look. ",
+      "Use 'horizon_scope = \"all\"' in sim_horizon_paths() to compare endpoint schedules."
+    )
+  }
   endpoint_schedule
 }
 
 validate_horizon_arguments <- function(args) {
+  # Earlier saved paths evaluated all horizons at every look.
+  if (!"horizon_scope" %in% names(args)) {
+    args$horizon_scope <- "all"
+  }
+  args$horizon_scope <- match.arg(args$horizon_scope, c("scheduled", "all"))
   # Saved horizon paths created before this option used event-time imputation.
   if (!"binary_imputation" %in% names(args)) {
     args$binary_imputation <- "event-time"
@@ -41,7 +58,10 @@ validate_horizon_arguments <- function(args) {
       )
     }
     args["interim_look"] <- list(if (nrow(schedule)) schedule$N else NULL)
-    args$endpoint_horizons <- sort(unique(c(schedule$horizon, args$final_horizon)))
+    args$endpoint_horizons <- sort(unique(c(
+      schedule$horizon,
+      args$final_horizon
+    )))
     args$followup_horizon <- args$final_horizon
   }
   # Older saved paths retain their original grid and collection duration.
@@ -162,7 +182,14 @@ censor_horizon_data <- function(data, horizon) {
   data
 }
 
-horizon_interim_evidence <- function(data, config, look, n) {
+horizon_interim_evidence <- function(
+  data,
+  config,
+  look,
+  n,
+  check_success = TRUE,
+  analysis_streams = NULL
+) {
   cut <- censor_horizon_data(data, config$end_of_study)
   call_path_function(
     evaluate_interim_evidence,
@@ -173,6 +200,8 @@ horizon_interim_evidence <- function(data, config, look, n) {
     calendar_time = data$enrollment[n],
     active_followup = active_followup_at(cut, data$enrollment[n]),
     check_futility = config$end_of_study == config$final_horizon,
+    check_success = check_success,
+    analysis_streams = analysis_streams,
     isolate_errors = TRUE
   )
 }
@@ -230,7 +259,9 @@ horizon_interim_decision <- function(evidence, rules, i) {
   }
   success_enabled <- rules$Sn[i] < 1 || rules$Qn[i] < 1
   has_current <- require_path_scores(
-    evidence$scores$current, "Success prediction", required = success_enabled
+    evidence$scores$current,
+    "Success prediction",
+    required = success_enabled
   )
   now <- if (has_current) {
     mean(evidence$scores$current > rules$prob_ha)

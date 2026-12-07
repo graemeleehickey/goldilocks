@@ -17,7 +17,7 @@ apply_horizon_rules(
 \arguments{
 \item{paths}{A complete \code{goldilocks_horizon_paths} object from \code{\link[=sim_horizon_paths]{sim_horizon_paths()}}.}
 
-\item{endpoint_schedule}{Data frame with exactly two columns, \code{N} and \code{horizon}, containing every planned interim enrollment size in increasing order and a nondecreasing endpoint horizon at each look. Horizons must be available in the saved paths. Use a zero-row data frame with numeric columns when there are no interims.}
+\item{endpoint_schedule}{Data frame with exactly two columns, \code{N} and \code{horizon}, containing every planned interim enrollment size in increasing order and a nondecreasing endpoint horizon at each look. With paths generated using \code{horizon_scope = "scheduled"}, this must match the original schedule. Use \code{horizon_scope = "all"} in \code{\link[=sim_horizon_paths]{sim_horizon_paths()}} to compare schedules using the same looks and available endpoint horizons. Previously saved paths without a scope setting retain their original coverage of all horizons. Use a zero-row data frame with numeric columns when there are no interims.}
 
 \item{Fn}{Futility threshold: one probability repeated at every interim or one per scheduled look. \code{NULL} or zero disables futility; the default is \code{0.05}.}
 

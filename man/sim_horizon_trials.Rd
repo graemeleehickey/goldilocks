@@ -68,7 +68,7 @@ positive, strictly increasing calendar times at which the enrollment rate
 changes. Time zero is implicit, and \code{length(lambda)} must equal
 \code{length(lambda_time) + 1}.}
 
-\item{endpoint_schedule}{Data frame with exactly two numeric columns, \code{N} and \code{horizon}, containing every planned interim enrollment size in increasing order and a positive, nondecreasing endpoint horizon at each look. All interim sizes must be less than \code{N_total}. The saved horizons are derived as \code{sort(unique(c(endpoint_schedule$horizon, final_horizon)))} and evaluated at every look, allowing subsequent comparison of schedules using the same looks and endpoint times. Use a zero-row data frame with numeric columns when there are no interims.}
+\item{endpoint_schedule}{Data frame with exactly two numeric columns, \code{N} and \code{horizon}, containing every planned interim enrollment size in increasing order and a positive, nondecreasing endpoint horizon at each look. All interim sizes must be less than \code{N_total}. Use a zero-row data frame with numeric columns when there are no interims.}
 
 \item{final_horizon}{Required endpoint time for the maximum-\eqn{N} final analysis, all futility predictions, and planned outcome collection for every participant from enrollment. It must be at least every scheduled horizon. The generating hazards must describe this entire period.}
 
@@ -233,7 +233,7 @@ this choice. Saved analysis settings record the resolved imputation method.}
 A simulation result as described in \code{\link[=apply_horizon_rules]{apply_horizon_rules()}}. The \code{calculation_failures} component additionally records failed simulation stages. The complete trial paths are not retained.
 }
 \description{
-Simulates only reached interim looks under a prespecified schedule, using separate success and futility prediction data cuts. Use \code{\link[=sim_horizon_paths]{sim_horizon_paths()}} when comparing many schedules or stopping thresholds.
+Simulates only reached interim looks under a prespecified schedule, evaluating current-cohort success only at the scheduled endpoint and maximum-cohort futility at the final endpoint. Use \code{\link[=sim_horizon_paths]{sim_horizon_paths()}} to compare stopping thresholds, or \code{\link[=sim_horizon_paths]{sim_horizon_paths()}} with \code{horizon_scope = "all"} to compare endpoint schedules.
 }
 \details{
 At a 12-month look with an eventual 18-month final endpoint, success imputation is fitted only to available data through month 12; futility imputation is fitted to available data through month 18. Both respect the look's calendar date. The schedule changes only if the trial reaches the corresponding look. It is not selected using interim outcomes.

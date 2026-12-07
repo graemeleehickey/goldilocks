@@ -223,6 +223,17 @@ classify_analysis_scores <- function(scores, prob_ha, mc_conf_level) {
 }
 
 # Saved paths and futility-only interims retain separate cohort failures.
-capture_predictive_analysis <- function(isolate_errors, expr) {
+# Optional cohort-specific random-number states keep posterior draws unchanged
+# when an unused current-cohort analysis is omitted from a horizon prediction.
+capture_predictive_analysis <- function(
+  isolate_errors,
+  expr,
+  analysis_rng = NULL,
+  cohort = NULL
+) {
+  if (!is.null(analysis_rng)) {
+    assign(".Random.seed", analysis_rng[[cohort]], envir = .GlobalEnv)
+    on.exit(analysis_rng[[cohort]] <- get(".Random.seed", envir = .GlobalEnv))
+  }
   if (isolate_errors) tryCatch(expr, error = identity) else expr
 }

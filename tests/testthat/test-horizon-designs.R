@@ -25,18 +25,29 @@ horizon_test_schedule <- function() {
 
 test_that("direct horizon simulations skip fully disabled interim looks", {
   args <- horizon_test_args(
-    hazard_treatment = c(.04, .04), hazard_control = c(.07, .07),
-    cutpoints = 6, lambda = 5,
+    hazard_treatment = c(.04, .04),
+    hazard_control = c(.07, .07),
+    cutpoints = 6,
+    lambda = 5,
     endpoint_schedule = data.frame(N = c(20, 60), horizon = c(12, 18)),
-    N_impute = 5, seed = 123, empty_interval = "error", backend = "sequential"
+    N_impute = 5,
+    seed = 123,
+    empty_interval = "error",
+    backend = "sequential"
   )
   paths <- suppressWarnings(do.call(sim_horizon_paths, args))
   expect_true(any(paths$failures$look == 1))
   original <- horizon_interim_evidence
   fitted_looks <- integer()
-  local_mocked_bindings(horizon_interim_evidence = function(data, config, look, n) {
+  local_mocked_bindings(horizon_interim_evidence = function(
+    data,
+    config,
+    look,
+    n,
+    ...
+  ) {
     fitted_looks <<- c(fitted_looks, look)
-    original(data, config, look, n)
+    original(data, config, look, n, ...)
   })
   cases <- list(
     first_disabled = list(Fn = c(0, .05), Sn = c(1, .9), Qn = 1),
@@ -54,9 +65,16 @@ test_that("direct horizon simulations skip fully disabled interim looks", {
       rules$return_trace <- return_trace
       fitted_looks <- integer()
       direct <- do.call(sim_horizon_trials, c(args, rules))
-      replay <- do.call(apply_horizon_rules, c(list(
-        paths = paths, endpoint_schedule = args$endpoint_schedule
-      ), rules))
+      replay <- do.call(
+        apply_horizon_rules,
+        c(
+          list(
+            paths = paths,
+            endpoint_schedule = args$endpoint_schedule
+          ),
+          rules
+        )
+      )
       expect_identical(direct$sims, replay$sims)
       expect_equal(nrow(direct$failures), 0L)
       expect_equal(nrow(direct$calculation_failures), 0L)
@@ -73,25 +91,43 @@ test_that("direct horizon simulations skip fully disabled interim looks", {
   }
   args$empty_interval <- "error"
   expect_error(
-    suppressWarnings(do.call(sim_horizon_trials, c(args, list(Fn = 0, Sn = .9)))),
+    suppressWarnings(do.call(
+      sim_horizon_trials,
+      c(args, list(Fn = 0, Sn = .9))
+    )),
     class = "goldilocks_all_trials_failed"
   )
 })
 
 test_that("futility-only horizon simulations retain sparse-event trials", {
   args <- horizon_test_args(
-    hazard_treatment = .01, hazard_control = .01, N_total = 100,
-    endpoint_schedule = data.frame(N = 10, horizon = 12), final_horizon = 12,
-    lambda = 100, prior_surv = c(100, 12000), method = "logrank",
-    N_impute = 10, N_trials = 1, seed = 120, backend = "sequential"
+    hazard_treatment = .01,
+    hazard_control = .01,
+    N_total = 100,
+    endpoint_schedule = data.frame(N = 10, horizon = 12),
+    final_horizon = 12,
+    lambda = 100,
+    prior_surv = c(100, 12000),
+    method = "logrank",
+    N_impute = 10,
+    N_trials = 1,
+    seed = 120,
+    backend = "sequential"
   )
   paths <- suppressWarnings(do.call(sim_horizon_paths, args))
   for (return_trace in c(FALSE, TRUE)) {
     rules <- list(Fn = .05, Sn = 1, Qn = 1, return_trace = return_trace)
     direct <- suppressWarnings(do.call(sim_horizon_trials, c(args, rules)))
-    replay <- do.call(apply_horizon_rules, c(list(
-      paths = paths, endpoint_schedule = args$endpoint_schedule
-    ), rules))
+    replay <- do.call(
+      apply_horizon_rules,
+      c(
+        list(
+          paths = paths,
+          endpoint_schedule = args$endpoint_schedule
+        ),
+        rules
+      )
+    )
     expect_equal(nrow(direct$failures), 0L)
     expect_equal(direct$sims$N_enrolled, 10)
     expect_equal(direct$sims$stopping_reason, "futility")
@@ -201,14 +237,17 @@ test_that("each horizon uses the leading master-prior intervals", {
 })
 
 test_that("an endpoint inside an interval retains its prior but truncates observations", {
-  bank <- do.call(sim_horizon_paths, horizon_test_args(
-    N_total = 8,
-    endpoint_schedule = data.frame(N = 6, horizon = 12),
-    cutpoints = c(6, 15),
-    generation_cutpoints = NULL,
-    prior_surv = matrix(c(1, 10, 2, 20, 3, 30), nrow = 2),
-    N_trials = 1
-  ))
+  bank <- do.call(
+    sim_horizon_paths,
+    horizon_test_args(
+      N_total = 8,
+      endpoint_schedule = data.frame(N = 6, horizon = 12),
+      cutpoints = c(6, 15),
+      generation_cutpoints = NULL,
+      prior_surv = matrix(c(1, 10, 2, 20, 3, 30), nrow = 2),
+      N_trials = 1
+    )
+  )
   args <- attr(bank, "arguments")
   config12 <- horizon_analysis_config(args, 12)
   config18 <- horizon_analysis_config(args, 18)
@@ -269,15 +308,31 @@ test_that("direct horizon trials agree with full-bank replay for every method", 
     args <- horizon_test_args(
       method = method,
       N_trials = 1,
+      bin_method = "mc",
       alternative = if (method == "rmst") "greater" else "less"
     )
     bank <- do.call(sim_horizon_paths, args)
+    full <- do.call(sim_horizon_paths, c(args, list(horizon_scope = "all")))
     schedule <- horizon_test_schedule()
+    for (i in seq_len(nrow(schedule))) {
+      j <- match(schedule$horizon[i], c(12, 18))
+      expect_identical(
+        bank$trials[[1]]$interims[[i]][[j]]$scores$current,
+        full$trials[[1]]$interims[[i]][[j]]$scores$current,
+        info = method
+      )
+      expect_identical(
+        bank$trials[[1]]$interims[[i]][[2]]$scores$maximum,
+        full$trials[[1]]$interims[[i]][[2]]$scores$maximum,
+        info = method
+      )
+    }
     for (rules in list(
       list(Fn = 0, Sn = 1),
       list(Fn = 1, Sn = 1, prob_ha = 1),
       list(Fn = 0, Sn = 0, Qn = 1, prob_ha = 0),
-      list(Fn = 0, Sn = 0, Qn = 0, prob_ha = 0)
+      list(Fn = 0, Sn = 0, Qn = 0, prob_ha = 0),
+      list(Fn = .05, Sn = .9, Qn = 1, prob_ha = .95)
     )) {
       replay <- do.call(
         apply_horizon_rules,
@@ -297,14 +352,28 @@ test_that("direct horizon trials agree with full-bank replay for every method", 
       )
       expect_identical(direct$sims, replay$sims, info = method)
       expect_identical(direct$traces, replay$traces, info = method)
+      full_result <- do.call(
+        apply_horizon_rules,
+        c(
+          list(paths = full, endpoint_schedule = schedule, return_trace = TRUE),
+          rules
+        )
+      )
+      expect_identical(full_result$sims, replay$sims, info = method)
+      expect_identical(full_result$traces, replay$traces, info = method)
     }
   }
 })
 
 test_that("constant horizons reproduce fixed-horizon evidence and trial outcomes", {
   for (method in c(
-    "logrank", "cox", "rmst", "bayes-surv", "bayes-bin",
-    "riskdiff-wald", "riskdiff-fm"
+    "logrank",
+    "cox",
+    "rmst",
+    "bayes-surv",
+    "bayes-bin",
+    "riskdiff-wald",
+    "riskdiff-fm"
   )) {
     args <- horizon_test_args(
       endpoint_schedule = data.frame(N = c(40, 60), horizon = 18),
@@ -349,18 +418,29 @@ test_that("constant horizons reproduce fixed-horizon evidence and trial outcomes
     for (reason in names(rule_sets)) {
       info <- paste(method, reason)
       rules <- rule_sets[[reason]]
-      ordinary <- do.call(apply_stopping_rules, c(
-        list(paths = fixed, return_trace = TRUE), rules
-      ))
-      constant <- do.call(apply_horizon_rules, c(
-        list(paths = bank, endpoint_schedule = schedule, return_trace = TRUE),
-        rules
-      ))
-      expect_identical(
-        constant$sims[names(ordinary$sims)], ordinary$sims, info = info
+      ordinary <- do.call(
+        apply_stopping_rules,
+        c(
+          list(paths = fixed, return_trace = TRUE),
+          rules
+        )
+      )
+      constant <- do.call(
+        apply_horizon_rules,
+        c(
+          list(paths = bank, endpoint_schedule = schedule, return_trace = TRUE),
+          rules
+        )
       )
       expect_identical(
-        constant$traces[names(ordinary$traces)], ordinary$traces, info = info
+        constant$sims[names(ordinary$sims)],
+        ordinary$sims,
+        info = info
+      )
+      expect_identical(
+        constant$traces[names(ordinary$traces)],
+        ordinary$traces,
+        info = info
       )
       expect_equal(constant$sims$stopping_reason, reason, info = info)
       expect_equal(constant$sims$endpoint_horizon, 18, info = info)
@@ -430,7 +510,6 @@ test_that("a stop locks the endpoint and keeps counterfactual futility separate"
 test_that("a continued trial changes endpoint before evaluating the scheduled look", {
   bank <- do.call(sim_horizon_paths, horizon_test_args(N_trials = 1))
   bank$trials[[1]]$interims[[1]][[1]]$scores$current[] <- 0.1
-  bank$trials[[1]]$interims[[2]][[1]]$scores$current[] <- 0.1
   bank$trials[[1]]$interims[[2]][[2]]$scores$current[] <- 0.99
   out <- apply_horizon_rules(
     bank,
@@ -452,10 +531,16 @@ test_that("a continued trial changes endpoint before evaluating the scheduled lo
 test_that("disabled horizon looks do not require saved interim results", {
   bank <- do.call(sim_horizon_paths, horizon_test_args(N_trials = 1))
   bank$trials[[1]]$interims[] <- list(NULL)
-  expect_silent(out <- apply_horizon_rules(
-    bank, horizon_test_schedule(), Fn = 0, Sn = 1, Qn = 1,
-    return_trace = TRUE
-  ))
+  expect_silent(
+    out <- apply_horizon_rules(
+      bank,
+      horizon_test_schedule(),
+      Fn = 0,
+      Sn = 1,
+      Qn = 1,
+      return_trace = TRUE
+    )
+  )
   expect_equal(nrow(out$failures), 0)
   expect_equal(out$sims$N_enrolled, 80)
   expect_equal(out$sims$endpoint_horizon, 18)
@@ -496,10 +581,11 @@ test_that("direct simulation skips unreached interim fits", {
     data,
     config,
     look,
-    n
+    n,
+    ...
   ) {
     calls <<- c(calls, look)
-    original(data, config, look, n)
+    original(data, config, look, n, ...)
   })
   args <- horizon_test_args(N_trials = 1)
   out <- do.call(
@@ -555,17 +641,36 @@ test_that("horizon banks are reproducible and serializable", {
 })
 
 test_that("horizon banks agree across computation methods", {
-  sequential <- do.call(
-    sim_horizon_paths,
-    horizon_test_args(backend = "sequential")
-  )
-  for (backend in c("psock", if (.Platform$OS.type != "windows") "fork")) {
-    parallel <- do.call(
+  for (scope in c("scheduled", "all")) {
+    sequential <- do.call(
       sim_horizon_paths,
-      horizon_test_args(backend = backend, ncores = 2)
+      horizon_test_args(
+        backend = "sequential",
+        horizon_scope = scope,
+        bin_method = "mc"
+      )
     )
-    expect_identical(parallel$trials, sequential$trials, info = backend)
-    expect_identical(parallel$failures, sequential$failures, info = backend)
+    for (backend in c("psock", if (.Platform$OS.type != "windows") "fork")) {
+      parallel <- do.call(
+        sim_horizon_paths,
+        horizon_test_args(
+          backend = backend,
+          ncores = 2,
+          horizon_scope = scope,
+          bin_method = "mc"
+        )
+      )
+      expect_identical(
+        parallel$trials,
+        sequential$trials,
+        info = paste(scope, backend)
+      )
+      expect_identical(
+        parallel$failures,
+        sequential$failures,
+        info = paste(scope, backend)
+      )
+    }
   }
 })
 
@@ -573,7 +678,7 @@ test_that("the schedule derives all saved looks and includes the final horizon",
   schedule <- data.frame(N = c(40, 60), horizon = c(12, 12))
   args <- horizon_test_args(endpoint_schedule = schedule, N_trials = 1)
   bank <- do.call(sim_horizon_paths, args)
-  expect_identical(bank$schema_version, 2L)
+  expect_identical(bank$schema_version, 3L)
   expect_identical(attr(bank, "arguments")$endpoint_schedule, schedule)
   for (look in bank$trials[[1]]$interims) {
     expect_length(look, 2)
@@ -585,32 +690,55 @@ test_that("the schedule derives all saved looks and includes the final horizon",
   direct <- do.call(sim_horizon_trials, c(args, list(Fn = 0, Sn = 1)))
   expect_identical(direct$sims, replay$sims)
   # A different switch time uses the same saved evidence, without new fits.
-  switched <- apply_horizon_rules(bank, horizon_test_schedule(), Fn = 0, Sn = 1)
+  expect_error(
+    apply_horizon_rules(bank, horizon_test_schedule(), Fn = 0, Sn = 1),
+    'horizon_scope = "all"',
+    fixed = TRUE
+  )
+  full <- do.call(sim_horizon_paths, c(args, list(horizon_scope = "all")))
+  switched <- apply_horizon_rules(full, horizon_test_schedule(), Fn = 0, Sn = 1)
   expect_identical(switched$sims, replay$sims)
   expect_equal(replay$sims$followup_horizon, 18)
 })
 
 test_that("previously saved horizon paths retain trial numbers and omit collection outputs", {
-  bank <- do.call(sim_horizon_paths, horizon_test_args(N_trials = 1))
+  bank <- do.call(
+    sim_horizon_paths,
+    horizon_test_args(N_trials = 1, horizon_scope = "all")
+  )
   removed <- c(
-    "collection_ready_time", "planned_collection_time", "collection_person_time"
+    "collection_ready_time",
+    "planned_collection_time",
+    "collection_person_time"
   )
   expect_false(any(removed %in% names(bank$trials[[1]]$finals)))
   bank$trials[[1]]$trial <- 101L
-  expected <- apply_horizon_rules(bank, horizon_test_schedule(), return_trace = TRUE)
+  expected <- apply_horizon_rules(
+    bank,
+    horizon_test_schedule(),
+    return_trace = TRUE
+  )
   expect_false(any(removed %in% names(expected$sims)))
   expect_identical(expected$sims$trial, 101L)
   previous <- bank
+  previous$schema_version <- 2L
+  attr(previous, "arguments")$horizon_scope <- NULL
   # Earlier paths stored continued-collection summaries at each stopping cohort.
   finals <- previous$trials[[1]]$finals
   final_horizon_rows <- finals[finals$horizon == 18, ]
   row <- match(finals$planned_N, final_horizon_rows$planned_N)
   finals$collection_ready_time <- final_horizon_rows$analysis_ready_time[row]
-  finals$planned_collection_time <- final_horizon_rows$planned_completion_time[row]
+  finals$planned_collection_time <- final_horizon_rows$planned_completion_time[
+    row
+  ]
   finals$collection_person_time <- final_horizon_rows$followup_person_time[row]
   previous$trials[[1]]$finals <- finals
   attr(previous, "arguments")$trial_offset <- 100L
-  actual <- apply_horizon_rules(previous, horizon_test_schedule(), return_trace = TRUE)
+  actual <- apply_horizon_rules(
+    previous,
+    horizon_test_schedule(),
+    return_trace = TRUE
+  )
   expect_identical(actual$sims, expected$sims)
   expect_identical(actual$traces, expected$traces)
 
@@ -618,18 +746,32 @@ test_that("previously saved horizon paths retain trial numbers and omit collecti
   previous$schema_version <- 1L
   args <- validate_horizon_arguments(attr(previous, "arguments"))
   old_names <- c(
-    setdiff(names(formals(sim_horizon_paths)), "endpoint_schedule"),
-    "interim_look", "endpoint_horizons", "followup_horizon", "trial_offset"
+    setdiff(
+      names(formals(sim_horizon_paths)),
+      c("endpoint_schedule", "horizon_scope")
+    ),
+    "interim_look",
+    "endpoint_horizons",
+    "followup_horizon",
+    "trial_offset"
   )
   attr(previous, "arguments") <- args[old_names]
-  actual <- apply_horizon_rules(previous, horizon_test_schedule(), return_trace = TRUE)
+  actual <- apply_horizon_rules(
+    previous,
+    horizon_test_schedule(),
+    return_trace = TRUE
+  )
   expect_identical(actual$sims, expected$sims)
   expect_identical(actual$traces, expected$traces)
   expect_output(print(previous), "2 interim looks; horizons: 12, 18")
 })
 
 test_that("simulation functions no longer accept trial offsets", {
-  for (simulate in list(sim_trial_paths, sim_horizon_paths, sim_horizon_trials)) {
+  for (simulate in list(
+    sim_trial_paths,
+    sim_horizon_paths,
+    sim_horizon_trials
+  )) {
     expect_error(simulate(trial_offset = 1L), "unused argument")
   }
 })
@@ -672,11 +814,16 @@ test_that("invalid horizon settings fail before simulation", {
     list(endpoint_schedule = data.frame(N = c(40, 60), horizon = c(0, 18))),
     list(endpoint_schedule = data.frame(N = c(40, 60), horizon = c(12, Inf))),
     list(endpoint_schedule = data.frame(N = c(40, 60), horizon = c(NA, 18))),
-    list(endpoint_schedule = data.frame(N = c(40, 60), horizon = c("12", "18"))),
+    list(
+      endpoint_schedule = data.frame(N = c(40, 60), horizon = c("12", "18"))
+    ),
     list(endpoint_schedule = data.frame(N = c(60, 40), horizon = c(12, 18))),
     list(endpoint_schedule = data.frame(N = c(40, 40), horizon = c(12, 18))),
-    list(endpoint_schedule = data.frame(N = c(40, 60), horizon = c(12, 18), x = 1)),
+    list(
+      endpoint_schedule = data.frame(N = c(40, 60), horizon = c(12, 18), x = 1)
+    ),
     list(endpoint_schedule = NULL),
+    list(horizon_scope = "unused"),
     list(final_horizon = 12),
     list(dropout_horizon = 0),
     list(endpoint_schedule = data.frame(N = c(40, 80), horizon = c(12, 18))),
@@ -711,7 +858,10 @@ test_that("invalid horizon settings fail before simulation", {
 
 test_that("designs without interims use the final endpoint only", {
   schedule <- data.frame(N = numeric(), horizon = numeric())
-  bank <- do.call(sim_horizon_paths, horizon_test_args(endpoint_schedule = schedule))
+  bank <- do.call(
+    sim_horizon_paths,
+    horizon_test_args(endpoint_schedule = schedule)
+  )
   out <- apply_horizon_rules(bank, schedule, return_trace = TRUE)
   expect_equal(out$sims$endpoint_horizon, c(18, 18))
   expect_equal(nrow(out$traces), 0)
@@ -721,4 +871,134 @@ test_that("designs without interims use the final endpoint only", {
     args
   )
   expect_identical(out$sims, direct$sims)
+})
+
+test_that("scheduled paths omit unused analyses and retain all required predictions", {
+  args <- horizon_test_args(
+    endpoint_schedule = data.frame(
+      N = c(100, 200, 300, 400),
+      horizon = c(12, 12, 12, 18)
+    ),
+    N_total = 500,
+    N_trials = 1,
+    N_impute = 3,
+    N_mcmc = 20,
+    method = "bayes-surv",
+    backend = "sequential"
+  )
+  predictive_calls <- list()
+  final_calls <- list()
+  original_predictive <- analyse_comp_survival
+  original_final <- analyse_final
+  record_final <- function(...) {
+    values <- as.list(environment())
+    final_calls[[length(final_calls) + 1L]] <<- c(
+      N = nrow(values$data_in), horizon = values$end_of_study
+    )
+    do.call(original_final, values)
+  }
+  formals(record_final) <- formals(original_final)
+  local_mocked_bindings(
+    analyse_comp_survival = function(outcome, end_of_study, ...) {
+      predictive_calls[[length(predictive_calls) + 1L]] <<- c(
+        N = length(outcome$time),
+        horizon = end_of_study
+      )
+      original_predictive(outcome = outcome, end_of_study = end_of_study, ...)
+    },
+    analyse_final = record_final
+  )
+  set.seed(25)
+  before <- .Random.seed
+  scheduled <- do.call(sim_horizon_paths, args)
+  expect_identical(.Random.seed, before)
+  expect_identical(attr(scheduled, "arguments")$horizon_scope, "scheduled")
+  required <- rbind(
+    cbind(
+      N = args$endpoint_schedule$N,
+      horizon = args$endpoint_schedule$horizon
+    ),
+    c(N = 500, horizon = 18)
+  )
+  calls <- do.call(rbind, predictive_calls)
+  expect_equal(nrow(calls), 8 * args$N_impute)
+  expect_true(all(
+    calls[calls[, "N"] < 500, "horizon"] ==
+      args$endpoint_schedule$horizon[match(
+        calls[calls[, "N"] < 500, "N"],
+        args$endpoint_schedule$N
+      )]
+  ))
+  expect_equal(
+    sum(calls[, "N"] == 500 & calls[, "horizon"] == 18),
+    4 * args$N_impute
+  )
+  expect_equal(do.call(rbind, final_calls), required)
+  for (i in seq_len(4)) {
+    evidence <- scheduled$trials[[1]]$interims[[i]]
+    expect_length(evidence[[2]]$scores$maximum, args$N_impute)
+    expect_length(evidence[[if (i < 4) 1 else 2]]$scores$current, args$N_impute)
+    if (i < 4) {
+      expect_null(evidence[[2]]$scores$current)
+    } else {
+      expect_null(evidence[[1]])
+    }
+  }
+
+  predictive_calls <- final_calls <- list()
+  full <- do.call(sim_horizon_paths, c(args, list(horizon_scope = "all")))
+  expect_identical(.Random.seed, before)
+  expect_length(predictive_calls, 12 * args$N_impute)
+  expect_length(final_calls, 10)
+  expect_equal(
+    attr(scheduled, "score_storage_bytes") / attr(full, "score_storage_bytes"),
+    2 / 3
+  )
+  rows <- is.finite(scheduled$trials[[1]]$finals$post_prob_ha)
+  expect_identical(
+    scheduled$trials[[1]]$finals[rows, ],
+    full$trials[[1]]$finals[rows, ]
+  )
+
+  predictive_calls <- final_calls <- list()
+  direct <- do.call(
+    sim_horizon_trials,
+    c(args, list(Fn = 0, Sn = .9, prob_ha = 1))
+  )
+  expect_identical(.Random.seed, before)
+  expect_length(predictive_calls, 8 * args$N_impute)
+  expect_equal(
+    do.call(rbind, final_calls),
+    matrix(c(500, 18), nrow = 1, dimnames = list(NULL, c("N", "horizon")))
+  )
+  replay <- apply_horizon_rules(
+    scheduled,
+    args$endpoint_schedule,
+    Fn = 0,
+    Sn = .9,
+    prob_ha = 1
+  )
+  expect_identical(direct$sims, replay$sims)
+})
+
+test_that("binary horizon predictions omit unused current-cohort tests", {
+  args <- horizon_test_args(N_trials = 1, bin_method = "mc")
+  scheduled <- do.call(sim_horizon_paths, args)
+  full <- do.call(sim_horizon_paths, c(args, list(horizon_scope = "all")))
+  early <- scheduled$trials[[1]]$interims[[1]][[2]]
+  expect_null(early$scores$current)
+  expect_equal(
+    early$diagnostics$binary_count_reuse$analysis_requests,
+    args$N_impute
+  )
+  expect_equal(
+    full$trials[[1]]$interims[[1]][[
+      2
+    ]]$diagnostics$binary_count_reuse$analysis_requests,
+    2 * args$N_impute
+  )
+  expect_identical(
+    early$scores$maximum,
+    full$trials[[1]]$interims[[1]][[2]]$scores$maximum
+  )
 })

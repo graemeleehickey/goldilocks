@@ -35,7 +35,8 @@ sim_horizon_paths(
   seed = NULL,
   prior_surv_final = prior_surv,
   generation_cutpoints = cutpoints,
-  binary_imputation = NULL
+  binary_imputation = NULL,
+  horizon_scope = c("scheduled", "all")
 )
 }
 \arguments{
@@ -63,7 +64,7 @@ positive, strictly increasing calendar times at which the enrollment rate
 changes. Time zero is implicit, and \code{length(lambda)} must equal
 \code{length(lambda_time) + 1}.}
 
-\item{endpoint_schedule}{Data frame with exactly two numeric columns, \code{N} and \code{horizon}, containing every planned interim enrollment size in increasing order and a positive, nondecreasing endpoint horizon at each look. All interim sizes must be less than \code{N_total}. The saved horizons are derived as \code{sort(unique(c(endpoint_schedule$horizon, final_horizon)))} and evaluated at every look, allowing subsequent comparison of schedules using the same looks and endpoint times. Use a zero-row data frame with numeric columns when there are no interims.}
+\item{endpoint_schedule}{Data frame with exactly two numeric columns, \code{N} and \code{horizon}, containing every planned interim enrollment size in increasing order and a positive, nondecreasing endpoint horizon at each look. All interim sizes must be less than \code{N_total}. Use a zero-row data frame with numeric columns when there are no interims.}
 
 \item{final_horizon}{Required endpoint time for the maximum-\eqn{N} final analysis, all futility predictions, and planned outcome collection for every participant from enrollment. It must be at least every scheduled horizon. The generating hazards must describe this entire period.}
 
@@ -210,12 +211,14 @@ that the completed-data analysis discards. Explicit event-time imputation
 remains available when reproducing earlier simulations.
 Time-to-event analysis methods always use event-time imputation and ignore
 this choice. Saved analysis settings record the resolved imputation method.}
+
+\item{horizon_scope}{Which success horizons to evaluate at each interim. The default, \code{"scheduled"}, evaluates only that look's scheduled horizon and retains the corresponding cohort's final analysis. This supports comparisons of stopping thresholds with the schedule fixed. \code{"all"} evaluates every distinct horizon in \code{endpoint_schedule} and \code{final_horizon} at every look, retaining final analyses for all cohort-horizon combinations. Use it when comparing different endpoint schedules; it requires more computation and storage. Both choices retain maximum-cohort futility predictions and the maximum-sample final analysis at \code{final_horizon}.}
 }
 \value{
-A \code{goldilocks_horizon_paths} object with \code{trials}, a calculation-level \code{failures} table including \code{horizon}, \code{schema_version}, and \code{call}. Each trial retains per-look evidence for each horizon and final analyses for each cohort and horizon. Separate posterior diagnostics record the event counts, exposure, and Gamma updates used at each data cut. Attributes retain evaluated arguments, horizon-specific priors, enrollment design, and random-number and computation settings. Save and restore paths with \code{\link[=saveRDS]{saveRDS()}} and \code{\link[=readRDS]{readRDS()}}. Memory grows with trials, looks, horizons, and imputation count.
+A \code{goldilocks_horizon_paths} object with \code{trials}, a calculation-level \code{failures} table including \code{horizon}, \code{schema_version}, and \code{call}. Each trial retains per-look evidence and cohort final analyses for the requested \code{horizon_scope}. Separate posterior diagnostics record the event counts, exposure, and Gamma updates used at each evaluated data cut. Attributes retain evaluated arguments, horizon-specific priors, enrollment design, and random-number and computation settings. Save and restore paths with \code{\link[=saveRDS]{saveRDS()}} and \code{\link[=readRDS]{readRDS()}}. Memory grows with trials, looks, evaluated horizons, and imputation count.
 }
 \description{
-Generates one set of event and dropout histories per trial and evaluates every planned interim at each supported endpoint horizon. The saved evidence can be reused by \code{\link[=apply_horizon_rules]{apply_horizon_rules()}} to calibrate stopping thresholds and prespecified horizon schedules.
+Generates one set of event and dropout histories per trial and evaluates every planned interim at its scheduled success horizon, with futility prediction at the final horizon. The saved evidence can be reused by \code{\link[=apply_horizon_rules]{apply_horizon_rules()}} to calibrate stopping thresholds. Set \code{horizon_scope = "all"} to compare different endpoint schedules as well.
 }
 \details{
 Success prediction at horizon H fits its predictive hazard model using only follow-up through H that is available at the look's calendar date. It imputes completed outcomes through H among currently enrolled participants. Futility prediction uses a separate model fitted to available follow-up through \code{final_horizon}, and predicts success at that horizon at maximum \eqn{N}. Follow-up after H cannot inform the success model, including when a hazard interval crosses H. When H equals \code{final_horizon}, the two predictions share a fitted predictive model.
@@ -226,7 +229,7 @@ The final analysis after an expected-success stop uses that look's endpoint, eve
 
 \code{prop_loss} describes an exponential dropout distribution independently of the analysis endpoint. For example, \verb{prop_loss = 0.05, dropout_horizon = 12, final_horizon = 18} retains a 5\% dropout probability by month 12 while generating follow-up through month 18. Dropout after month 12 does not make the 12-month endpoint missing.
 
-All other fixed design settings and analysis restrictions follow \code{\link[=sim_trial_paths]{sim_trial_paths()}}. Explicit seeds preserve the caller's random-number state and reproduce results across supported computation methods. Use different explicit seeds for separate batches; trial identifiers start at 1 in each call. Changing the set of retained horizons changes the allocation of random numbers. Changing only a candidate schedule or thresholds does not. Select designs using one set of trial paths and assess the complete adaptive design using independent simulations.
+All other fixed design settings and analysis restrictions follow \code{\link[=sim_trial_paths]{sim_trial_paths()}}. Explicit seeds preserve the caller's random-number state and reproduce results across supported computation methods. Use different explicit seeds for separate batches; trial identifiers start at 1 in each call. For the same seed, set of horizons, and other settings, shared calculations agree between \code{"scheduled"} and \code{"all"}. Changing the set of horizons changes the allocation of random numbers. Changing only a candidate schedule or thresholds does not. With \code{"scheduled"}, applying a different endpoint schedule raises an error; simulate with \code{"all"} to support that comparison. Select designs using one set of trial paths and assess the complete adaptive design using independent simulations.
 }
 \examples{
 schedule <- data.frame(N = c(20, 40), horizon = c(12, 18))

@@ -2,7 +2,7 @@
 #'
 #' @description Applies endpoint horizons and stopping thresholds without further imputation, fitting, or random-number generation.
 #' @param paths A complete `goldilocks_horizon_paths` object from [sim_horizon_paths()].
-#' @param endpoint_schedule Data frame with exactly two columns, `N` and `horizon`, containing every planned interim enrollment size in increasing order and a nondecreasing endpoint horizon at each look. Horizons must be available in the saved paths. Use a zero-row data frame with numeric columns when there are no interims.
+#' @param endpoint_schedule Data frame with exactly two columns, `N` and `horizon`, containing every planned interim enrollment size in increasing order and a nondecreasing endpoint horizon at each look. With paths generated using `horizon_scope = "scheduled"`, this must match the original schedule. Use `horizon_scope = "all"` in [sim_horizon_paths()] to compare schedules using the same looks and available endpoint horizons. Previously saved paths without a scope setting retain their original coverage of all horizons. Use a zero-row data frame with numeric columns when there are no interims.
 #' @inheritParams apply_stopping_rules
 #' @param Fn Futility threshold: one probability repeated at every interim or one per scheduled look. `NULL` or zero disables futility; the default is `0.05`.
 #' @param Sn Expected-success threshold: one probability repeated at every interim or one per scheduled look. The default is `0.9`. `Sn = 1` requires `Qn = 1` and disables both success-stopping rules. To allow immediate success without an expected-success accrual stop, set `Sn` equal to `Qn` below `1`.
@@ -58,7 +58,8 @@ apply_horizon_rules <- function(
   result_args$endpoint_schedule <- schedule
   result_args$return_trace <- return_trace
   attr(out, "arguments") <- c(
-    result_args, attr(out, "stopping_rules", exact = TRUE)
+    result_args,
+    attr(out, "stopping_rules", exact = TRUE)
   )
   attr(out, "path_metadata")$arguments <- args
   attr(out, "path_metadata")$bank_type <- "goldilocks_horizon_paths"
@@ -70,18 +71,24 @@ validate_horizon_paths <- function(paths) {
   if (
     !inherits(paths, "goldilocks_horizon_paths") ||
       (!identical(paths$schema_version, 1L) &&
-        !identical(paths$schema_version, 2L))
+        !identical(paths$schema_version, 2L) &&
+        !identical(paths$schema_version, 3L))
   ) {
     stop(
-      "'paths' must be a supported goldilocks_horizon_paths object (schema version 1 or 2)"
+      "'paths' must be a supported goldilocks_horizon_paths object (schema version 1, 2, or 3)"
     )
   }
   args <- attr(paths, "arguments", exact = TRUE)
   required <- setdiff(names(formals(sim_horizon_paths)), "binary_imputation")
+  if (paths$schema_version < 3L) {
+    required <- setdiff(required, "horizon_scope")
+  }
   if (identical(paths$schema_version, 1L)) {
     required <- c(
       setdiff(required, "endpoint_schedule"),
-      "interim_look", "endpoint_horizons", "followup_horizon"
+      "interim_look",
+      "endpoint_horizons",
+      "followup_horizon"
     )
   }
   if (

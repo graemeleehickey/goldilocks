@@ -142,7 +142,7 @@ plot_event_risk(control_hazard, treatment_hazard, "Treatment under the alternati
 
 Participants are randomized equally in blocks of two and accrue at an average rate of 10 per month. There is no dropout in the main example. Predictive imputation uses independent Gamma(0.5, 20) shape-rate priors for each arm and hazard interval. These have mean hazard 0.025 per month, with prior contributions of 0.5 events and 20 participant-months in each interval. The second interval can be entirely prior-driven at early looks, so its prior is part of the design specification even while success is assessed at 12 months.
 
-The completed-data analysis is Bayesian binary, comparing treatment-minus-control event risk against zero in the `"less"` direction. It uses independent Beta(1, 1) priors and numerical quadrature. The predictive Gamma model generates missing event times; it is distinct from this beta-binomial analysis. With no missing final endpoint outcomes, `prior_surv_final` does not enter the completed binary analysis, but it is specified explicitly alongside the other simulation settings.
+The completed-data analysis is Bayesian binary, comparing treatment-minus-control event risk against zero in the `"less"` direction. It uses independent Beta(1, 1) priors and numerical quadrature. The predictive Gamma model supplies the probabilities for imputing missing endpoint indicators; it is distinct from this beta-binomial analysis. With no missing final endpoint outcomes, `prior_surv_final` does not enter the completed binary analysis, but it is specified explicitly alongside the other simulation settings.
 
 ```{r fixed-design}
 fixed_design <- list(
@@ -180,11 +180,11 @@ rule <- list(Fn = 0.05, Sn = 0.90, Qn = 1, prob_ha = 0.975)
 
 There are 500 trial replicates per scenario and 100 predictive imputations per look and endpoint. Quadrature does not use `N_mcmc`. These counts keep the example manageable; the resulting Monte Carlo intervals show the precision available. Increasing `N_trials` improves the operating-characteristic estimates. Changing `N_impute` changes the precision of the stopping calculation itself, so it should be specified when calibrating and validating the design.
 
-## Simulate all looks and both horizons
+## Simulate paths for schedule comparisons
 
-We first simulate complete trial paths. Both endpoint horizons are evaluated at every planned look, including combinations not used by the current schedule. This permits later comparisons of when to switch endpoints without repeating model fitting or imputation.
+By default, `sim_horizon_paths()` evaluates current-cohort success only at the endpoint scheduled for each look. It also evaluates maximum-cohort success at 18 months for futility and retains the final analyses needed to compare stopping thresholds. Thus, the first three looks need 12-month current-cohort success and 18-month maximum-cohort success; the fourth needs both at 18 months. No separate 18-month current-cohort success calculation is needed at the earlier looks.
 
-`sim_horizon_paths()` derives the look sizes from `endpoint_schedule$N` and saves `sort(unique(c(endpoint_schedule$horizon, final_horizon)))` at every look. Here, that gives months 12 and 18, supporting either a switch at $N=300$ or a switch at $N=400$. Including `final_horizon` also ensures 18-month predictions are available if all interims use 12 months. Outcome collection runs through `final_horizon = 18` for every participant from enrollment.
+This example also compares switching endpoints at $N=300$ versus $N=400$. We therefore explicitly select `horizon_scope = "all"` below, evaluating both horizons at every planned look. The extra calculations allow different schedules to be applied without repeating model fitting or imputation. For a fixed schedule, omit this option to use the more economical default, `horizon_scope = "scheduled"`. Outcome collection runs through `final_horizon = 18` for every participant from enrollment in either case.
 
 ```{r simulate-paths}
 null_args <- c(fixed_design, list(
@@ -197,8 +197,8 @@ alternative_args <- c(fixed_design, list(
 ))
 
 paths <- list(
-  null = do.call(sim_horizon_paths, null_args),
-  alternative = do.call(sim_horizon_paths, alternative_args)
+  null = do.call(sim_horizon_paths, c(null_args, list(horizon_scope = "all"))),
+  alternative = do.call(sim_horizon_paths, c(alternative_args, list(horizon_scope = "all")))
 )
 paths$alternative
 ```
@@ -355,7 +355,7 @@ decision_table <- dplyr::select(
 knitr::kable(decision_table, digits = 3, row.names = FALSE)
 ```
 
-`Month` is calendar time since first enrollment; `Endpoint` is the success endpoint measured in months of participant follow-up. `P_stop` is the predictive probability of success if enrollment stops now and the enrolled participants are followed to that endpoint. `P_max` is the predictive probability of success if enrollment continues to $N=500$, with an 18-month endpoint. A low `P_max` supports stopping for futility. At $N=400$, it remains above the futility threshold of 0.05, so this trial continues to maximum enrollment.
+`Month` is calendar time since first enrollment; `Endpoint` is the success endpoint measured in months of participant follow-up. `P_stop` is the predictive probability of success if enrollment stops now and the enrolled participants are followed to that endpoint. `P_max` is the predictive probability of success if enrollment continues to $N=500$, with an 18-month endpoint. A low `P_max` supports stopping for futility. At $N=400$, it equals the futility threshold of 0.05. Futility requires a value strictly below the threshold, so this trial continues to maximum enrollment.
 
 Next, inspect the data used to fit the two predictive models at $N=300$. The success model predicts the 12-month result in the 300 enrolled participants; the futility model predicts the 18-month result after enrollment of 500 participants. Both models are fitted using only follow-up already observed at this interim, at calendar month `r round(trial_history$calendar_time[trial_history$planned_N == 300], 1)`.
 
@@ -490,7 +490,7 @@ This is an optional illustration and does not alter the main example. Changing `
 
 ## Direct simulation and analysis dates
 
-When evaluating one fixed schedule, `sim_horizon_trials()` skips interim calculations after a terminal stop. The short run below reproduces the first three alternative-scenario trials from the complete-path calculation. It retains the same set of horizons, settings, and seed; only the number of requested trials is reduced.
+When evaluating one fixed schedule, `sim_horizon_trials()` calculates current-cohort success only at the scheduled endpoint, retains the required final-horizon futility prediction, and skips interim calculations after a terminal stop. The short run below reproduces the first three alternative-scenario trials from the complete-path calculation. It retains the same set of horizons, settings, and seed; only the number of requested trials is reduced.
 
 ```{r direct-simulation}
 direct_args <- alternative_args

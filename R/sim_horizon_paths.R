@@ -1,8 +1,9 @@
 #' Simulate complete trial paths for prespecified endpoint horizons
 #'
-#' @description Generates one set of event and dropout histories per trial and evaluates every planned interim at each supported endpoint horizon. The saved evidence can be reused by [apply_horizon_rules()] to calibrate stopping thresholds and prespecified horizon schedules.
+#' @description Generates one set of event and dropout histories per trial and evaluates every planned interim at its scheduled success horizon, with futility prediction at the final horizon. The saved evidence can be reused by [apply_horizon_rules()] to calibrate stopping thresholds. Set `horizon_scope = "all"` to compare different endpoint schedules as well.
 #' @inheritParams sim_trial_paths
-#' @param endpoint_schedule Data frame with exactly two numeric columns, `N` and `horizon`, containing every planned interim enrollment size in increasing order and a positive, nondecreasing endpoint horizon at each look. All interim sizes must be less than `N_total`. The saved horizons are derived as `sort(unique(c(endpoint_schedule$horizon, final_horizon)))` and evaluated at every look, allowing subsequent comparison of schedules using the same looks and endpoint times. Use a zero-row data frame with numeric columns when there are no interims.
+#' @param endpoint_schedule Data frame with exactly two numeric columns, `N` and `horizon`, containing every planned interim enrollment size in increasing order and a positive, nondecreasing endpoint horizon at each look. All interim sizes must be less than `N_total`. Use a zero-row data frame with numeric columns when there are no interims.
+#' @param horizon_scope Which success horizons to evaluate at each interim. The default, `"scheduled"`, evaluates only that look's scheduled horizon and retains the corresponding cohort's final analysis. This supports comparisons of stopping thresholds with the schedule fixed. `"all"` evaluates every distinct horizon in `endpoint_schedule` and `final_horizon` at every look, retaining final analyses for all cohort-horizon combinations. Use it when comparing different endpoint schedules; it requires more computation and storage. Both choices retain maximum-cohort futility predictions and the maximum-sample final analysis at `final_horizon`.
 #' @param final_horizon Required endpoint time for the maximum-\eqn{N} final analysis, all futility predictions, and planned outcome collection for every participant from enrollment. It must be at least every scheduled horizon. The generating hazards must describe this entire period.
 #' @param dropout_horizon Reference time at which `prop_loss` specifies the independent exponential dropout probability. Defaults to `final_horizon`; it remains fixed when the analysis endpoint changes.
 #' @param prop_loss Dropout probability by `dropout_horizon`, with the same arm-specific conventions as [sim_trial_data()]. The corresponding dropout hazard is held fixed across all endpoint horizons.
@@ -20,9 +21,9 @@
 #'
 #' `prop_loss` describes an exponential dropout distribution independently of the analysis endpoint. For example, `prop_loss = 0.05, dropout_horizon = 12, final_horizon = 18` retains a 5% dropout probability by month 12 while generating follow-up through month 18. Dropout after month 12 does not make the 12-month endpoint missing.
 #'
-#' All other fixed design settings and analysis restrictions follow [sim_trial_paths()]. Explicit seeds preserve the caller's random-number state and reproduce results across supported computation methods. Use different explicit seeds for separate batches; trial identifiers start at 1 in each call. Changing the set of retained horizons changes the allocation of random numbers. Changing only a candidate schedule or thresholds does not. Select designs using one set of trial paths and assess the complete adaptive design using independent simulations.
+#' All other fixed design settings and analysis restrictions follow [sim_trial_paths()]. Explicit seeds preserve the caller's random-number state and reproduce results across supported computation methods. Use different explicit seeds for separate batches; trial identifiers start at 1 in each call. For the same seed, set of horizons, and other settings, shared calculations agree between `"scheduled"` and `"all"`. Changing the set of horizons changes the allocation of random numbers. Changing only a candidate schedule or thresholds does not. With `"scheduled"`, applying a different endpoint schedule raises an error; simulate with `"all"` to support that comparison. Select designs using one set of trial paths and assess the complete adaptive design using independent simulations.
 #'
-#' @return A `goldilocks_horizon_paths` object with `trials`, a calculation-level `failures` table including `horizon`, `schema_version`, and `call`. Each trial retains per-look evidence for each horizon and final analyses for each cohort and horizon. Separate posterior diagnostics record the event counts, exposure, and Gamma updates used at each data cut. Attributes retain evaluated arguments, horizon-specific priors, enrollment design, and random-number and computation settings. Save and restore paths with [saveRDS()] and [readRDS()]. Memory grows with trials, looks, horizons, and imputation count.
+#' @return A `goldilocks_horizon_paths` object with `trials`, a calculation-level `failures` table including `horizon`, `schema_version`, and `call`. Each trial retains per-look evidence and cohort final analyses for the requested `horizon_scope`. Separate posterior diagnostics record the event counts, exposure, and Gamma updates used at each evaluated data cut. Attributes retain evaluated arguments, horizon-specific priors, enrollment design, and random-number and computation settings. Save and restore paths with [saveRDS()] and [readRDS()]. Memory grows with trials, looks, evaluated horizons, and imputation count.
 #' @seealso [sim_horizon_trials()], [apply_horizon_rules()]
 #' @export
 #' @examples
@@ -67,7 +68,8 @@ sim_horizon_paths <- function(
   seed = NULL,
   prior_surv_final = prior_surv,
   generation_cutpoints = cutpoints,
-  binary_imputation = NULL
+  binary_imputation = NULL,
+  horizon_scope = c("scheduled", "all")
 ) {
   Call <- match.call()
   if (is.function(Call[[1L]])) {
@@ -87,7 +89,11 @@ run_horizon_simulations <- function(args, Call, schedule = NULL, rules = NULL) {
   score_bytes <- as.double(args$N_trials) *
     length(args$interim_look) *
     args$N_impute *
-    (length(args$endpoint_horizons) + 1L) *
+    (if (args$horizon_scope == "all") {
+      length(args$endpoint_horizons) + 1L
+    } else {
+      2L
+    }) *
     if (inner_mc) 12 else 8
   if (is.null(schedule) && score_bytes >= 512 * 1024^2) {
     message(sprintf(
@@ -119,7 +125,14 @@ run_horizon_simulations <- function(args, Call, schedule = NULL, rules = NULL) {
     capture_quadrature_warnings
   }
   worker <- function(i) {
-    capture_warnings(simulate(args, configs, streams[[i]], trial_ids[i], schedule, rules))
+    capture_warnings(simulate(
+      args,
+      configs,
+      streams[[i]],
+      trial_ids[i],
+      schedule,
+      rules
+    ))
   }
   indices <- seq_len(args$N_trials)
   trials <- switch(
@@ -143,7 +156,7 @@ run_horizon_simulations <- function(args, Call, schedule = NULL, rules = NULL) {
     list(
       trials = trials,
       failures = failures,
-      schema_version = 2L,
+      schema_version = 3L,
       call = Call
     ),
     class = "goldilocks_horizon_paths"
@@ -183,7 +196,11 @@ run_horizon_simulations <- function(args, Call, schedule = NULL, rules = NULL) {
       "explicit_preserve_caller"
     },
     stream_seed = stream_seed,
-    stream_layout = "trial-look-horizon-stage-v1",
+    stream_layout = if (length(args$endpoint_horizons) > 1L) {
+      "trial-look-horizon-cohort-stage-v2"
+    } else {
+      "trial-look-horizon-stage-v1"
+    },
     backend = execution$backend,
     ncores = as.integer(execution$workers)
   )
@@ -216,6 +233,12 @@ simulate_horizon_path <- function(
   looks <- args$interim_look
   cohorts <- c(looks, args$N_total)
   horizons <- args$endpoint_horizons
+  all_horizons <- is.null(schedule) && args$horizon_scope == "all"
+  selected_horizons <- if (is.null(schedule)) {
+    args$endpoint_schedule$horizon
+  } else {
+    schedule$horizon
+  }
   final_index <- match(args$final_horizon, horizons)
   failures <- empty_path_failures()
   failures$horizon <- numeric()
@@ -271,24 +294,43 @@ simulate_horizon_path <- function(
     n <- cohorts[i]
     if (i <= length(looks)) {
       evidence <- vector("list", length(horizons))
-      disabled <- !is.null(schedule) && rules$Fn[i] == 0 &&
-        rules$Sn[i] == 1 && rules$Qn[i] == 1
-      needed <- if (is.null(schedule)) {
+      disabled <- !is.null(schedule) &&
+        rules$Fn[i] == 0 &&
+        rules$Sn[i] == 1 &&
+        rules$Qn[i] == 1
+      needed <- if (all_horizons) {
         seq_along(horizons)
       } else if (disabled) {
         integer()
       } else {
-        unique(c(match(schedule$horizon[i], horizons), final_index))
+        unique(c(match(selected_horizons[i], horizons), final_index))
       }
       for (j in seq_along(horizons)) {
         # Reserve every slot, including unused calculations in direct simulation.
         stream <- parallel::nextRNGSubStream(stream)
+        prediction_stream <- stream
+        analysis_streams <- if (length(horizons) > 1L) {
+          # Separate cohort draws so omitting a success analysis cannot change
+          # the maximum-cohort prediction, or later looks and final analyses.
+          current_stream <- parallel::nextRNGSubStream(stream)
+          stream <- parallel::nextRNGSubStream(current_stream)
+          list(current = current_stream, maximum = stream)
+        } else {
+          NULL
+        }
         if (stopped || !j %in% needed) {
           next
         }
         stage <- capture_path_stage(
-          stream,
-          horizon_interim_evidence(data, configs[[j]], i, n)
+          prediction_stream,
+          horizon_interim_evidence(
+            data,
+            configs[[j]],
+            i,
+            n,
+            check_success = all_horizons || horizons[j] == selected_horizons[i],
+            analysis_streams = analysis_streams
+          )
         )
         record_failure(stage$error, "interim", i, n, horizons[j])
         if (!is.null(stage$value)) {
@@ -335,7 +377,14 @@ simulate_horizon_path <- function(
       )
       cohort$subject_impute_success <- cohort$event == 0 &
         cohort$time < horizons[j]
-      needed <- is.null(schedule) ||
+      needed <- (is.null(schedule) &&
+        (all_horizons ||
+          horizons[j] ==
+            if (i <= length(looks)) {
+              selected_horizons[i]
+            } else {
+              args$final_horizon
+            })) ||
         (i == stop_index &&
           horizons[j] ==
             if (i <= length(looks)) {
@@ -406,6 +455,7 @@ print.goldilocks_horizon_paths <- function(x, ...) {
     "\n"
   )
   cat("Maximum N:", args$N_total, "; final endpoint:", args$final_horizon, "\n")
+  cat("Horizon calculations:", args$horizon_scope, "\n")
   cat("Failed calculations:", nrow(x$failures), "\n")
   cat("Memory:", format(utils::object.size(x), units = "auto"), "\n")
   invisible(x)

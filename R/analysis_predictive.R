@@ -42,36 +42,43 @@ analyse_predictive_survival <- function(
   prob_ha,
   mc_conf_level,
   rmst_tau = end_of_study,
-  isolate_errors = FALSE
+  isolate_errors = FALSE,
+  check_success = TRUE,
+  analysis_rng = NULL
 ) {
   ##############################################################################
   ### Test for success at current sample size (-> stop for success)
   ##############################################################################
 
-  outcome_now <- complete_predictive_outcomes(
-    prepared = prepared_outcomes,
-    imputations = imputations,
-    draw = draw
-  )
-  success_now <- capture_predictive_analysis(
-    isolate_errors,
-    analyse_comp_survival(
-      outcome = outcome_now,
-      rmst_tau = rmst_tau,
-      cutpoints = cutpoints,
-      end_of_study = end_of_study,
-      interval_widths = interval_widths,
-      # Each completed trial is tested with the final analysis prior. Its
-      # outcomes were generated separately using the interim predictive prior.
-      prior_surv = prior_surv_final,
-      N_mcmc = N_mcmc,
-      single_arm = single_arm,
-      method = method,
-      alternative = alternative,
-      h0 = h0,
-      empty_interval = empty_interval
+  success_now <- NULL
+  if (check_success) {
+    outcome_now <- complete_predictive_outcomes(
+      prepared = prepared_outcomes,
+      imputations = imputations,
+      draw = draw
     )
-  )
+    success_now <- capture_predictive_analysis(
+      isolate_errors,
+      analyse_comp_survival(
+        outcome = outcome_now,
+        rmst_tau = rmst_tau,
+        cutpoints = cutpoints,
+        end_of_study = end_of_study,
+        interval_widths = interval_widths,
+        # Each completed trial is tested with the final analysis prior. Its
+        # outcomes were generated separately using the interim predictive prior.
+        prior_surv = prior_surv_final,
+        N_mcmc = N_mcmc,
+        single_arm = single_arm,
+        method = method,
+        alternative = alternative,
+        h0 = h0,
+        empty_interval = empty_interval
+      ),
+      analysis_rng = analysis_rng,
+      cohort = "current"
+    )
+  }
 
   ##############################################################################
   ### Test for success at maximum sample size (-> stop for futility)
@@ -99,13 +106,15 @@ analyse_predictive_survival <- function(
         alternative = alternative,
         h0 = h0,
         empty_interval = empty_interval
-      )
+      ),
+      analysis_rng = analysis_rng,
+      cohort = "maximum"
     )
   } else {
     success_max <- NA
   }
 
-  classification_now <- if (!is.null(prob_ha)) {
+  classification_now <- if (check_success && !is.null(prob_ha)) {
     classify_comp_analysis(
       success_now,
       prob_ha = prob_ha,
@@ -181,10 +190,12 @@ analyse_predictive_binary_counts <- function(
   check_futility,
   prob_ha,
   mc_conf_level,
-  isolate_errors = FALSE
+  isolate_errors = FALSE,
+  check_success = TRUE,
+  analysis_rng = NULL
 ) {
   n_draws <- nrow(completed_counts$current)
-  if (check_futility) {
+  if (check_futility && check_success) {
     combined <- rbind(completed_counts$current, completed_counts$maximum)
     draw_order <- as.vector(rbind(
       seq_len(n_draws),
@@ -192,9 +203,12 @@ analyse_predictive_binary_counts <- function(
     ))
     combined <- combined[draw_order, , drop = FALSE]
     stage <- rep(c("current", "maximum"), n_draws)
-  } else {
+  } else if (check_success) {
     combined <- completed_counts$current
     stage <- rep.int("current", n_draws)
+  } else {
+    combined <- completed_counts$maximum
+    stage <- rep.int("maximum", n_draws)
   }
   rownames(combined) <- NULL
 
@@ -228,7 +242,9 @@ analyse_predictive_binary_counts <- function(
         h0 = h0,
         prior_bin = prior_bin,
         bin_method = bin_method
-      )
+      ),
+      analysis_rng = analysis_rng,
+      cohort = stage[row]
     )
   })
   analyses <- if (deterministic) {
@@ -244,7 +260,11 @@ analyse_predictive_binary_counts <- function(
   unique_summaries <- sum(first_in_group)
   repeated_summaries <- length(analysis_groups) - unique_summaries
   scores <- list(
-    current = pack_analysis_scores(analyses[current]),
+    current = if (check_success) {
+      pack_analysis_scores(analyses[current])
+    } else {
+      NULL
+    },
     maximum = if (check_futility) {
       pack_analysis_scores(analyses[maximum])
     } else {

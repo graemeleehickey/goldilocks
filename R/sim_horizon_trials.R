@@ -1,6 +1,6 @@
 #' Simulate trials with a prespecified endpoint-horizon schedule
 #'
-#' @description Simulates only reached interim looks under a prespecified schedule, using separate success and futility prediction data cuts. Use [sim_horizon_paths()] when comparing many schedules or stopping thresholds.
+#' @description Simulates only reached interim looks under a prespecified schedule, evaluating current-cohort success only at the scheduled endpoint and maximum-cohort futility at the final endpoint. Use [sim_horizon_paths()] to compare stopping thresholds, or [sim_horizon_paths()] with `horizon_scope = "all"` to compare endpoint schedules.
 #' @inheritParams sim_horizon_paths
 #' @inheritParams apply_horizon_rules
 #' @details At a 12-month look with an eventual 18-month final endpoint, success imputation is fitted only to available data through month 12; futility imputation is fitted to available data through month 18. Both respect the look's calendar date. The schedule changes only if the trial reaches the corresponding look. It is not selected using interim outcomes.
@@ -69,6 +69,7 @@ sim_horizon_trials <- function(
     "prob_ha",
     "return_trace"
   )] <- NULL
+  args$horizon_scope <- "scheduled"
   args <- validate_horizon_arguments(args)
   schedule <- validate_endpoint_schedule(endpoint_schedule, args)
   rules <- normalize_horizon_rules(args, Fn, Sn, Qn, prob_ha)
