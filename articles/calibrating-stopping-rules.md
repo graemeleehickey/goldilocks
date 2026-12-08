@@ -39,7 +39,8 @@ At each interim look,
 saves the success score from every predictive completion of the
 currently enrolled cohort and the maximum cohort. A score is a posterior
 probability for a Bayesian analysis or 1-p for a frequentist analysis.
-For a completed-data threshold c, the predictive probability is
+For the completed-data threshold c= `prob_ha`, the predictive
+probability is
 
 \widehat P(c) = \frac{1}{M}\sum\_{m=1}^{M} I(s_m \> c),
 
