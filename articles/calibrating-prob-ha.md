@@ -29,17 +29,14 @@ guarantee over every possible data-generating process. A design with a
 composite null may require several prespecified nuisance-parameter
 scenarios.
 
-For repeated calibration of `Fn`, `Sn`, `Qn`, and `prob_ha`,
+An [alternative screening
+workflow](#screening-with-reusable-trial-paths) below uses
 [`sim_trial_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial_paths.md)
 and
 [`apply_stopping_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_stopping_rules.md)
-provide a reusable alternative to rerunning
-[`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
-for every candidate. See [Calibrating stopping rules from complete trial
-paths](https://graemeleehickey.github.io/goldilocks/articles/calibrating-stopping-rules.md)
-for reusable trial paths, both futility measures, and examples of
-individual stopping decisions. The screening and independent-validation
-principles below apply to either workflow.
+to compare the same candidates without repeating predictive imputation
+and analysis for each threshold. The screening and
+independent-validation principles apply to either workflow.
 
 ## Design and null scenario
 
@@ -267,6 +264,85 @@ selected_prob_ha <- min(controlled_candidates)
 selected_prob_ha
 #> [1] 0.985
 ```
+
+## Screening with reusable trial paths
+
+As an alternative to running
+[`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
+seven times, simulate 2,000 complete null trial paths once with
+[`sim_trial_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial_paths.md).
+At each planned look, it saves the success scores from the predictive
+completions, together with final analyses for each possible stopping
+cohort.
+[`apply_stopping_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_stopping_rules.md)
+then uses those saved calculations to evaluate each candidate `prob_ha`,
+without further simulation or model fitting.
+
+The example below retains the same design, candidate grid, and Monte
+Carlo settings. The fixed design goes to
+[`sim_trial_paths()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial_paths.md);
+the decision thresholds go to
+[`apply_stopping_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_stopping_rules.md).
+We then use the same Monte Carlo criterion to select a candidate.
+
+``` r
+
+path_design <- calibration_design
+path_design[c("Fn", "Sn", "Qn", "return_trace")] <- NULL
+
+screening_paths <- do.call(
+  sim_trial_paths,
+  c(path_design, list(N_trials = 2000, seed = 67201))
+)
+
+path_results <- lapply(prob_ha_grid, function(threshold) {
+  apply_stopping_rules(
+    paths = screening_paths,
+    Fn = calibration_design$Fn,
+    Sn = calibration_design$Sn,
+    Qn = calibration_design$Qn,
+    prob_ha = threshold
+  )
+})
+names(path_results) <- sprintf("prob_ha = %.3f", prob_ha_grid)
+
+path_summary <- summarise_sims(path_results)
+path_summary$prob_ha <- prob_ha_grid
+path_summary$type1_status <- classify_type1(path_summary, target_type1)
+
+controlled_candidates <- path_summary$prob_ha[
+  path_summary$type1_status == "controlled"
+]
+if (length(controlled_candidates) == 0L) {
+  stop("No candidate meets the criterion; revise the grid or simulation size.")
+}
+selected_prob_ha <- min(controlled_candidates)
+```
+
+Reusing the paths can reduce computing time when comparing several
+thresholds. The trade-off is that complete paths calculate every planned
+look, including those that an individual candidate would never reach,
+and require more memory to retain the scores. The saving therefore
+depends on the number of candidates and how often trials stop early; it
+need not be sevenfold for this grid.
+
+All candidates use the same trial paths and predictive scores, so their
+estimates are correlated. The path simulation uses different
+random-number sequences from
+[`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md),
+even with the same seed, so its estimates and selected threshold need
+not match those above exactly. If using this alternative, pass its
+`selected_prob_ha` to the independent validation below, retaining the
+fresh seed. The validation results displayed below belong to the
+original screening example.
+
+The saved paths can also be reused to compare `Fn`, `Sn`, and `Qn`.
+Changes to the data-generating scenario or to settings used in the
+calculations, such as the analysis method, priors, endpoint horizon, or
+`N_impute`, require new paths. See [Calibrating stopping rules from
+complete trial
+paths](https://graemeleehickey.github.io/goldilocks/articles/calibrating-stopping-rules.md)
+for examples of these comparisons.
 
 ## Independent validation
 
