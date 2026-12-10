@@ -208,8 +208,8 @@ sim_horizon_trials(
   One-sided alternatives (`"greater"` and `"less"`) are supported for
   `method = "bayes-surv"` and `method = "bayes-bin"`. All three options
   are supported for `method = "logrank"`, `method = "cox"`,
-  `method = "rmst"`, `method = "riskdiff-wald"`, and
-  `method = "riskdiff-fm"`. For an adverse event, benefit is in the
+  `method = "rmst"`, `method = "km-wald"`, `method = "riskdiff-wald"`,
+  and `method = "riskdiff-fm"`. For an adverse event, benefit is in the
   `"greater"` direction for RMST (longer event-free time) and the
   `"less"` direction for the other methods (lower hazard or event
   probability).
@@ -217,9 +217,10 @@ sim_horizon_trials(
 - h0:
 
   Common null value or margin, overridden by `horizon_settings$h0` when
-  supplied. Bayesian and risk-difference methods use event-probability
-  scales, Cox uses log hazard ratio, RMST uses treatment-control
-  differences in time units, and log-rank requires zero. See
+  supplied. Bayesian, Kaplan-Meier, and risk-difference methods use
+  event-probability scales, Cox uses log hazard ratio, RMST uses
+  treatment-control differences in time units, and log-rank requires
+  zero. See
   [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
   for method-specific directions and allowable ranges.
 
@@ -269,7 +270,8 @@ sim_horizon_trials(
   analysis. Available choices are a log-rank (`method = "logrank"`)
   test, Cox proportional hazards regression model Wald test
   (`method = "cox"`), a restricted mean survival time difference Wald
-  test (`method = "rmst"`), a fully-Bayesian piecewise-exponential
+  test (`method = "rmst"`), a single-arm Kaplan-Meier event-risk Wald
+  test (`method = "km-wald"`), a fully-Bayesian piecewise-exponential
   analysis (`method = "bayes-surv"`), a Bayesian beta-binomial analysis
   of complete binary outcomes (`method = "bayes-bin"`), a frequentist
   risk-difference Wald test (`method = "riskdiff-wald"`), or a
@@ -289,10 +291,10 @@ sim_horizon_trials(
   `N_mcmc`, while `N_impute` controls interim prediction. Other
   final-imputation methods and restrictions are the same as in
   [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md):
-  log-rank imputation is unavailable, and Farrington-Manning imputation
-  requires no missing outcomes. Cox, RMST, and risk-difference Wald
-  imputation require at least two imputations and positive pooled
-  variance.
+  log-rank imputation is unavailable, and Farrington-Manning and
+  Kaplan-Meier imputation require no missing outcomes. Cox, RMST, and
+  risk-difference Wald imputation require at least two imputations and
+  positive pooled variance.
 
 - empty_interval:
 

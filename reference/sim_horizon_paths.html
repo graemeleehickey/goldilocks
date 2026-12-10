@@ -199,14 +199,14 @@ hypothesis. It must be one of <code>"greater"</code> (the default), <code>"less"
 <code>"two.sided"</code>. One-sided alternatives (<code>"greater"</code> and <code>"less"</code>) are
 supported for <code>method = "bayes-surv"</code> and <code>method = "bayes-bin"</code>. All three
 options are supported for <code>method = "logrank"</code>, <code>method = "cox"</code>,
-<code>method = "rmst"</code>, <code>method = "riskdiff-wald"</code>, and
+<code>method = "rmst"</code>, <code>method = "km-wald"</code>, <code>method = "riskdiff-wald"</code>, and
 <code>method = "riskdiff-fm"</code>. For an adverse event, benefit is in the
 <code>"greater"</code> direction for RMST (longer event-free time) and the <code>"less"</code>
 direction for the other methods (lower hazard or event probability).</p></dd>
 
 
 <dt id="arg-h-">h0<a class="anchor" aria-label="anchor" href="#arg-h-"></a></dt>
-<dd><p>Common null value or margin, overridden by <code>horizon_settings$h0</code> when supplied. Bayesian and risk-difference methods use event-probability scales, Cox uses log hazard ratio, RMST uses treatment-control differences in time units, and log-rank requires zero. See <code><a href="sim_trials.html">sim_trials()</a></code> for method-specific directions and allowable ranges.</p></dd>
+<dd><p>Common null value or margin, overridden by <code>horizon_settings$h0</code> when supplied. Bayesian, Kaplan-Meier, and risk-difference methods use event-probability scales, Cox uses log hazard ratio, RMST uses treatment-control differences in time units, and log-rank requires zero. See <code><a href="sim_trials.html">sim_trials()</a></code> for method-specific directions and allowable ranges.</p></dd>
 
 
 <dt id="arg-n-impute">N_impute<a class="anchor" aria-label="anchor" href="#arg-n-impute"></a></dt>
@@ -242,7 +242,8 @@ simulate. The default is <code>10</code>.</p></dd>
 final analysis. Available choices are a log-rank (<code>method = "logrank"</code>)
 test, Cox proportional hazards regression model Wald test
 (<code>method = "cox"</code>), a restricted mean survival time difference Wald test
-(<code>method = "rmst"</code>), a fully-Bayesian piecewise-exponential analysis
+(<code>method = "rmst"</code>), a single-arm Kaplan-Meier event-risk Wald test
+(<code>method = "km-wald"</code>), a fully-Bayesian piecewise-exponential analysis
 (<code>method = "bayes-surv"</code>), a Bayesian beta-binomial analysis of complete
 binary outcomes (<code>method = "bayes-bin"</code>), a frequentist risk-difference
 Wald test (<code>method = "riskdiff-wald"</code>), or a Farrington-Manning score test
@@ -252,7 +253,7 @@ warning. The default is <code>"logrank"</code>. See Details.</p></dd>
 
 
 <dt id="arg-imputed-final">imputed_final<a class="anchor" aria-label="anchor" href="#arg-imputed-final"></a></dt>
-<dd><p>Logical; whether to impute outcomes lost before the selected endpoint in final analyses. Defaults to <code>FALSE</code>. For <code>method = "bayes-surv"</code> with <code>empty_interval = "prior"</code>, both values use the observed-data posterior at the selected endpoint, retaining censored follow-up; averaging completed-data posteriors under the same model and prior targets this posterior directly. Final precision is controlled by <code>N_mcmc</code>, while <code>N_impute</code> controls interim prediction. Other final-imputation methods and restrictions are the same as in <code><a href="sim_trials.html">sim_trials()</a></code>: log-rank imputation is unavailable, and Farrington-Manning imputation requires no missing outcomes. Cox, RMST, and risk-difference Wald imputation require at least two imputations and positive pooled variance.</p></dd>
+<dd><p>Logical; whether to impute outcomes lost before the selected endpoint in final analyses. Defaults to <code>FALSE</code>. For <code>method = "bayes-surv"</code> with <code>empty_interval = "prior"</code>, both values use the observed-data posterior at the selected endpoint, retaining censored follow-up; averaging completed-data posteriors under the same model and prior targets this posterior directly. Final precision is controlled by <code>N_mcmc</code>, while <code>N_impute</code> controls interim prediction. Other final-imputation methods and restrictions are the same as in <code><a href="sim_trials.html">sim_trials()</a></code>: log-rank imputation is unavailable, and Farrington-Manning and Kaplan-Meier imputation require no missing outcomes. Cox, RMST, and risk-difference Wald imputation require at least two imputations and positive pooled variance.</p></dd>
 
 
 <dt id="arg-empty-interval">empty_interval<a class="anchor" aria-label="anchor" href="#arg-empty-interval"></a></dt>

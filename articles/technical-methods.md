@@ -519,6 +519,7 @@ analysis quantity Q(\mathcal{D}) depends on the analysis method:
 | Two-arm randomized trial | `riskdiff-wald` | 1-p(\mathcal{D}), where p(\mathcal{D}) is the Wald-test P-value for the treatment-control event-risk difference | `"less"`, `"greater"`, `"two.sided"` |
 | Two-arm randomized trial | `riskdiff-fm` | 1-p(\mathcal{D}), where p(\mathcal{D}) is the Farrington-Manning score-test P-value for the treatment-control event-risk difference | `"less"`, `"greater"`, `"two.sided"` |
 | Two-arm randomized trial | `bayes-surv` | \Pr(\Delta \< h_0 \mid \mathcal{D}) or \Pr(\Delta \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
+| Single-arm trial | `km-wald` | 1-p(\mathcal{D}) for an untransformed Kaplan-Meier Wald test of event risk at the endpoint against fixed h_0 | `"less"`, `"greater"`, `"two.sided"` |
 | Single-arm trial | `bayes-surv` | \Pr(p_1(\tau) \< h_0 \mid \mathcal{D}) or \Pr(p_1(\tau) \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
 | Two-arm randomized trial | `bayes-bin` | \Pr(\Delta\_{\mathrm{bin}} \< h_0 \mid \mathcal{D}) or \Pr(\Delta\_{\mathrm{bin}} \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
 | Single-arm trial | `bayes-bin` | \Pr(\pi_1 \< h_0 \mid \mathcal{D}) or \Pr(\pi_1 \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
@@ -683,11 +684,41 @@ proportional hazards regression. For `method = "rmst"`, success uses a
 Wald test of the treatment-control RMST difference through `rmst_tau`.
 For a treatment-control difference in binary event risks at
 `end_of_study`, `method = "riskdiff-wald"` uses a Wald test and
-`method = "riskdiff-fm"` uses a Farrington-Manning score test. For these
+`method = "riskdiff-fm"` uses a Farrington-Manning score test. For a
+single-arm event-risk performance goal, `method = "km-wald"` uses an
+untransformed Kaplan-Meier Wald test with Greenwood variance. For these
 methods, `goldilocks` stores 1-p in `post_prob_ha`; this is not a
 posterior probability, but it puts frequentist and Bayesian rules on a
 common “larger is stronger evidence” scale. For example, a one-sided
 test at \alpha = 0.025 corresponds to `prob_ha = 0.975`.
+
+For `method = "km-wald"`, define \widehat p(T)=1-\widehat S(T) at T=
+`end_of_study`, where \widehat S is the Kaplan-Meier estimate. With
+event counts d_j and risk sets n_j at distinct event times t_j\le T, use
+V=\widehat S(T)^2\sum\_{t_j\le T}d_j/\\n_j(n_j-d_j)\\ and
+Z\_{\mathrm{KM}}=(\widehat p(T)-h_0)/\sqrt V. The event-risk goal must
+satisfy 0\<h_0\<1. The success scores for `"less"`, `"greater"`, and
+`"two.sided"` are 1-\Phi(Z\_{\mathrm{KM}}), \Phi(Z\_{\mathrm{KM}}), and
+1-2\Phi(-\|Z\_{\mathrm{KM}}\|), respectively. A 60% survival goal
+corresponds to `h0 = 0.40` and `alternative = "less"` for superiority.
+This is a pointwise normal approximation (Kaplan and Meier, 1958; Klein
+and Moeschberger, 2003, Sections 4.2-4.3), with no transformation or
+score-test substitution. It assumes independent censoring and treats the
+benchmark as fixed. Normal-approximation accuracy can be poor near
+probability boundaries or with little information. The [single-arm
+vignette](https://graemeleehickey.github.io/goldilocks/articles/single-arm.html#frequentist-kaplan-meier-analysis)
+gives the hypotheses, limitations, and a worked example.
+
+Censored participants contribute to risk sets until censoring;
+observations after T are administratively censored, and events exactly
+at T count before tied censoring. The method rejects empty data, zero
+variance, and positive survival beyond supported follow-up as
+non-estimable. No events or zero survival yield zero plug-in variance
+and cannot produce a Wald test. Without censoring before T, the estimate
+and variance reduce to the observed event proportion and \widehat
+p(1-\widehat p)/n. Final multiple-imputation pooling is unavailable;
+complete final outcomes use the direct test with either flag. Interim
+predictive imputation uses the existing Bayesian hazard model unchanged.
 
 For backward compatibility, `method = "riskdiff"` is accepted as an
 alias for `"riskdiff-wald"` and produces a warning. Results identify the
@@ -1118,19 +1149,21 @@ imputation is required and `imputed_final = TRUE`, `bayes-bin` and
 completed dataset and average the posterior summaries. Cox regression,
 RMST, and `riskdiff-wald` instead pool completed-data scalar estimates
 and variances using Rubin’s rules as described above; `N_impute` must be
-at least two. Genuine final imputation is unsupported for `riskdiff-fm`.
-Imputed final analyses remain unavailable for `method = "logrank"`
-because no pooling rule is implemented for that test.
+at least two. Genuine final imputation is unsupported for `riskdiff-fm`
+and `km-wald`. Imputed final analyses remain unavailable for
+`method = "logrank"` because no pooling rule is implemented for that
+test.
 
 If `imputed_final = FALSE`, the final analysis uses observed
 right-censored data for methods that can handle censoring (`logrank`,
-`cox`, `rmst`, and `bayes-surv`). For `riskdiff-wald`, `riskdiff-fm`,
-and `bayes-bin`, lost-to-follow-up subjects are excluded because these
-methods require complete binary outcomes and have no mechanism for
-right-censored observations. Rubin pooling applies to imputed Cox, RMST,
-and `riskdiff-wald` final analyses; it does not alter the interim
-posterior-predictive calculation, where each simulated completed trial
-is tested separately before the success indicators are averaged.
+`cox`, `rmst`, `km-wald`, and `bayes-surv`). For `riskdiff-wald`,
+`riskdiff-fm`, and `bayes-bin`, lost-to-follow-up subjects are excluded
+because these methods require complete binary outcomes and have no
+mechanism for right-censored observations. Rubin pooling applies to
+imputed Cox, RMST, and `riskdiff-wald` final analyses; it does not alter
+the interim posterior-predictive calculation, where each simulated
+completed trial is tested separately before the success indicators are
+averaged.
 
 The independent dropout mechanism in [Section
 3.1](#independent-dropout-and-administrative-censoring) supports
@@ -1377,12 +1410,12 @@ cut-points. This can be useful when there is a clinically plausible
 early-risk period, but each additional interval adds parameters and can
 make interim posteriors more diffuse.
 
-The package also supports single-arm Bayesian Goldilocks designs by
-replacing the concurrent control with an external benchmark h_0, often
-referred to as a performance goal (PG) or objective performance
-criterion (OPC). This is convenient for early-phase, rare-disease, or
-proof-of-concept settings, but validity then depends on the benchmark
-being transportable to the enrolled population.
+The package also supports single-arm Bayesian and Kaplan-Meier
+Goldilocks designs by replacing the concurrent control with an external
+benchmark h_0, often referred to as a performance goal (PG) or objective
+performance criterion (OPC). This is convenient for early-phase,
+rare-disease, or proof-of-concept settings, but validity then depends on
+the benchmark being transportable to the enrolled population.
 
 For complete binary endpoints, `method = "bayes-bin"` uses a conjugate
 beta-binomial analysis. Pending endpoint statuses are still imputed from
@@ -1410,3 +1443,11 @@ Drugs and Biologics Guidance for Industry*. December 2019.
 U.S. Food and Drug Administration. *Guidance for the Use of Bayesian
 Statistics in Medical Device Clinical Trials*. February 5, 2010.
 <https://www.fda.gov/media/71512/download>.
+
+Kaplan EL, Meier P. Nonparametric estimation from incomplete
+observations. *Journal of the American Statistical Association*, 1958;
+**53**: 457-481. <doi:10.1080/01621459.1958.10501452>.
+
+Klein JP, Moeschberger ML. *Survival Analysis: Techniques for Censored
+and Truncated Data*. 2nd ed. Springer, 2003. Sections 4.2-4.3.
+<doi:10.1007/b97377>.

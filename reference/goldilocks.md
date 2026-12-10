@@ -4,9 +4,10 @@ Implements the Goldilocks Bayesian adaptive design proposed by Broglio
 et al. (2014) for single-arm and randomized two-arm trials. Outcomes are
 generated with an underlying piecewise-exponential event-time model.
 Final analyses may retain the time-to-event outcome
-(`method = "logrank"`, `"cox"`, `"rmst"`, or `"bayes-surv"`) or reduce
-complete follow-up to event status at a fixed endpoint time
-(`method = "riskdiff-wald"`, `"riskdiff-fm"`, or `"bayes-bin"`).
+(`method = "logrank"`, `"cox"`, `"rmst"`, `"km-wald"`, or
+`"bayes-surv"`) or reduce complete follow-up to event status at a fixed
+endpoint time (`method = "riskdiff-wald"`, `"riskdiff-fm"`, or
+`"bayes-bin"`).
 
 The method can be used for a confirmatory trial to select a sample size
 based on accumulating data. During accrual, predictive probabilities are

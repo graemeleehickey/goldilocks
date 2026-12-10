@@ -14,6 +14,15 @@ Both respect the interim calendar date.
 
 ### New features
 
+- Added `method = "km-wald"` for single-arm testing against a fixed
+  event-risk performance goal `0 < h0 < 1`. The untransformed Wald test
+  uses Kaplan-Meier event risk and Greenwood variance, with all three
+  alternatives. It retains observed censoring, counts events at the
+  endpoint, and reports zero variance or unsupported follow-up as
+  non-estimable. Interim predictive imputation, complete trial paths,
+  and endpoint-specific performance goals are supported. Final
+  multiple-imputation pooling is unavailable; complete final outcomes
+  use the direct test with either imputation flag.
 - Summaries and plots now omit immediate-success information when the
   stored design disables that rule at every look. Enabled rules remain
   visible even when no trial stops for immediate success. Raw simulation

@@ -196,8 +196,8 @@ sim_trial_paths(
   One-sided alternatives (`"greater"` and `"less"`) are supported for
   `method = "bayes-surv"` and `method = "bayes-bin"`. All three options
   are supported for `method = "logrank"`, `method = "cox"`,
-  `method = "rmst"`, `method = "riskdiff-wald"`, and
-  `method = "riskdiff-fm"`. For an adverse event, benefit is in the
+  `method = "rmst"`, `method = "km-wald"`, `method = "riskdiff-wald"`,
+  and `method = "riskdiff-fm"`. For an adverse event, benefit is in the
   `"greater"` direction for RMST (longer event-free time) and the
   `"less"` direction for the other methods (lower hazard or event
   probability).
@@ -217,6 +217,11 @@ sim_trial_paths(
   - When `method = "bayes-bin"`, `h0` is the null value of
     \\p\_\textrm{treatment} - p\_\textrm{control}\\ for a two-arm
     design, or the null event probability for a single-arm design.
+
+  - When `method = "km-wald"`, `h0` is the fixed single-arm event-risk
+    performance goal and must lie strictly in `(0, 1)`. For superiority
+    to 60% survival, use `h0 = 0.40` and `alternative = "less"`. Supply
+    a goal explicitly; the default zero is invalid for this method.
 
   - When `method = "cox"`, `h0` is the null log hazard ratio for
     treatment versus control. Use `h0 = 0` for the usual hazard ratio of
@@ -285,7 +290,8 @@ sim_trial_paths(
   analysis. Available choices are a log-rank (`method = "logrank"`)
   test, Cox proportional hazards regression model Wald test
   (`method = "cox"`), a restricted mean survival time difference Wald
-  test (`method = "rmst"`), a fully-Bayesian piecewise-exponential
+  test (`method = "rmst"`), a single-arm Kaplan-Meier event-risk Wald
+  test (`method = "km-wald"`), a fully-Bayesian piecewise-exponential
   analysis (`method = "bayes-surv"`), a Bayesian beta-binomial analysis
   of complete binary outcomes (`method = "bayes-bin"`), a frequentist
   risk-difference Wald test (`method = "riskdiff-wald"`), or a
@@ -309,13 +315,17 @@ sim_trial_paths(
   pooling rule is implemented. Simulations combining FM and
   `imputed_final = TRUE` therefore require `prop_loss = 0` in both arms.
   Imputed final analyses remain unavailable for `method = "logrank"`.
-  For `method = "bayes-surv"` with `empty_interval = "prior"`, this flag
-  is redundant: both values use the observed-data posterior, retaining
-  all observed events and censored exposure. Averaging completed-data
-  posteriors under the same survival model and `prior_surv_final`
-  targets this posterior directly, so final imputation is skipped.
-  `N_mcmc` controls final posterior precision; `N_impute` still controls
-  interim prediction.
+  For `method = "km-wald"`, genuine final imputation is also
+  unsupported: use `FALSE` to retain observed right-censoring. With
+  `TRUE`, the actual final outcomes must be complete; the restriction is
+  checked for each realized cohort. Interim predictive imputation
+  remains supported. For `method = "bayes-surv"` with
+  `empty_interval = "prior"`, this flag is redundant: both values use
+  the observed-data posterior, retaining all observed events and
+  censored exposure. Averaging completed-data posteriors under the same
+  survival model and `prior_surv_final` targets this posterior directly,
+  so final imputation is skipped. `N_mcmc` controls final posterior
+  precision; `N_impute` still controls interim prediction.
 
 - empty_interval:
 

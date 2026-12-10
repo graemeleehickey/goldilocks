@@ -227,7 +227,7 @@ hypothesis. It must be one of <code>"greater"</code> (the default), <code>"less"
 <code>"two.sided"</code>. One-sided alternatives (<code>"greater"</code> and <code>"less"</code>) are
 supported for <code>method = "bayes-surv"</code> and <code>method = "bayes-bin"</code>. All three
 options are supported for <code>method = "logrank"</code>, <code>method = "cox"</code>,
-<code>method = "rmst"</code>, <code>method = "riskdiff-wald"</code>, and
+<code>method = "rmst"</code>, <code>method = "km-wald"</code>, <code>method = "riskdiff-wald"</code>, and
 <code>method = "riskdiff-fm"</code>. For an adverse event, benefit is in the
 <code>"greater"</code> direction for RMST (longer event-free time) and the <code>"less"</code>
 direction for the other methods (lower hazard or event probability).</p></dd>
@@ -243,6 +243,7 @@ performance goal (PG) or objective performance criterion (OPC).</p></li>
 <li><p>When <code>method = "bayes-bin"</code>, <code>h0</code> is the null value of
 \(p_\textrm{treatment} - p_\textrm{control}\) for a two-arm design, or
 the null event probability for a single-arm design.</p></li>
+<li><p>When <code>method = "km-wald"</code>, <code>h0</code> is the fixed single-arm event-risk performance goal and must lie strictly in <code>(0, 1)</code>. For superiority to 60% survival, use <code>h0 = 0.40</code> and <code>alternative = "less"</code>. Supply a goal explicitly; the default zero is invalid for this method.</p></li>
 <li><p>When <code>method = "cox"</code>, <code>h0</code> is the null log hazard ratio for treatment
 versus control. Use <code>h0 = 0</code> for the usual hazard ratio of 1 null, or
 <code>h0 = log(margin)</code> for a non-inferiority margin specified as a hazard
@@ -294,7 +295,8 @@ simulate. The default is <code>10</code>.</p></dd>
 final analysis. Available choices are a log-rank (<code>method = "logrank"</code>)
 test, Cox proportional hazards regression model Wald test
 (<code>method = "cox"</code>), a restricted mean survival time difference Wald test
-(<code>method = "rmst"</code>), a fully-Bayesian piecewise-exponential analysis
+(<code>method = "rmst"</code>), a single-arm Kaplan-Meier event-risk Wald test
+(<code>method = "km-wald"</code>), a fully-Bayesian piecewise-exponential analysis
 (<code>method = "bayes-surv"</code>), a Bayesian beta-binomial analysis of complete
 binary outcomes (<code>method = "bayes-bin"</code>), a frequentist risk-difference
 Wald test (<code>method = "riskdiff-wald"</code>), or a Farrington-Manning score test
@@ -317,6 +319,7 @@ and positive total variance. Genuine final imputation is unsupported for
 implemented. Simulations combining FM and <code>imputed_final = TRUE</code> therefore
 require <code>prop_loss = 0</code> in both arms. Imputed final analyses remain
 unavailable for <code>method = "logrank"</code>.
+For <code>method = "km-wald"</code>, genuine final imputation is also unsupported: use <code>FALSE</code> to retain observed right-censoring. With <code>TRUE</code>, the actual final outcomes must be complete; the restriction is checked for each realized cohort. Interim predictive imputation remains supported.
 For <code>method = "bayes-surv"</code> with <code>empty_interval = "prior"</code>, this flag is
 redundant: both values use the observed-data posterior, retaining all
 observed events and censored exposure. Averaging completed-data posteriors

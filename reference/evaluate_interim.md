@@ -151,8 +151,8 @@ evaluate_interim(
   One-sided alternatives (`"greater"` and `"less"`) are supported for
   `method = "bayes-surv"` and `method = "bayes-bin"`. All three options
   are supported for `method = "logrank"`, `method = "cox"`,
-  `method = "rmst"`, `method = "riskdiff-wald"`, and
-  `method = "riskdiff-fm"`. For an adverse event, benefit is in the
+  `method = "rmst"`, `method = "km-wald"`, `method = "riskdiff-wald"`,
+  and `method = "riskdiff-fm"`. For an adverse event, benefit is in the
   `"greater"` direction for RMST (longer event-free time) and the
   `"less"` direction for the other methods (lower hazard or event
   probability).
@@ -172,6 +172,11 @@ evaluate_interim(
   - When `method = "bayes-bin"`, `h0` is the null value of
     \\p\_\textrm{treatment} - p\_\textrm{control}\\ for a two-arm
     design, or the null event probability for a single-arm design.
+
+  - When `method = "km-wald"`, `h0` is the fixed single-arm event-risk
+    performance goal and must lie strictly in `(0, 1)`. For superiority
+    to 60% survival, use `h0 = 0.40` and `alternative = "less"`. Supply
+    a goal explicitly; the default zero is invalid for this method.
 
   - When `method = "cox"`, `h0` is the null log hazard ratio for
     treatment versus control. Use `h0 = 0` for the usual hazard ratio of
@@ -270,7 +275,8 @@ evaluate_interim(
   analysis. Available choices are a log-rank (`method = "logrank"`)
   test, Cox proportional hazards regression model Wald test
   (`method = "cox"`), a restricted mean survival time difference Wald
-  test (`method = "rmst"`), a fully-Bayesian piecewise-exponential
+  test (`method = "rmst"`), a single-arm Kaplan-Meier event-risk Wald
+  test (`method = "km-wald"`), a fully-Bayesian piecewise-exponential
   analysis (`method = "bayes-surv"`), a Bayesian beta-binomial analysis
   of complete binary outcomes (`method = "bayes-bin"`), a frequentist
   risk-difference Wald test (`method = "riskdiff-wald"`), or a

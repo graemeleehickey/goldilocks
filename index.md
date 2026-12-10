@@ -15,10 +15,10 @@ continuing accrual would be futile. The algorithm explicitly accounts
 for complete follow-up of all patients before the primary analysis is
 conducted. Time-to-event final analyses include the log-rank test, Cox
 proportional hazards regression Wald test, restricted mean survival time
-(RMST) difference Wald test, and Bayesian piecewise-exponential
-inference. Fixed-time binary final analyses include frequentist
-risk-difference Wald and Farrington-Manning score tests, and Bayesian
-beta-binomial inference.
+(RMST) difference Wald test, single-arm Kaplan-Meier Wald test, and
+Bayesian piecewise-exponential inference. Fixed-time binary final
+analyses include frequentist risk-difference Wald and Farrington-Manning
+score tests, and Bayesian beta-binomial inference.
 
 Broglio et al. (2014) refer to this as a *Goldilocks trial design*, as
 it is constantly asking the question, “Is the sample size too big, too
@@ -37,6 +37,10 @@ final analysis:
 - `"rmst"`: RMST difference Wald test for two arms at a prespecified
   `rmst_tau` (defaults to `end_of_study`); positive differences favor
   longer event-free time
+
+- `"km-wald"`: single-arm Kaplan-Meier event-risk Wald test against a
+  fixed `h0` in `(0, 1)`, retaining observed right-censoring; a 60%
+  survival goal maps to `h0 = 0.40` and `alternative = "less"`
 
 - `"bayes-surv"`: Bayesian piecewise-exponential analysis for one- or
   two-arm time-to-event endpoints

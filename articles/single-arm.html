@@ -87,21 +87,24 @@ design with <code><a href="../reference/sim_trial.html">sim_trial()</a></code>.<
 <li>A single-arm trial is signaled by setting
 <code>hazard_control = NULL</code>.</li>
 <li>
-<code>method = "bayes-surv"</code> supports single-arm survival
-analyses with piecewise-exponential event-time modeling.
+<code>method = "km-wald"</code> supports frequentist testing of
+Kaplan-Meier event risk against a fixed goal.
+<code>method = "bayes-surv"</code> supports single-arm survival analyses
+with piecewise-exponential event-time modeling.
 <code>method = "bayes-bin"</code> supports single-arm analyses of
-complete binary outcomes. The frequentist methods (<code>logrank</code>,
-<code>cox</code>, <code>rmst</code>, <code>riskdiff-wald</code>, and
-<code>riskdiff-fm</code>) require two arms and will raise an error if
-used in this mode.</li>
+complete binary outcomes. The two-arm frequentist methods
+(<code>logrank</code>, <code>cox</code>, <code>rmst</code>,
+<code>riskdiff-wald</code>, and <code>riskdiff-fm</code>) require two
+arms and will raise an error if used in this mode.</li>
 </ul>
 <div class="section level2">
-<h2 id="the-decision-rule">The decision rule<a class="anchor" aria-label="anchor" href="#the-decision-rule"></a>
+<h2 id="the-bayesian-decision-rule">The Bayesian decision rule<a class="anchor" aria-label="anchor" href="#the-bayesian-decision-rule"></a>
 </h2>
 <p>In a single-arm trial there is no concurrent control, so the estimand
 is the cumulative event probability in the treatment arm. Let <span class="math inline">\tau</span> denote <code>end_of_study</code>:</p>
-<p><span class="math display">p_{\text{treatment}}
-  = \Pr(\text{event by } \tau \mid \text{data}).</span></p>
+<p><span class="math display">p_{\text{treatment}} = \Pr(T^* \le
+\tau),</span></p>
+<p>where <span class="math inline">T^*</span> is the event time.</p>
 <p>The argument <code>h0</code> plays the role of a benchmark on this
 scale: a target failure probability (or, equivalently, <span class="math inline">1 - h_0</span> is a target survival probability)
 drawn from external evidence such as a published rate, registry, or
@@ -302,6 +305,116 @@ vignette</a> demonstrates this workflow; its log-rank threshold is
 specific to that example.</p>
 </div>
 <div class="section level2">
+<h2 id="frequentist-kaplan-meier-analysis">Frequentist Kaplan-Meier analysis<a class="anchor" aria-label="anchor" href="#frequentist-kaplan-meier-analysis"></a>
+</h2>
+<p>Use <code>method = "km-wald"</code> to test a single-arm event risk
+against a fixed performance goal. Let <span class="math inline">T</span>
+be the prespecified <code>end_of_study</code> and <span class="math inline">p(T)=1-S(T)</span>. With
+<code>alternative = "less"</code>, the hypotheses are <span class="math inline">H_0:p(T)\ge h_0</span> against <span class="math inline">H_1:p(T)&lt;h_0</span>; the test is calculated at
+the boundary <span class="math inline">p(T)=h_0</span>.
+<code>"greater"</code> reverses the inequalities, and
+<code>"two.sided"</code> tests equality against inequality. All
+alternatives refer to event risk. A survival performance goal of 60%
+therefore maps to <code>h0 = 0.40</code>, with
+<code>alternative = "less"</code> for superiority. The goal must be
+strictly between zero and one and is treated as fixed.</p>
+<p>At distinct observed event times <span class="math inline">t_j\le
+T</span>, let <span class="math inline">n_j</span> be the number at risk
+immediately before the event time and <span class="math inline">d_j</span> the number of events. The Kaplan-Meier
+estimate and Greenwood variance are</p>
+<p><span class="math display">\widehat S(T)=\prod_{t_j\le
+T}\left(1-\frac{d_j}{n_j}\right),\qquad
+\widehat V(T)=\widehat S(T)^2\sum_{t_j\le
+T}\frac{d_j}{n_j(n_j-d_j)}.</span></p>
+<p>The event-risk estimate is <span class="math inline">\widehat
+p(T)=1-\widehat S(T)</span>, with the same variance. The untransformed
+Wald statistic is</p>
+<p><span class="math display">Z=\frac{\widehat p(T)-h_0}{\sqrt{\widehat
+V(T)}}.</span></p>
+<p>The normal-approximation P-values are <span class="math inline">\Phi(Z)</span> for <code>"less"</code>, <span class="math inline">1-\Phi(Z)</span> for <code>"greater"</code>, and
+<span class="math inline">2\Phi(-|Z|)</span> for
+<code>"two.sided"</code>. The package stores <span class="math inline">1-P</span> in <code>post_prob_ha</code>, reports
+<span class="math inline">\widehat p(T)</span> in
+<code>est_final</code>, and declares final success when
+<code>post_prob_ha &gt; prob_ha</code>. Thus
+<code>prob_ha = 0.975</code> specifies a nominal one-sided 2.5% final
+test. The estimator and variance follow Kaplan and Meier (1958); the
+pointwise normal approximation is the linear-scale procedure described
+by Klein and Moeschberger (2003, Sections 4.2-4.3).</p>
+<p>With <code>imputed_final = FALSE</code>, all participants contribute
+their observed right-censored follow-up. A participant censored before
+<span class="math inline">T</span> leaves the risk set at censoring and
+is not assigned a known non-event outcome. Observations after <span class="math inline">T</span> are administratively censored at <span class="math inline">T</span>. Events exactly at <span class="math inline">T</span> count, and events precede censoring at a
+tied time. With no censoring before <span class="math inline">T</span>,
+the estimate is the event proportion and Greenwood’s variance reduces to
+<span class="math inline">\widehat p(1-\widehat p)/n</span>.</p>
+<p>This test assumes independent censoring and adequate information for
+the normal approximation. Its finite-sample error rate can depart from
+the nominal level, particularly near probability boundaries, with few
+events, or with small late risk sets. It uses neither a transformation
+nor a binomial score test. Empty data, no events, zero survival, and
+zero variance make the Wald analysis non-estimable. Positive survival is
+never extrapolated beyond the last observed follow-up. Such calculations
+raise errors and use the existing simulation failure reports; they are
+not assigned a success or failure score. A binding futility decision
+remains an ordinary trial failure even if its optional later diagnostic
+analysis is non-estimable.</p>
+<p>Final multiple-imputation pooling is unavailable for
+<code>km-wald</code>. If final outcomes require imputation,
+<code>imputed_final = TRUE</code> gives an informative error. The check
+uses actual endpoint status in each realized cohort: complete final
+outcomes use the direct analysis with either flag, even when the
+generating model allowed dropout. Interim prediction remains Bayesian:
+the existing piecewise-exponential model imputes event times, and the
+Kaplan-Meier Wald criterion is applied to each completed dataset.</p>
+<div class="section level3">
+<h3 id="worked-example">Worked example<a class="anchor" aria-label="anchor" href="#worked-example"></a>
+</h3>
+<p>This example specifies a 12-month endpoint, a 40% event-risk goal, a
+true 30% event risk, and independent exponential dropout with a 20%
+probability by month 12. The realized fraction censored by dropout is
+smaller because events can occur first. The interim looks occur at 100
+and 150 enrolled participants, with maximum enrollment 200. Immediate
+success is disabled by <code>Qn = 1</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">14021</span><span class="op">)</span></span>
+<span><span class="va">km_trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_trial.html">sim_trial</a></span><span class="op">(</span></span>
+<span>  hazard_treatment <span class="op">=</span> <span class="fu"><a href="../reference/prob_to_haz.html">prob_to_haz</a></span><span class="op">(</span><span class="fl">0.30</span>, endtime <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>,</span>
+<span>  hazard_control <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  N_total <span class="op">=</span> <span class="fl">200</span>, lambda <span class="op">=</span> <span class="fl">8</span>, end_of_study <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  interim_look <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">150</span><span class="op">)</span>, prop_loss <span class="op">=</span> <span class="fl">0.20</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"km-wald"</span>, h0 <span class="op">=</span> <span class="fl">0.40</span>, alternative <span class="op">=</span> <span class="st">"less"</span>,</span>
+<span>  prob_ha <span class="op">=</span> <span class="fl">0.975</span>, Fn <span class="op">=</span> <span class="fl">0.05</span>, Sn <span class="op">=</span> <span class="fl">0.95</span>, Qn <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  prior_surv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span>, N_impute <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  imputed_final <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">km_trial</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"N_enrolled"</span>, <span class="st">"est_final"</span>, <span class="st">"post_prob_ha"</span>, <span class="st">"trial_success"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   N_enrolled est_final post_prob_ha trial_success</span></span>
+<span><span class="co">#&gt; 1        100 0.2565908    0.9991994          TRUE</span></span></code></pre></div>
+<p>The same method works in <code><a href="../reference/sim_trials.html">sim_trials()</a></code>,
+<code><a href="../reference/evaluate_interim.html">evaluate_interim()</a></code>, and <code><a href="../reference/sim_trial_paths.html">sim_trial_paths()</a></code> with
+<code><a href="../reference/apply_stopping_rules.html">apply_stopping_rules()</a></code>. For prespecified endpoint changes,
+use <code><a href="../reference/sim_horizon_trials.html">sim_horizon_trials()</a></code> or
+<code><a href="../reference/sim_horizon_paths.html">sim_horizon_paths()</a></code> with
+<code><a href="../reference/apply_horizon_rules.html">apply_horizon_rules()</a></code>. Supply
+<code>horizon_settings = data.frame(horizon = c(6, 12), h0 = c(0.20, 0.40))</code>
+when the 6- and 12-month event-risk goals differ; each hypothesis uses
+its own endpoint and goal. Both goals are explicit, and the null
+scenario must reflect the hypotheses being evaluated.</p>
+<p>The example is illustrative, not a calibrated design. Assess the full
+stopping rule under the null and relevant alternatives, including
+censoring and predictive-model sensitivity. A nominal final-test
+threshold alone does not control the adaptive design’s type I error. The
+repository’s <code>benchmarks/km-wald.R</code> script records
+reproducible fixed-sample and adaptive assessments, Monte Carlo
+intervals, and calculation failures. If selecting <code>prob_ha</code>
+for a 2.5% target, select using the estimated type I error below 2.5%,
+report its Monte Carlo interval, and assess the selected design with
+independent simulations; the interval’s upper limit need not be below
+2.5%.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="a-practical-caveat-on-benchmarks">A practical caveat on benchmarks<a class="anchor" aria-label="anchor" href="#a-practical-caveat-on-benchmarks"></a>
 </h2>
 <p>Interpretation depends on the benchmark <code>h0</code> being
@@ -328,6 +441,16 @@ contains one hazard per interval.</li>
 <li>The help page for <a href="https://graemeleehickey.github.io/goldilocks/reference/sim_trial.html"><code>sim_trial()</code></a>
 documents all arguments.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Kaplan EL, Meier P. Nonparametric estimation from incomplete
+observations. <em>Journal of the American Statistical Association</em>,
+1958; <strong>53</strong>: 457-481. <a href="doi:10.1080/01621459.1958.10501452" class="uri">doi:10.1080/01621459.1958.10501452</a>.</p>
+<p>Klein JP, Moeschberger ML. <em>Survival Analysis: Techniques for
+Censored and Truncated Data</em>. 2nd ed. Springer, 2003. Sections
+4.2-4.3. <a href="doi:10.1007/b97377" class="uri">doi:10.1007/b97377</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
