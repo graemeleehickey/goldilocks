@@ -120,12 +120,12 @@ hypothesis. It must be one of \code{"greater"} (the default), \code{"less"}, or
 \code{"two.sided"}. One-sided alternatives (\code{"greater"} and \code{"less"}) are
 supported for \code{method = "bayes-surv"} and \code{method = "bayes-bin"}. All three
 options are supported for \code{method = "logrank"}, \code{method = "cox"},
-\code{method = "rmst"}, \code{method = "riskdiff-wald"}, and
+\code{method = "rmst"}, \code{method = "km-wald"}, \code{method = "riskdiff-wald"}, and
 \code{method = "riskdiff-fm"}. For an adverse event, benefit is in the
 \code{"greater"} direction for RMST (longer event-free time) and the \code{"less"}
 direction for the other methods (lower hazard or event probability).}
 
-\item{h0}{Common null value or margin, overridden by \code{horizon_settings$h0} when supplied. Bayesian and risk-difference methods use event-probability scales, Cox uses log hazard ratio, RMST uses treatment-control differences in time units, and log-rank requires zero. See \code{\link[=sim_trials]{sim_trials()}} for method-specific directions and allowable ranges.}
+\item{h0}{Common null value or margin, overridden by \code{horizon_settings$h0} when supplied. Bayesian, Kaplan-Meier, and risk-difference methods use event-probability scales, Cox uses log hazard ratio, RMST uses treatment-control differences in time units, and log-rank requires zero. See \code{\link[=sim_trials]{sim_trials()}} for method-specific directions and allowable ranges.}
 
 \item{N_impute}{A positive integer giving the number of predictive
 imputations used at each interim look and, when requested, for final
@@ -151,7 +151,8 @@ simulate. The default is \code{10}.}
 final analysis. Available choices are a log-rank (\code{method = "logrank"})
 test, Cox proportional hazards regression model Wald test
 (\code{method = "cox"}), a restricted mean survival time difference Wald test
-(\code{method = "rmst"}), a fully-Bayesian piecewise-exponential analysis
+(\code{method = "rmst"}), a single-arm Kaplan-Meier event-risk Wald test
+(\code{method = "km-wald"}), a fully-Bayesian piecewise-exponential analysis
 (\code{method = "bayes-surv"}), a Bayesian beta-binomial analysis of complete
 binary outcomes (\code{method = "bayes-bin"}), a frequentist risk-difference
 Wald test (\code{method = "riskdiff-wald"}), or a Farrington-Manning score test
@@ -159,7 +160,7 @@ Wald test (\code{method = "riskdiff-wald"}), or a Farrington-Manning score test
 \code{method = "riskdiff"} is accepted as an alias for \code{"riskdiff-wald"} with a
 warning. The default is \code{"logrank"}. See Details.}
 
-\item{imputed_final}{Logical; whether to impute outcomes lost before the selected endpoint in final analyses. Defaults to \code{FALSE}. For \code{method = "bayes-surv"} with \code{empty_interval = "prior"}, both values use the observed-data posterior at the selected endpoint, retaining censored follow-up; averaging completed-data posteriors under the same model and prior targets this posterior directly. Final precision is controlled by \code{N_mcmc}, while \code{N_impute} controls interim prediction. Other final-imputation methods and restrictions are the same as in \code{\link[=sim_trials]{sim_trials()}}: log-rank imputation is unavailable, and Farrington-Manning imputation requires no missing outcomes. Cox, RMST, and risk-difference Wald imputation require at least two imputations and positive pooled variance.}
+\item{imputed_final}{Logical; whether to impute outcomes lost before the selected endpoint in final analyses. Defaults to \code{FALSE}. For \code{method = "bayes-surv"} with \code{empty_interval = "prior"}, both values use the observed-data posterior at the selected endpoint, retaining censored follow-up; averaging completed-data posteriors under the same model and prior targets this posterior directly. Final precision is controlled by \code{N_mcmc}, while \code{N_impute} controls interim prediction. Other final-imputation methods and restrictions are the same as in \code{\link[=sim_trials]{sim_trials()}}: log-rank imputation is unavailable, and Farrington-Manning and Kaplan-Meier imputation require no missing outcomes. Cox, RMST, and risk-difference Wald imputation require at least two imputations and positive pooled variance.}
 
 \item{empty_interval}{A single character string specifying how to handle
 empty piecewise-exponential intervals when updating Gamma hazard models for

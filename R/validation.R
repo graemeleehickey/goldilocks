@@ -821,6 +821,10 @@ validate_h0 <- function(h0, method, single_arm) {
     )
   }
 
+  if (method == "km-wald" && (h0 <= 0 || h0 >= 1)) {
+    stop("'h0' must lie in (0, 1) for single-arm Kaplan-Meier event-risk analyses")
+  }
+
   if (
     method %in% c("riskdiff-wald", "riskdiff-fm") &&
       (h0 <= -1 || h0 >= 1)
@@ -1008,18 +1012,23 @@ validate_analysis_configuration <- function(
           "logrank",
           "cox",
           "rmst",
+          "km-wald",
           "riskdiff-wald",
           "riskdiff-fm"
         )
   ) {
     stop(
       "'method' must be one of 'bayes-surv', 'bayes-bin', 'logrank', 'cox', ",
-      "'rmst', 'riskdiff-wald', or 'riskdiff-fm'"
+      "'rmst', 'km-wald', 'riskdiff-wald', or 'riskdiff-fm'"
     )
   }
 
   validate_logical_scalar(single_arm, "single_arm")
   validate_logical_scalar(imputed_final, "imputed_final")
+
+  if (method == "km-wald" && !single_arm) {
+    stop("The 'km-wald' method can only be used for single-arm trials (hazard_control = NULL)")
+  }
 
   if (alternative == "two.sided" && method %in% c("bayes-surv", "bayes-bin")) {
     stop(
@@ -1049,6 +1058,7 @@ validate_analysis_configuration <- function(
 #'
 #' @param has_missing_outcomes A logical value indicating whether outcomes
 #'   require imputation, or whether dropout is possible in a simulated design.
+#' @param design_check Whether checking assumptions before generating data.
 #' @inheritParams sim_trial
 #'
 #' @keywords internal
@@ -1057,11 +1067,26 @@ validate_final_imputation <- function(
   method,
   imputed_final,
   has_missing_outcomes,
-  N_impute
+  N_impute,
+  design_check = FALSE
 ) {
   validate_logical_scalar(imputed_final, "imputed_final")
   if (!imputed_final || !has_missing_outcomes) {
     return(invisible(TRUE))
+  }
+  if (method == "km-wald") {
+    # Check actual endpoint status at each final analysis. Possible dropout
+    # alone must not reject a realized cohort whose outcomes are all complete.
+    if (design_check) {
+      return(invisible(TRUE))
+    }
+    stop(
+      "Final imputation is not supported for 'km-wald': no multiple-imputation ",
+      "pooling rule is implemented. Use 'imputed_final = FALSE' for observed ",
+      "right-censored data. With 'imputed_final = TRUE', final outcomes must ",
+      "be complete.",
+      call. = FALSE
+    )
   }
   if (method == "riskdiff-fm") {
     stop(

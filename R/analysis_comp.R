@@ -24,6 +24,9 @@
 #'       estimated log hazard ratio compared with `h0`, using a two-sided
 #'       *P*-value when `alternative = "two.sided"` and a one-sided *P*-value
 #'       otherwise;
+#'     - if `method = "km-wald"`, 1 minus the untransformed Kaplan-Meier
+#'       Wald-test *P*-value for single-arm event risk at `end_of_study`
+#'       compared with the fixed event-risk goal `h0`;
 #'     - if `method = "rmst"`, 1 minus the Wald-test *P*-value for the
 #'       treatment-control RMST difference through `rmst_tau` versus `h0`;
 #'     - if `method = "bayes-bin"`, the posterior probability that the binary
@@ -41,7 +44,8 @@
 #'     `method = "cox"`, the estimated treatment-control RMST difference in time
 #'     units for `method = "rmst"`, the estimated treatment-control
 #'     event-proportion difference for `method = "riskdiff-wald"` or
-#'     `"riskdiff-fm"`, or `NA` for `method = "logrank"`.
+#'     `"riskdiff-fm"`, the Kaplan-Meier event-risk estimate for
+#'     `method = "km-wald"`, or `NA` for `method = "logrank"`.
 #'
 #' @importFrom stats dbeta integrate pbeta pnorm rbeta
 #' @import Rcpp
@@ -65,6 +69,12 @@ analyse_comp_data <- function(
   rmst_tau = end_of_study
 ) {
   validate_h0(h0, method, single_arm)
+  if (method == "km-wald") {
+    return(analyse_km_wald(
+      data$time, data$event, data$treatment, end_of_study,
+      alternative, h0, single_arm
+    ))
+  }
   if (method == "rmst") {
     validate_rmst_args(rmst_tau, end_of_study, h0)
     return(analyse_rmst(
@@ -222,6 +232,12 @@ analyse_comp_survival <- function(
   empty_interval,
   rmst_tau = end_of_study
 ) {
+  if (method == "km-wald") {
+    return(analyse_km_wald(
+      outcome$time, outcome$event, outcome$treatment, end_of_study,
+      alternative, h0, single_arm
+    ))
+  }
   if (method == "rmst") {
     validate_rmst_args(rmst_tau, end_of_study, h0)
     return(analyse_rmst(

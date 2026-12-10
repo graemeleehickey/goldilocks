@@ -29,8 +29,9 @@
 #'   `empty_interval = "prior"` also uses the observed-data posterior with
 #'   either flag: averaging completed-data posteriors under the same model and
 #'   prior targets this posterior directly. Genuine final imputation is unsupported
-#'   for `method = "riskdiff-fm"` because no validated FM pooling rule is
-#'   implemented.
+#'   for `method = "riskdiff-fm"` and `"km-wald"` because their pooling rules
+#'   are not implemented. Kaplan-Meier analysis retains observed censoring
+#'   with `imputed_final = FALSE`.
 #'
 #' @return A length-two numeric vector containing the posterior probability (or
 #'   `1 - P` for a frequentist analysis) for the alternative hypothesis,

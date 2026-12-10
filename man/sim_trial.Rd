@@ -179,7 +179,7 @@ hypothesis. It must be one of \code{"greater"} (the default), \code{"less"}, or
 \code{"two.sided"}. One-sided alternatives (\code{"greater"} and \code{"less"}) are
 supported for \code{method = "bayes-surv"} and \code{method = "bayes-bin"}. All three
 options are supported for \code{method = "logrank"}, \code{method = "cox"},
-\code{method = "rmst"}, \code{method = "riskdiff-wald"}, and
+\code{method = "rmst"}, \code{method = "km-wald"}, \code{method = "riskdiff-wald"}, and
 \code{method = "riskdiff-fm"}. For an adverse event, benefit is in the
 \code{"greater"} direction for RMST (longer event-free time) and the \code{"less"}
 direction for the other methods (lower hazard or event probability).}
@@ -195,6 +195,7 @@ performance goal (PG) or objective performance criterion (OPC).
 \item When \code{method = "bayes-bin"}, \code{h0} is the null value of
 \eqn{p_\textrm{treatment} - p_\textrm{control}} for a two-arm design, or
 the null event probability for a single-arm design.
+\item When \code{method = "km-wald"}, \code{h0} is the fixed single-arm event-risk performance goal and must lie strictly in \verb{(0, 1)}. For superiority to 60\% survival, use \code{h0 = 0.40} and \code{alternative = "less"}. Supply a goal explicitly; the default zero is invalid for this method.
 \item When \code{method = "cox"}, \code{h0} is the null log hazard ratio for treatment
 versus control. Use \code{h0 = 0} for the usual hazard ratio of 1 null, or
 \code{h0 = log(margin)} for a non-inferiority margin specified as a hazard
@@ -267,7 +268,8 @@ and emits a warning. \code{"error"} stops when any empty interval is found.}
 final analysis. Available choices are a log-rank (\code{method = "logrank"})
 test, Cox proportional hazards regression model Wald test
 (\code{method = "cox"}), a restricted mean survival time difference Wald test
-(\code{method = "rmst"}), a fully-Bayesian piecewise-exponential analysis
+(\code{method = "rmst"}), a single-arm Kaplan-Meier event-risk Wald test
+(\code{method = "km-wald"}), a fully-Bayesian piecewise-exponential analysis
 (\code{method = "bayes-surv"}), a Bayesian beta-binomial analysis of complete
 binary outcomes (\code{method = "bayes-bin"}), a frequentist risk-difference
 Wald test (\code{method = "riskdiff-wald"}), or a Farrington-Manning score test
@@ -288,6 +290,7 @@ and positive total variance. Genuine final imputation is unsupported for
 implemented. Simulations combining FM and \code{imputed_final = TRUE} therefore
 require \code{prop_loss = 0} in both arms. Imputed final analyses remain
 unavailable for \code{method = "logrank"}.
+For \code{method = "km-wald"}, genuine final imputation is also unsupported: use \code{FALSE} to retain observed right-censoring. With \code{TRUE}, the actual final outcomes must be complete; the restriction is checked for each realized cohort. Interim predictive imputation remains supported.
 For \code{method = "bayes-surv"} with \code{empty_interval = "prior"}, this flag is
 redundant: both values use the observed-data posterior, retaining all
 observed events and censored exposure. Averaging completed-data posteriors
@@ -356,7 +359,7 @@ containing the evaluated design and final trial results, including:
 \itemize{
 \item \code{N_treatment}: Number of patients enrolled in the treatment arm.
 \item \code{N_control}: Number of patients enrolled in the control arm.
-\item \code{est_final}: Treatment effect estimated at the final analysis. For RMST
+\item \code{est_final}: Treatment effect estimated at the final analysis. For \code{km-wald}, this is the Kaplan-Meier event-risk estimate at \code{end_of_study}. For RMST
 this is treatment minus control RMST through \code{rmst_tau}, in time units.
 The final analysis occurs when either the maximum sample size is reached
 and follow-up is complete, or the interim analysis triggered early
@@ -524,6 +527,9 @@ requires positive total variance, including after Rubin pooling for
 proportional hazards. Interim prediction and final imputation still
 depend on the specified piecewise-exponential model. See
 \code{vignette("rmst", package = "goldilocks")}.
+\item Single-arm Kaplan-Meier Wald test (\code{method = "km-wald"}, \code{hazard_control = NULL}). At the prespecified endpoint \eqn{T}, estimate event risk as \eqn{\widehat p(T) = 1 - \widehat S(T)}. If \eqn{n_j} and \eqn{d_j} are the risk set and event count at distinct event times \eqn{t_j \le T}, Greenwood's variance is \eqn{V = \widehat S(T)^2 \sum_{t_j \le T} d_j / \{n_j(n_j-d_j)\}}. The untransformed statistic is \eqn{Z = (\widehat p(T)-h_0)/\sqrt{V}}. Normal lower-tail, upper-tail, or two-sided \emph{P}-values implement the event-risk alternatives \code{"less"}, \code{"greater"}, or \code{"two.sided"}, respectively. The reported effect is event risk, and success requires \eqn{1-P >} \code{prob_ha}. This is a pointwise large-sample test against a fixed goal, assuming independent censoring; it does not account for uncertainty in a historical benchmark. See Kaplan and Meier (1958) and Klein and Moeschberger (2003, Sections 4.2-4.3).
+
+Observed censored participants remain in the risk sets until censoring. Observations after \code{end_of_study} are administratively censored; events exactly at the endpoint count, with events before censoring at tied times. Positive survival is not extrapolated beyond the last observed follow-up. Empty data, no events, zero survival, or non-positive variance produce a non-estimable analysis, handled by the usual simulation failure reports. Without censoring before the endpoint, the estimate and variance reduce to the event proportion and its unpooled binomial variance. The normal approximation may be inaccurate near probability boundaries, with sparse events, or with few participants remaining under observation. No transformation or score-test substitution is applied. Final multiple-imputation pooling is unavailable, but the existing Bayesian interim model still predicts completed datasets for this test. The full adaptive design requires simulation-based calibration; a nominal final-test threshold alone does not establish type I error control. See \code{vignette("single-arm", package = "goldilocks")}.
 \item Bayesian difference in cumulative event probability
 (\code{method = "bayes-surv"}). Each imputed dataset is used to update the
 conjugate Gamma analysis prior \code{prior_surv_final}, at both interim looks
@@ -738,6 +744,10 @@ sim_trial(
  method = "bayes-surv")
 }
 \references{
+Kaplan EL, Meier P. Nonparametric estimation from incomplete observations. \emph{Journal of the American Statistical Association}, 1958; \strong{53}: 457-481. \doi{10.1080/01621459.1958.10501452}.
+
+Klein JP, Moeschberger ML. \emph{Survival Analysis: Techniques for Censored and Truncated Data}. 2nd ed. Springer, 2003. Sections 4.2-4.3. \doi{10.1007/b97377}.
+
 Broglio KR, Connor JT, Berry SM. Not too big, not too small: a
 Goldilocks approach to sample size selection. \emph{Journal of Biopharmaceutical
 Statistics}, 2014; 24(3): 685–705.

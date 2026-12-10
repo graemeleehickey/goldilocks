@@ -99,7 +99,11 @@ validate_horizon_arguments <- function(args) {
   )
   args$end_of_study <- args$followup_horizon
   args$rmst_tau <- args$final_horizon
-  args <- validate_path_arguments(args)
+  # KM requires an interior goal. When every horizon supplies its own goal,
+  # validate those below rather than the unused common default of zero.
+  horizon_km_goals <- identical(args$method, "km-wald") &&
+    is.data.frame(args$horizon_settings) && "h0" %in% names(args$horizon_settings)
+  args <- validate_path_arguments(args, check_h0 = !horizon_km_goals)
 
   settings <- args$horizon_settings
   if (is.null(settings)) {

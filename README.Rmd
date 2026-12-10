@@ -1,8 +1,11 @@
 ---
-output: github_document
+output:
+  github_document:
+    html_preview: false
+    pandoc_args: ["--wrap=none"]
 editor_options: 
   markdown: 
-    wrap: 72
+    wrap: none
 ---
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
@@ -51,7 +54,7 @@ continuing accrual would be futile. The algorithm explicitly accounts
 for complete follow-up of all patients before the primary analysis is
 conducted. Time-to-event final analyses include the log-rank test, Cox
 proportional hazards regression Wald test, restricted mean survival time
-(RMST) difference Wald test, and Bayesian
+(RMST) difference Wald test, single-arm Kaplan-Meier Wald test, and Bayesian
 piecewise-exponential inference. Fixed-time binary final analyses include
 frequentist risk-difference Wald and Farrington-Manning score tests, and
 Bayesian beta-binomial inference.
@@ -73,6 +76,8 @@ analysis:
 -   `"rmst"`: RMST difference Wald test for two arms at a prespecified
     `rmst_tau` (defaults to `end_of_study`); positive differences favor longer
     event-free time
+
+-   `"km-wald"`: single-arm Kaplan-Meier event-risk Wald test against a fixed `h0` in `(0, 1)`, retaining observed right-censoring; a 60% survival goal maps to `h0 = 0.40` and `alternative = "less"`
 
 -   `"bayes-surv"`: Bayesian piecewise-exponential analysis for one- or
     two-arm time-to-event endpoints
@@ -132,7 +137,7 @@ result <- sim_horizon_trials(
 )
 ```
 
-These are illustrative settings, not a calibrated design. For repeated calibration, use `sim_horizon_paths()` with the same `endpoint_schedule = schedule` and `final_horizon = 18`, then pass the trial paths and candidate schedules to `apply_horizon_rules()`. Stopping for expected success fixes that cohort's endpoint for its final analysis. `dropout_horizon` fixes the reference time for `prop_loss`, and `horizon_settings` supplies endpoint-specific analysis assumptions when needed. Results identify the endpoint used and distinguish endpoint completion from continued outcome collection. See [Extending an endpoint from 12 to 18 months](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-example.html) for a worked example and [Technical details of prespecified endpoint horizons](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-technical.html) for the calculations and flow charts.
+These are illustrative settings, not a calibrated design. For repeated calibration, use `sim_horizon_paths()` with the same `endpoint_schedule = schedule` and `final_horizon = 18`, then compare stopping thresholds with `apply_horizon_rules()`. By default, current-cohort success is evaluated only at each look's scheduled endpoint; futility retains the final horizon. Select `horizon_scope = "all"` when simulating paths to compare different endpoint schedules as well. Stopping for expected success fixes that cohort's endpoint for its final analysis. `dropout_horizon` fixes the reference time for `prop_loss`, and `horizon_settings` supplies endpoint-specific analysis assumptions when needed. See [Extending an endpoint from 12 to 18 months](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-example.html) for a worked example and [Technical details of prespecified endpoint horizons](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-technical.html) for the calculations and flow charts.
 
 ## Key benefits
 

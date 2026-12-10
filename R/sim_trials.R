@@ -196,7 +196,8 @@ sim_trials <- function(
     method,
     imputed_final,
     has_missing_outcomes = any(prop_loss > 0),
-    N_impute = N_impute
+    N_impute = N_impute,
+    design_check = TRUE
   )
 
   if (identical(method, "rmst")) {

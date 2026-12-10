@@ -1,7 +1,9 @@
 ---
 title: "Single-arm designs with a performance goal"
 author: "Graeme L. Hickey"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
 vignette: >
   %\VignetteIndexEntry{Single-arm designs with a performance goal}
   %\VignetteEngine{knitr::rmarkdown}
@@ -25,16 +27,16 @@ The [two-arm randomized trial](two-arm.html) example uses a concurrent control g
 Two practical constraints on single-arm designs in this package:
 
 -   A single-arm trial is signaled by setting `hazard_control = NULL`.
--   `method = "bayes-surv"` supports single-arm survival analyses with piecewise-exponential event-time modeling. `method = "bayes-bin"` supports single-arm analyses of complete binary outcomes. The frequentist methods (`logrank`, `cox`, `rmst`, `riskdiff-wald`, and `riskdiff-fm`) require two arms and will raise an error if used in this mode.
+-   `method = "km-wald"` supports frequentist testing of Kaplan-Meier event risk against a fixed goal. `method = "bayes-surv"` supports single-arm survival analyses with piecewise-exponential event-time modeling. `method = "bayes-bin"` supports single-arm analyses of complete binary outcomes. The two-arm frequentist methods (`logrank`, `cox`, `rmst`, `riskdiff-wald`, and `riskdiff-fm`) require two arms and will raise an error if used in this mode.
 
-## The decision rule
+## The Bayesian decision rule
 
 In a single-arm trial there is no concurrent control, so the estimand is the
-cumulative event probability in the treatment arm. Let $\tau$ denote
-`end_of_study`:
+cumulative event probability in the treatment arm. Let $\tau$ denote `end_of_study`:
 
-$$p_{\text{treatment}}
-  = \Pr(\text{event by } \tau \mid \text{data}).$$
+$$p_{\text{treatment}} = \Pr(T^* \le \tau),$$
+
+where $T^*$ is the event time.
 
 The argument `h0` plays the role of a benchmark on this scale: a target failure probability (or, equivalently, $1 - h_0$ is a target survival probability) drawn from external evidence such as a published rate, registry, or historical cohort. In clinical-trial terminology this benchmark may be referred to as a performance goal (PG) or objective performance criterion (OPC). With `alternative = "less"` and `prob_ha`, the trial declares success when
 
@@ -204,6 +206,50 @@ reassess type I error for the revised design. The
 [calibration vignette](calibrating-prob-ha.html) demonstrates this workflow;
 its log-rank threshold is specific to that example.
 
+## Frequentist Kaplan-Meier analysis
+
+Use `method = "km-wald"` to test a single-arm event risk against a fixed performance goal. Let $T$ be the prespecified `end_of_study` and $p(T)=1-S(T)$. With `alternative = "less"`, the hypotheses are $H_0:p(T)\ge h_0$ against $H_1:p(T)<h_0$; the test is calculated at the boundary $p(T)=h_0$. `"greater"` reverses the inequalities, and `"two.sided"` tests equality against inequality. All alternatives refer to event risk. A survival performance goal of 60% therefore maps to `h0 = 0.40`, with `alternative = "less"` for superiority. The goal must be strictly between zero and one and is treated as fixed.
+
+At distinct observed event times $t_j\le T$, let $n_j$ be the number at risk immediately before the event time and $d_j$ the number of events. The Kaplan-Meier estimate and Greenwood variance are
+
+$$\widehat S(T)=\prod_{t_j\le T}\left(1-\frac{d_j}{n_j}\right),\qquad
+\widehat V(T)=\widehat S(T)^2\sum_{t_j\le T}\frac{d_j}{n_j(n_j-d_j)}.$$
+
+The event-risk estimate is $\widehat p(T)=1-\widehat S(T)$, with the same variance. The untransformed Wald statistic is
+
+$$Z=\frac{\widehat p(T)-h_0}{\sqrt{\widehat V(T)}}.$$
+
+The normal-approximation P-values are $\Phi(Z)$ for `"less"`, $1-\Phi(Z)$ for `"greater"`, and $2\Phi(-|Z|)$ for `"two.sided"`. The package stores $1-P$ in `post_prob_ha`, reports $\widehat p(T)$ in `est_final`, and declares final success when `post_prob_ha > prob_ha`. Thus `prob_ha = 0.975` specifies a nominal one-sided 2.5% final test. The estimator and variance follow Kaplan and Meier (1958); the pointwise normal approximation is the linear-scale procedure described by Klein and Moeschberger (2003, Sections 4.2-4.3).
+
+With `imputed_final = FALSE`, all participants contribute their observed right-censored follow-up. A participant censored before $T$ leaves the risk set at censoring and is not assigned a known non-event outcome. Observations after $T$ are administratively censored at $T$. Events exactly at $T$ count, and events precede censoring at a tied time. With no censoring before $T$, the estimate is the event proportion and Greenwood's variance reduces to $\widehat p(1-\widehat p)/n$.
+
+This test assumes independent censoring and adequate information for the normal approximation. Its finite-sample error rate can depart from the nominal level, particularly near probability boundaries, with few events, or with small late risk sets. It uses neither a transformation nor a binomial score test. Empty data, no events, zero survival, and zero variance make the Wald analysis non-estimable. Positive survival is never extrapolated beyond the last observed follow-up. Such calculations raise errors and use the existing simulation failure reports; they are not assigned a success or failure score. A binding futility decision remains an ordinary trial failure even if its optional later diagnostic analysis is non-estimable.
+
+Final multiple-imputation pooling is unavailable for `km-wald`. If final outcomes require imputation, `imputed_final = TRUE` gives an informative error. The check uses actual endpoint status in each realized cohort: complete final outcomes use the direct analysis with either flag, even when the generating model allowed dropout. Interim prediction remains Bayesian: the existing piecewise-exponential model imputes event times, and the Kaplan-Meier Wald criterion is applied to each completed dataset.
+
+### Worked example
+
+This example specifies a 12-month endpoint, a 40% event-risk goal, a true 30% event risk, and independent exponential dropout with a 20% probability by month 12. The realized fraction censored by dropout is smaller because events can occur first. The interim looks occur at 100 and 150 enrolled participants, with maximum enrollment 200. Immediate success is disabled by `Qn = 1`.
+
+```{r km-example}
+set.seed(14021)
+km_trial <- sim_trial(
+  hazard_treatment = prob_to_haz(0.30, endtime = 12),
+  hazard_control = NULL,
+  N_total = 200, lambda = 8, end_of_study = 12,
+  interim_look = c(100, 150), prop_loss = 0.20,
+  method = "km-wald", h0 = 0.40, alternative = "less",
+  prob_ha = 0.975, Fn = 0.05, Sn = 0.95, Qn = 1,
+  prior_surv = c(0.1, 0.1), N_impute = 100,
+  imputed_final = FALSE
+)
+km_trial[c("N_enrolled", "est_final", "post_prob_ha", "trial_success")]
+```
+
+The same method works in `sim_trials()`, `evaluate_interim()`, and `sim_trial_paths()` with `apply_stopping_rules()`. For prespecified endpoint changes, use `sim_horizon_trials()` or `sim_horizon_paths()` with `apply_horizon_rules()`. Supply `horizon_settings = data.frame(horizon = c(6, 12), h0 = c(0.20, 0.40))` when the 6- and 12-month event-risk goals differ; each hypothesis uses its own endpoint and goal. Both goals are explicit, and the null scenario must reflect the hypotheses being evaluated.
+
+The example is illustrative, not a calibrated design. Assess the full stopping rule under the null and relevant alternatives, including censoring and predictive-model sensitivity. A nominal final-test threshold alone does not control the adaptive design's type I error. The repository's `benchmarks/km-wald.R` script records reproducible fixed-sample and adaptive assessments, Monte Carlo intervals, and calculation failures. If selecting `prob_ha` for a 2.5% target, select using the estimated type I error below 2.5%, report its Monte Carlo interval, and assess the selected design with independent simulations; the interval's upper limit need not be below 2.5%.
+
 ## A practical caveat on benchmarks
 
 Interpretation depends on the benchmark `h0` being applicable to the enrolled population. Changes in standard of care, patient mix, or ascertainment can bias a historical comparison. Here `h0` is treated as fixed; the package does not model uncertainty in the benchmark itself. Simulating several plausible event rates, especially near the benchmark, shows how sensitive the design is to this assumption.
@@ -213,3 +259,9 @@ Interpretation depends on the benchmark `h0` being applicable to the enrolled po
 -   The [Two-arm randomized trials](two-arm.html) vignette covers the corresponding two-arm randomized design with a log-rank decision rule.
 -   The [Bayesian piecewise-exponential designs](bayes-piecewise.html) vignette covers the same decision rule used here, but in a two-arm setting and with non-constant hazards. The same piecewise-exponential specification applies to single-arm trials when `hazard_control = NULL` and `hazard_treatment` contains one hazard per interval.
 -   The help page for [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.html) documents all arguments.
+
+## References
+
+Kaplan EL, Meier P. Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 1958; **53**: 457-481. doi:10.1080/01621459.1958.10501452.
+
+Klein JP, Moeschberger ML. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd ed. Springer, 2003. Sections 4.2-4.3. doi:10.1007/b97377.

@@ -143,7 +143,7 @@ hypothesis. It must be one of \code{"greater"} (the default), \code{"less"}, or
 \code{"two.sided"}. One-sided alternatives (\code{"greater"} and \code{"less"}) are
 supported for \code{method = "bayes-surv"} and \code{method = "bayes-bin"}. All three
 options are supported for \code{method = "logrank"}, \code{method = "cox"},
-\code{method = "rmst"}, \code{method = "riskdiff-wald"}, and
+\code{method = "rmst"}, \code{method = "km-wald"}, \code{method = "riskdiff-wald"}, and
 \code{method = "riskdiff-fm"}. For an adverse event, benefit is in the
 \code{"greater"} direction for RMST (longer event-free time) and the \code{"less"}
 direction for the other methods (lower hazard or event probability).}
@@ -159,6 +159,7 @@ performance goal (PG) or objective performance criterion (OPC).
 \item When \code{method = "bayes-bin"}, \code{h0} is the null value of
 \eqn{p_\textrm{treatment} - p_\textrm{control}} for a two-arm design, or
 the null event probability for a single-arm design.
+\item When \code{method = "km-wald"}, \code{h0} is the fixed single-arm event-risk performance goal and must lie strictly in \verb{(0, 1)}. For superiority to 60\% survival, use \code{h0 = 0.40} and \code{alternative = "less"}. Supply a goal explicitly; the default zero is invalid for this method.
 \item When \code{method = "cox"}, \code{h0} is the null log hazard ratio for treatment
 versus control. Use \code{h0 = 0} for the usual hazard ratio of 1 null, or
 \code{h0 = log(margin)} for a non-inferiority margin specified as a hazard
@@ -200,7 +201,8 @@ simulate. The default is \code{10}.}
 final analysis. Available choices are a log-rank (\code{method = "logrank"})
 test, Cox proportional hazards regression model Wald test
 (\code{method = "cox"}), a restricted mean survival time difference Wald test
-(\code{method = "rmst"}), a fully-Bayesian piecewise-exponential analysis
+(\code{method = "rmst"}), a single-arm Kaplan-Meier event-risk Wald test
+(\code{method = "km-wald"}), a fully-Bayesian piecewise-exponential analysis
 (\code{method = "bayes-surv"}), a Bayesian beta-binomial analysis of complete
 binary outcomes (\code{method = "bayes-bin"}), a frequentist risk-difference
 Wald test (\code{method = "riskdiff-wald"}), or a Farrington-Manning score test
@@ -221,6 +223,7 @@ and positive total variance. Genuine final imputation is unsupported for
 implemented. Simulations combining FM and \code{imputed_final = TRUE} therefore
 require \code{prop_loss = 0} in both arms. Imputed final analyses remain
 unavailable for \code{method = "logrank"}.
+For \code{method = "km-wald"}, genuine final imputation is also unsupported: use \code{FALSE} to retain observed right-censoring. With \code{TRUE}, the actual final outcomes must be complete; the restriction is checked for each realized cohort. Interim predictive imputation remains supported.
 For \code{method = "bayes-surv"} with \code{empty_interval = "prior"}, this flag is
 redundant: both values use the observed-data posterior, retaining all
 observed events and censored exposure. Averaging completed-data posteriors

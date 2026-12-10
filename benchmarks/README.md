@@ -295,3 +295,47 @@ The three near-boundary examples illustrate the practical consequence. The error
 A final-stage budget of 50,000 draws is a reasonable starting point for these workloads. Its MCSE is approximately 0.000975 near 0.95 and 0.000698 near 0.975. If the underlying posterior probability is only 0.001 from the threshold, however, even 50,000 draws can give the opposite numerical decision about 15.3% or 7.7% of the time, taking the worse side of each threshold. At 500,000 draws those values fall to about 0.063% and 0.00038%, respectively. No fixed finite budget resolves probabilities arbitrarily close to a decision boundary. Prespecify numerical precision and a larger budget for close decisions, and report the Monte Carlo uncertainty.
 
 The present `N_mcmc` argument also controls completed-data posterior sampling inside every interim prediction. Increasing it from 1,000 to 50,000 therefore multiplies that part of the interim draw workload by 50. This benchmark supports a separate final-stage draw budget, rather than increasing the shared default without evaluating interim cost and precision. It does not establish that 1,000 draws are sufficient for interim prediction or that operating characteristics are insensitive to numerical error. No defaults have been changed.
+
+
+## Single-arm Kaplan-Meier Wald test
+
+`km-wald.R` evaluates the untransformed single-arm event-risk test against a fixed performance goal. Run from the package root with `pkgload` installed:
+
+```sh
+Rscript benchmarks/km-wald.R 20000 5000 4 benchmarks/km-wald
+```
+
+The first two arguments are the fixed-sample and adaptive trial counts, the third is the number of local PSOCK workers, and the last is the output prefix. `km-wald-results.csv` contains the numerical summaries. `km-wald-results.rds` retains the trial results, calculation failures, complete scenario settings, seeds, software versions, the starting Git revision, and R-source checksums. The summaries below use those saved results. The recorded run used R 4.5.3, goldilocks 1.1.0 with the new method, survival 3.8.6, pkgload 1.5.0, and Rcpp 1.1.1.1.1.
+
+All primary scenarios use a 12-month endpoint, maximum sample size 200, a fixed event-risk goal of 0.40, `alternative = "less"`, and `prob_ha = 0.975`. Constant event hazards give true 12-month event risks of 0.40 (null), 0.30, or 0.25. Enrollment starts with one participant at time zero and continues at eight participants per month. Independent exponential dropout has a 12-month probability of zero or 20%; this is the dropout-time CDF, not the realized fraction censored before an event. The observed final analysis retains right-censoring (`imputed_final = FALSE`).
+
+The fixed design enrolls all 200 participants. The illustrative adaptive design has looks at 100 and 150 enrolled participants, `Fn = 0.05`, `Sn = 0.95`, and `Qn = 1`, with 100 predictive imputations per look. Prediction uses a constant-hazard model with a Gamma(0.1, 0.1) shape-rate prior, with rate measured in months. Final tests are deterministic and use no posterior draws. Futility is binding, and expected-success stopping ends enrollment followed by the observed final analysis. These are exploratory settings, not a proposed or calibrated clinical-trial design.
+
+### Recorded operating characteristics
+
+Each fixed scenario uses 20,000 trials; each adaptive scenario uses 5,000. Seeds 14101-14112 identify the rows in the CSV. Intervals are two-sided 95% exact binomial Monte Carlo intervals. No analysis failed in these 150,000 trials. The CSV also records Monte Carlo standard errors, uncertainty for the failure rate, mean sample-size standard errors, and stopping probabilities.
+
+| True event risk | Dropout by 12 months | Fixed success, % (95% MC interval) | Adaptive success, % (95% MC interval) | Adaptive mean N |
+|--:|--:|--:|--:|--:|
+| 40% | 0% | 2.33 (2.12-2.54) | 2.30 (1.90-2.75) | 151.3 |
+| 30% | 0% | 84.11 (83.60-84.61) | 82.42 (81.34-83.47) | 172.5 |
+| 25% | 0% | 99.56 (99.46-99.65) | 99.10 (98.80-99.34) | 142.4 |
+| 40% | 20% | 2.90 (2.68-3.15) | 3.10 (2.64-3.62) | 154.4 |
+| 30% | 20% | 81.14 (80.60-81.69) | 80.58 (79.46-81.67) | 175.2 |
+| 25% | 20% | 99.28 (99.15-99.39) | 98.52 (98.15-98.84) | 145.5 |
+
+Without censoring, independent enumeration of all binomial event counts gives a fixed-sample null rejection probability of 2.4716%. The simulated 2.325% differs from that reference by 1.34 Monte Carlo standard errors. Exact powers at event risks 0.30 and 0.25 are 84.2088% and 99.5637%; their simulated estimates differ by 0.38 and 0.03 Monte Carlo standard errors. Enumeration excludes the zero-variance boundary outcomes and records their probability separately; their probability is negligible in these primary scenarios.
+
+With 20% dropout, the fixed-sample null rejection rate is 2.905% (95% interval 2.677%-3.147%). Its departure from 2.5% exceeds the estimated Monte Carlo uncertainty and illustrates finite-sample normal-approximation error under this censoring distribution. Increasing the number of simulated trials reduces Monte Carlo uncertainty but does not correct that approximation. The adaptive null rate is 3.10% (2.64%-3.62%) with dropout, compared with 2.30% (1.90%-2.75%) without dropout. A nominal final-test threshold therefore does not establish adaptive type I error control. These runs use the stated predictive-imputation count and do not establish robustness to different priors, hazards, dropout mechanisms, or imputation counts.
+
+No threshold was calibrated in this assessment. When selecting `prob_ha` for a one-sided 2.5% target, select using a point estimate below 2.5%, report the Monte Carlo interval, and validate the selected design with independent simulations. Requiring the interval's upper limit to be below 2.5% would be a different, more conservative selection criterion.
+
+### Sparse outcomes and calculation failures
+
+Two additional fixed-sample null scenarios use N = 20, true event risk and goal 0.05, 20,000 trials each, and seeds 14113-14114. Without dropout, 7,180 analyses (35.90%) have zero variance and are reported as non-estimable. The exact binomial probability of a boundary outcome is 35.8486%. With 20% dropout, 8,003 analyses (40.015%) are non-estimable, again because of zero variance. None of the 12,820 or 11,997 estimable analyses rejects; their conditional 95% upper limits are 0.0288% and 0.0307%, respectively. The plug-in success MCSE is zero in these rows, but the exact intervals still express uncertainty. The many non-estimable outcomes prevent these conditional success rates from serving as unconditional design operating characteristics. Failures are retained explicitly and are never recoded as ordinary failures or successes.
+
+Numerical tests additionally compare estimates and Greenwood variances against `survival::survfit()`, independently check the normal statistic and all alternative directions, and verify the binomial reduction, tied event/censor times, endpoint truncation, empty data, zero variance, unsupported follow-up, final-imputation restrictions, supplied interim data, complete trial paths, and horizon-specific performance goals.
+
+A replay of the first ten trials in each of the 14 scenarios, using the final source and sequential execution, reproduced every saved trial summary and calculation failure. The RDS file records the 140-trial verification and the corresponding source checksums.
+
+Package verification passed 4,138 test assertions without failures, warnings, or skips. All vignette code ran successfully, and the full vignette build completed. The final archive passed local CRAN-oriented checks with no errors or warnings; notes concerned archive size, unavailable current-time validation, and an old HTML Tidy version. Remote CRAN incoming checks were not run. PDF previews of the method documentation, example, and numerical report were inspected; local HTML browser inspection was unavailable.

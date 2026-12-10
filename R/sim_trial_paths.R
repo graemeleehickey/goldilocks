@@ -221,7 +221,7 @@ sim_trial_paths <- function(
 }
 
 # Validate fixed settings before workers or random-number generation begin.
-validate_path_arguments <- function(args) {
+validate_path_arguments <- function(args, check_h0 = TRUE) {
   args$method <- normalize_analysis_method(args$method)
   args$binary_imputation <- normalize_binary_imputation(
     args$binary_imputation, args$method
@@ -301,7 +301,8 @@ validate_path_arguments <- function(args) {
     args$method,
     args$imputed_final,
     has_missing_outcomes = any(args$prop_loss > 0),
-    N_impute = args$N_impute
+    N_impute = args$N_impute,
+    design_check = TRUE
   )
   if (!is.null(args$interim_look)) {
     validate_interim_looks(
@@ -310,7 +311,9 @@ validate_path_arguments <- function(args) {
       if (single_arm) NULL else max(args$block)
     )
   }
-  validate_h0(args$h0, args$method, single_arm)
+  if (check_h0) {
+    validate_h0(args$h0, args$method, single_arm)
+  }
   if (args$method == "rmst") {
     validate_rmst_args(args$rmst_tau, args$end_of_study, args$h0)
   }
