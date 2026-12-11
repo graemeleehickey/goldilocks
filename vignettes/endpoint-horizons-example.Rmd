@@ -493,7 +493,7 @@ knitr::kable(paired_summary, digits = 3, col.names = c(
 ))
 ```
 
-In these simulations, `r sum(success_difference == 1)` trials succeed only with the earlier switch and `r sum(success_difference == -1)` succeed only with the original switch. These counts cancel, giving an estimated power difference of `r round(100 * power_difference, 2)` percentage points, but its MCSE is `r round(100 * difference_mcse, 2)` percentage points. The equal power estimates in the first table therefore do not establish that the two schedules have equal power. More simulated trials would improve the precision of this comparison.
+In these simulations, `r sum(success_difference == 1)` trials succeed only with the earlier switch and `r sum(success_difference == -1)` succeed only with the original switch. Together, these give an estimated power difference of `r round(100 * power_difference, 2)` percentage points, with an MCSE of `r round(100 * difference_mcse, 2)` percentage points. These estimates do not establish that the two schedules have equal power. More simulated trials would improve the precision of this comparison.
 
 Using `$null` in both inputs instead gives the change in false-positive probability. The same principle applies to average enrollment: calculate the difference in `N_enrolled` within each trial, then summarize those differences. Assessing a schedule involves these trade-offs as well as its success probability.
 
