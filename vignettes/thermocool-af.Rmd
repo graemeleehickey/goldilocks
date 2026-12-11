@@ -12,8 +12,6 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-results_file <- "thermocool-af-results.rds"
-source("saved-simulation-results.R", local = knitr::knit_global())
 source("shared-vignette-resources.R")
 knitr::opts_chunk$set(
   collapse = TRUE,
@@ -31,8 +29,6 @@ library(goldilocks)
 The ThermoCool AF trial is a useful published example of a Bayesian design that used the same predictive probability to distinguish between stopping accrual and declaring immediate trial success. The trial compared radiofrequency catheter ablation with antiarrhythmic drug therapy (ADT) in patients with symptomatic paroxysmal atrial fibrillation. It was registered as [NCT00116428](https://clinicaltrials.gov/study/NCT00116428), reported by [Wilber et al. (2010)](https://doi.org/10.1001/jama.2009.2029), and supported FDA premarket approval supplement [P030031/S011](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011).
 
 This vignette uses the trial to explain `Qn`, the upper boundary for immediate success in `goldilocks`. It uses the failure-time generator, accrual schedule, and scenario grid published by the trial designers in [Berry et al. (2010, Section 5.8, pp. 241--246)](https://doi.org/10.1201/EBK1439825488). The example differs from the trial protocol in its futility statistic, comparison operators, and treatment of a separate information gate for an early claim, as described below.
-
-The larger simulation results in this vignette are saved with the package. Ordinary builds redraw the tables and figures from those results. To regenerate the simulations with the displayed settings and seeds, run `Rscript data-raw/vignette-results.R thermocool-af` from the source repository. Regenerate after changing simulation assumptions or the relevant statistical calculations; presentation changes can reuse the saved results.
 
 ## Trial and endpoint
 
@@ -587,7 +583,7 @@ thermocool_design <- list(
 
 ```
 
-```{r simulate-scenarios, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
+```{r simulate-scenarios}
 thermocool_benefit <- do.call(sim_trials, c(
   thermocool_design,
   list(
@@ -721,9 +717,3 @@ The example illustrates how the same predictive probability can stop accrual at 
 -   U.S. Food and Drug Administration. [FDA Executive Summary, pp. 10--12](https://web.archive.org/web/20170222060225/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01%20%20FDA%20executive%20summary%20FINAL.pdf). It documents the amendment, 106-patient non-stopping look, information gate, stopping rules, and hierarchical longitudinal model.
 -   Biosense Webster, Inc. [Sponsor Executive Summary](https://web.archive.org/web/20170222051859/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01-%20%20Sponsors%20Executive%20Summary.pdf). Internal pp. 24--25 and 128 report the simulation exercise and realized enrollment history. The briefing says that 10,000 trials per scenario were simulated, but its operating-characteristic table is redacted. Berry et al. later reports 25,000 simulations specifically for its tabulated null cases.
 -   U.S. Food and Drug Administration. [PMA supplement P030031/S011 approval record](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011). FDA issued the decision on February 6, 2009 for the expanded paroxysmal atrial-fibrillation indication.
-
-```{r save-vignette-results, include = FALSE}
-save_vignette_results(
-  "thermocool_benefit", "thermocool_null"
-)
-```

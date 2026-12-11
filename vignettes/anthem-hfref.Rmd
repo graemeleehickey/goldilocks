@@ -12,8 +12,6 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-results_file <- "anthem-hfref-results.rds"
-source("saved-simulation-results.R", local = knitr::knit_global())
 source("shared-vignette-resources.R")
 knitr::opts_chunk$set(
   collapse = TRUE,
@@ -31,8 +29,6 @@ library(goldilocks)
 The ANTHEM-HFrEF pivotal study is a published example of Bayesian predictive sample-size adaptation paired with a conventional frequentist final analysis. The trial compared vagal nerve stimulation (VNS) plus guideline-directed medical therapy (GDMT) with GDMT alone in patients with heart failure and reduced ejection fraction. It was registered as [NCT03425422](https://clinicaltrials.gov/study/NCT03425422), its design was published by Konstam et al. (2019), and its results were published by Konstam et al. (2026).
 
 This vignette maps the morbidity and mortality component of the planned design to `goldilocks`, using the public protocol, statistical analysis plan (SAP), and Adaptive Design Report (ADR). The assumptions and differences from the planned design are described below.
-
-The larger simulation results in this vignette are saved with the package. Ordinary builds redraw the tables and figures from those results. To regenerate the simulations with the displayed settings and seeds, run `Rscript data-raw/vignette-results.R anthem-hfref` from the source repository. Regenerate after changing simulation assumptions or the relevant statistical calculations; presentation changes can reuse the saved results.
 
 ## Clinical question and planned analysis
 
@@ -345,7 +341,7 @@ The next two scenarios are intentionally small illustrative simulations: 20 tria
 
 The example uses 300 predictive draws per look, giving the predictive-probability estimate a resolution of about 0.0033. The sponsor used 1,000 draws per look in its operating-characteristic simulations and at least 10,000 for actual interim analyses. Decisions use the estimated predictive probability directly.
 
-```{r small-operating-characteristics, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
+```{r small-operating-characteristics}
 anthem_alt <- do.call(sim_trials, c(
   anthem_common,
   list(
@@ -431,9 +427,3 @@ LivaNova USA. *ANTHEM-HFrEF Statistical Analysis Plan*, version 2.0, 8 February
 Berry Consultants. *ANTHEM-HFrEF Pivotal Trial Adaptive Design Report*, version 3.2, 13 October 2021. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc4.pdf).
 
 LivaNova USA. *Statistical Analysis Plan Amendment - ANTHEM-HFrEF Pivotal Study*, version 1.0, 16 May 2023. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc5.pdf).
-
-```{r save-vignette-results, include = FALSE}
-save_vignette_results(
-  "anthem_alt", "anthem_null"
-)
-```

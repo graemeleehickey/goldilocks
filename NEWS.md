@@ -36,7 +36,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## Documentation and verification
 
-* The larger simulations in the ADVENT, ANTHEM-HFrEF, ThermoCool AF, stopping-rule calibration, and endpoint-horizon examples now use saved results during package builds. Tables and figures are regenerated from those results. The vignette source retains the simulation settings and seeds; `data-raw/vignette-results.R` refreshes the saved results and records the source and software versions.
+* The larger simulations in the stopping-rule calibration and endpoint-horizon examples use saved results during package builds, with tables and figures regenerated from those results. The vignette source retains the simulation settings and seeds; `data-raw/vignette-results.R` refreshes these two saved results and records the source and software versions. ADVENT, ANTHEM-HFrEF, and ThermoCool AF recompute their evaluated simulations on one core during each build. Their settings and seeds are unchanged.
 * Added a reMARQable-inspired efficacy-only vignette with post-blanking follow-up and a separate early-success review after enrollment stops. It documents assumed inputs and protocol departures, compares alternative interpretations of the 300-patient boundary, and includes reproducible simulations and numerical checks.
 * Added an effectiveness-only inspIRE vignette with no dropout or separate early-success analysis. It retains the post-blanking event model and predictive enrollment rules, explicitly documents the simplifications, and includes reproducible simulations and numerical checks.
 * Improved the wording and clarified the examples in the vignettes.
