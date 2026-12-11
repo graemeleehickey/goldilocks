@@ -19,14 +19,6 @@ design to `goldilocks`, using the public protocol, statistical analysis
 plan (SAP), and Adaptive Design Report (ADR). The assumptions and
 differences from the planned design are described below.
 
-The larger simulation results in this vignette are saved with the
-package. Ordinary builds redraw the tables and figures from those
-results. To regenerate the simulations with the displayed settings and
-seeds, run `Rscript data-raw/vignette-results.R anthem-hfref` from the
-source repository. Regenerate after changing simulation assumptions or
-the relevant statistical calculations; presentation changes can reuse
-the saved results.
-
 ## Clinical question and planned analysis
 
 ANTHEM-HFrEF randomized patients 2:1 to VNS plus GDMT or GDMT alone. The
