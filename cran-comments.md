@@ -1,28 +1,35 @@
 ## Submission notes
 
-Package: goldilocks 1.1.0. Maintainer: Graeme L. Hickey.
+This is an update from goldilocks 1.0.0 to 1.1.0. The maintainer and GPL-3 license are unchanged. The update adds reusable trial paths, prespecified changes in endpoint timing, and single-arm Kaplan-Meier Wald analysis; the complete changes are described in NEWS.md.
 
 ## Correction for the CRAN vignette failure
 
-CRAN reports an error for goldilocks 1.0.0 on r-oldrel-macos-arm64 (R 4.5.2 Patched). Forked R processes terminate with segmentation faults while rebuilding the ADVENT and ANTHEM-HFrEF vignettes; the subsequent missing worker results cause a secondary error when their trial identifiers are collected. Installation, examples, and tests pass on that platform. The check report is available at https://www.R-project.org/nosvn/R.check/r-oldrel-macos-arm64/goldilocks-00check.html.
+The [CRAN check report for version 1.0.0](https://cran.r-project.org/web/checks/check_results_goldilocks.html) records a failure on r-oldrel-macos-arm64 while rebuilding the ADVENT and ANTHEM-HFrEF vignettes. Forked R processes terminated with segmentation faults, followed by an error when their missing results were collected.
 
-Evaluated simulations in ADVENT, ANTHEM-HFrEF, and ThermoCool AF now use one core, avoiding forked execution when those vignettes are built or checked. The other evaluated vignette simulations already run sequentially. This change is confined to the vignette execution settings: the package's parallel-processing defaults and error handling are unchanged, and larger examples that are displayed but not evaluated retain their parallel settings.
+Ordinary builds now read saved simulation results for ADVENT, ANTHEM-HFrEF, ThermoCool AF, stopping-rule calibration, and the endpoint-horizon example. Tables and figures are regenerated during every build. The vignette sources retain the analysis code, settings, and seeds; the saved results include their source and software versions. The repository script `data-raw/vignette-results.R` regenerates these results. Simulations evaluated during routine vignette builds use one core, and all 20 vignettes remain included and are rebuilt during checks.
 
-Simulation sizes, seeds, priors, stopping boundaries, and all other statistical settings are unchanged. In particular, the evaluated scenarios retain 500 trials each in ADVENT, 20 each in ANTHEM-HFrEF, and 50 each in ThermoCool AF. Using one core may increase elapsed build and check time relative to two-core execution, but does not increase the number of simulated trials or predictive calculations. We retain these simulation sizes to preserve the examples' Monte Carlo precision and use sequential execution for portability and reliable vignette rebuilding.
+## Checks on 11 December 2026
 
-## Verification
+The [five-platform check](https://github.com/graemeleehickey/goldilocks/actions/runs/48753183881) of source revision `7a61689fc2cfc6fa62df655d4648bd820fb5fde5` completed with no errors, warnings, or notes on:
 
-GitHub Actions checked commit `62d1670cee30cac1bc156448ef59e7a6fc43f5b2` on 11 November 2026 using released R 4.5.2 on native Apple silicon (`aarch64-apple-darwin20`, macOS Sequoia 15.8.2). The workflow verifies the R version and processor architecture before checking the package. The [successful run and saved check results](https://github.com/graemeleehickey/goldilocks/actions/runs/43057570555) provide the verification record. The original CRAN failure used R 4.5.2 Patched.
+- Ubuntu, R-devel 4.7.0.
+- Ubuntu, R 4.6.2 and R 4.5.3.
+- macOS Apple silicon, R 4.6.2.
+- Windows, R 4.6.2.
 
-The source package was built with `R CMD build --compact-vignettes=gs+qpdf`, including all 18 vignettes. The full `R CMD check --as-cran --timings` completed with **0 errors, 0 warnings, and 0 notes** in 10 minutes 29.1 seconds. All 18 vignettes rebuilt successfully during the check, using 530 seconds of CPU time and 532 seconds elapsed. The retained rebuild log explicitly records successful completion of both `advent.Rmd` and `anthem-hfref.Rmd`. Examples, compiled-code checks, and the PDF and HTML manuals passed. The test suite passed 2,598 expectations with no failures or warnings; eight longer tests were skipped by their existing CRAN conditions. Standard GitHub Actions R setup disables system-clock verification.
+These checks used `--as-cran --no-manual`; their standard GitHub Actions settings disable incoming and system-clock checks. The full test suite passed 4,223 expectations without failures, warnings, or skips on Linux and macOS. Windows passed 4,203 expectations, with one fork-specific test skipped. The [coverage check](https://github.com/graemeleehickey/goldilocks/actions/runs/48753183911) and [website build](https://github.com/graemeleehickey/goldilocks/actions/runs/48753183917) also passed.
 
-The packaged ADVENT and ANTHEM-HFrEF HTML vignettes from the R 4.5.2 build were also inspected visually, including their simulation tables and figures.
+A local full `R CMD check --as-cran --timings`, with incoming checks enabled, completed on macOS Apple silicon with R 4.5.3, HTML Tidy 5.8.0, and V8: **0 errors, 0 warnings, and 1 note**, explained below. The build took 45 seconds and the check 183 seconds; all 20 vignettes rebuilt in 30 seconds elapsed. Examples, compiled-code checks, and the PDF and HTML manuals passed. Under CRAN test conditions, 4,202 expectations passed and eight longer tests were skipped. This local check used the existing user compiler configuration; the GitHub checks use clean runner environments.
 
-Earlier local verification of the one-core correction used R 4.5.3 on macOS Tahoe 26.7.1 (Apple silicon), with standard compiler settings (`R_MAKEVARS_USER=/dev/null`), HTML Tidy 5.8.0, and V8. All 18 vignettes built successfully in 432.83 seconds elapsed. The full check completed with **0 errors, 0 warnings, and 2 notes** in 527.32 seconds elapsed; rebuilding all 18 vignettes used 398 seconds of CPU time and 405 seconds elapsed. The test suite passed 2,500 expectations, with the same eight CRAN skips. The rebuilt ADVENT, ANTHEM-HFrEF, and ThermoCool AF HTML vignettes were also checked visually.
+Representative vignette tables and figures and the revised stopping-plot example were inspected visually. Current CRAN package metadata lists no reverse dependencies, including packages using goldilocks in Suggests or Enhances.
 
-These timings cover the entire 1.1.0 package, including its additional vignettes, and do not isolate the extra elapsed time attributable to switching the three examples to one core.
+The [dedicated R 4.5.2 Apple-silicon check](https://github.com/graemeleehickey/goldilocks/actions/runs/48754788018), using standard compiler settings on macOS Sequoia 15.8.2, completed with **0 errors, 0 warnings, and 1 incoming note** for archive size. All 20 vignettes rebuilt, including ADVENT and ANTHEM-HFrEF; both manuals passed. Under CRAN test conditions, 4,202 expectations passed and eight longer tests were skipped.
 
-## Earlier local check notes
+The official macbuilder result and the [current-R archive-retention run](https://github.com/graemeleehickey/goldilocks/actions/runs/48755148443) remain pending; their results must be recorded before submission. The latter changes only the GitHub workflow, leaving the checked package sources unchanged.
 
-* The existing NEJM protocol link in the PROMISE II vignette returned HTTP 403 (Forbidden): https://www.nejm.org/doi/suppl/10.1056/NEJMoa2212754/suppl_file/nejmoa2212754_protocol.pdf. This link is unchanged by the vignette execution correction.
-* R reported `unable to verify current time` during the check for future file timestamps.
+## Incoming note
+
+- The source archive is approximately 5.6 MB. Saved simulation results use xz compression, and the build uses `--compact-vignettes=gs+qpdf`. The archive includes the reproducible vignette sources and saved calculations so that routine builds avoid repeating the larger simulations. Installed documentation occupies approximately 4.96 MB before filesystem allocation.
+- The existing [NEJM protocol PDF](https://www.nejm.org/doi/suppl/10.1056/NEJMoa2212754/suppl_file/nejmoa2212754_protocol.pdf), cited in the PROMISE II vignette, returned HTTP 403 to the automated URL check. No examples, tests, or vignette calculations download this document.
+
+The earlier local time-verification and Apple `xcrun_db` temporary-cache notes did not recur in the final local check.
