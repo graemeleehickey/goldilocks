@@ -326,7 +326,7 @@ calendar-time summaries.
   `prop_loss = 1` is invalid.
 - Empty intervals use their own prior by default. Set
   `empty_interval = "propagate"` explicitly only when the legacy
-  adjacent- interval heuristic is intended.
+  adjacent-interval heuristic is intended.
 - For Bayesian survival predictions, `prior_surv` generates outstanding
   outcomes and `prior_surv_final` analyzes each completed predictive
   trial as well as the actual final trial. Supply both explicitly to
@@ -658,7 +658,7 @@ calendar-time summaries.
 - Log-rank analyses now reject nonzero `h0` values instead of silently
   testing the equal-survival null. Cox margins remain on the
   log-hazard-ratio scale, while Bayesian and risk-difference margins
-  remain on their documented event- probability scales
+  remain on their documented event-probability scales
   ([\#73](https://github.com/graemeleehickey/goldilocks/issues/73)).
 - Futility and expected-success thresholds may now be supplied either as
   one value applied to every interim look or as one value per look.
