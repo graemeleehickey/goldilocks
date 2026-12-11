@@ -718,11 +718,11 @@ knitr::kable(paired_summary, digits = 3, col.names = c(
 | 500 | 0.4 | 0.566 |
 
 In these simulations, 5 trials succeed only with the earlier switch and
-3 succeed only with the original switch. These counts cancel, giving an
-estimated power difference of 0.4 percentage points, but its MCSE is
-0.57 percentage points. The equal power estimates in the first table
-therefore do not establish that the two schedules have equal power. More
-simulated trials would improve the precision of this comparison.
+3 succeed only with the original switch. Together, these give an
+estimated power difference of 0.4 percentage points, with an MCSE of
+0.57 percentage points. These estimates do not establish that the two
+schedules have equal power. More simulated trials would improve the
+precision of this comparison.
 
 Using `$null` in both inputs instead gives the change in false-positive
 probability. The same principle applies to average enrollment: calculate
