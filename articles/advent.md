@@ -186,7 +186,7 @@ its prior, as in the SAP’s conjugate model.
 The SAP reports M = 5000 completed data sets for its
 predictive-probability and multiple-imputation calculations. The
 evaluated examples deliberately use fewer imputations: 50 for the
-single-trial analyses and 30 for the operating- characteristic example.
+single-trial analyses and 30 for the operating-characteristic example.
 The fuller, unevaluated specification uses M = 5000 to represent the
 ADVENT setting. Consequently, the numerical results shown here
 illustrate the analysis but do not reproduce the ADVENT calibration.

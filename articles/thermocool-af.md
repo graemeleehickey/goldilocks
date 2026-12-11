@@ -874,12 +874,12 @@ with the reported trial results.
   It documents the amendment, 106-patient non-stopping look, information
   gate, stopping rules, and hierarchical longitudinal model.
 
-- Biosense Webster, Inc. [Sponsor Executive
+- Biosense Webster, Inc. [Sponsor Executive
   Summary](https://web.archive.org/web/20170222051859/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01-%20%20Sponsors%20Executive%20Summary.pdf).
   Internal pp. 24–25 and 128 report the simulation exercise and realized
   enrollment history. The briefing says that 10,000 trials per scenario
   were simulated, but its operating-characteristic table is redacted.
-  Berry et al. later reports 25,000 simulations specifically for its
+  Berry et al. later reports 25,000 simulations specifically for its
   tabulated null cases.
 
 - U.S. Food and Drug Administration. [PMA supplement P030031/S011

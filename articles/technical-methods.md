@@ -148,7 +148,7 @@ the n-1, rather than n, random gaps.
 This differs from generating Poisson counts in unit-time bins and adding
 uniform jitter afterward. Such binning is sensitive to the arbitrary
 width of a time unit and cannot represent a rate change inside a bin.
-Cumulative- intensity inversion instead preserves the prespecified
+Cumulative-intensity inversion instead preserves the prespecified
 continuous-time accrual model for integer and fractional change-points
 alike.
 
@@ -353,7 +353,7 @@ parameterization. The specification `prior_surv = c(alpha0, beta0)`
 applies one shape-rate pair to every arm and interval. Alternatively, a
 two-row matrix specifies interval-specific shapes in row 1 and rates in
 row 2, with intervals in chronological order, and applies them to both
-arms. Independent arm- specific priors are supplied as a list named
+arms. Independent arm-specific priors are supplied as a list named
 `control` and `treatment`; each element may be a length-two vector or a
 two-row interval-specific matrix. Both arms must be specified, and no
 borrowing occurs between them. `prior_surv_final` accepts the same
@@ -1055,11 +1055,11 @@ integration error, so passing them does not establish numerical
 accuracy.
 
 The completed-data calculation depends on (x_z,n_z) directly.
-Participant- level data are reduced to these sufficient statistics after
+Participant-level data are reduced to these sufficient statistics after
 complete endpoint ascertainment has been verified. Normal-approximation,
-quadrature, and risk- difference results are deterministic conditional
-on these counts. With `bin_method = "mc"`, posterior simulation is
-repeated independently for every predictive replicate.
+quadrature, and risk-difference results are deterministic conditional on
+these counts. With `bin_method = "mc"`, posterior simulation is repeated
+independently for every predictive replicate.
 
 ### 7.4 Loss to follow-up at the final analysis
 
@@ -1398,7 +1398,7 @@ accrual to decide whether additional subjects are needed. With the
 default `Qn = 1`, success is determined at a single preplanned final
 analysis after the enrolled subjects have completed follow-up. A design
 with `Qn < 1` can instead declare terminal success at an interim look
-and therefore requires explicit operating- characteristic calibration of
+and therefore requires explicit operating-characteristic calibration of
 that additional decision.
 
 ## 11. Scope and statistical limitations
