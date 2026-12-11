@@ -24,6 +24,7 @@ Authors:
 \itemize{
   \item Ying Wan \email{ying.wan@bd.com}
   \item Thevaa Chandereng \email{tc3123@cumc.columbia.edu} (\href{https://orcid.org/0000-0003-4078-9176}{ORCID}) (bayesDP code as a template)
+  \item Donald Musgrove (\href{https://orcid.org/0000-0003-3506-6301}{ORCID})
 }
 
 Other contributors:
