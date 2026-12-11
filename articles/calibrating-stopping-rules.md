@@ -32,6 +32,15 @@ to retain multiple endpoint horizons and
 [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)
 to compare candidate schedules.
 
+The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run
+`Rscript data-raw/vignette-results.R calibrating-stopping-rules` from
+the source repository. Regenerate after changing simulation assumptions
+or the relevant statistical calculations; presentation changes can reuse
+the saved results.
+
 ## What is saved
 
 At each interim look,
@@ -109,17 +118,20 @@ null_args <- c(fixed_design, list(
 alternative_args <- c(fixed_design, list(
   hazard_treatment = prob_to_haz(0.20, endtime = 12), seed = 8202
 ))
+```
+
+``` r
 
 paths <- list(
   null = do.call(sim_trial_paths, null_args),
   alternative = do.call(sim_trial_paths, alternative_args)
 )
-paths$null
-#> Goldilocks trial paths
-#> 1000 trials; 3 interim looks; maximum N = 100 
-#> Failed calculations: 0 
-#> Memory: 34.2 Mb
 ```
+
+    #> Goldilocks trial paths
+    #> 1000 trials; 3 interim looks; maximum N = 100 
+    #> Failed calculations: 0 
+    #> Memory: 34.2 Mb
 
 `N_mcmc` is omitted because quadrature does not use posterior draws.
 `N_impute` affects the stopping decisions and should be kept fixed when
@@ -145,6 +157,9 @@ grid <- expand.grid(
 )
 rules <- lapply(seq_len(nrow(grid)), function(i) as.list(grid[i, ]))
 names(rules) <- paste0("rule_", seq_along(rules))
+```
+
+``` r
 
 results <- lapply(paths, function(scenario_paths) {
   lapply(rules, function(rule) {
@@ -153,6 +168,10 @@ results <- lapply(paths, function(scenario_paths) {
 })
 null_summary <- summarise_sims(results$null)
 alternative_summary <- summarise_sims(results$alternative)
+```
+
+``` r
+
 knitr::kable(cbind(candidate = names(rules), grid), digits = 3)
 ```
 
@@ -260,9 +279,16 @@ still contains every planned look.
 ``` r
 
 example_rule <- rules[[1]]
+```
+
+``` r
+
 example_result <- do.call(apply_stopping_rules, c(
   list(paths = paths$alternative, return_trace = TRUE), example_rule
 ))
+```
+
+``` r
 
 outcomes <- example_result$sims
 trial_ids <- c(
@@ -344,7 +370,7 @@ rule.
 ``` r
 
 c(
-  failed_calculations = nrow(paths$alternative$failures),
+  failed_calculations = path_failure_count,
   excluded_trials = nrow(example_result$failures)
 )
 #> failed_calculations     excluded_trials 

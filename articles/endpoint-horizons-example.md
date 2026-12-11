@@ -27,6 +27,15 @@ sequence with generic flow charts. The settings below illustrate the
 workflow; they have not been selected to satisfy a type I error or power
 requirement.
 
+The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run
+`Rscript data-raw/vignette-results.R endpoint-horizons-example` from the
+source repository. Regenerate after changing simulation assumptions or
+the relevant statistical calculations; presentation changes can reuse
+the saved results.
+
 ## Specify the endpoint schedule
 
 ``` r
@@ -216,19 +225,22 @@ alternative_args <- c(fixed_design, list(
   hazard_treatment = treatment_hazard,
   seed = 18012
 ))
+```
+
+``` r
 
 paths <- list(
   null = do.call(sim_horizon_paths, c(null_args, list(horizon_scope = "all"))),
   alternative = do.call(sim_horizon_paths, c(alternative_args, list(horizon_scope = "all")))
 )
-paths$alternative
-#> Goldilocks endpoint-horizon paths
-#> 500 trials; 4 interim looks; horizons: 12, 18 
-#> Maximum N: 500 ; final endpoint: 18 
-#> Horizon calculations: all 
-#> Failed calculations: 0 
-#> Memory: 42.5 Mb
 ```
+
+    #> Goldilocks endpoint-horizon paths
+    #> 500 trials; 4 interim looks; horizons: 12, 18 
+    #> Maximum N: 500 ; final endpoint: 18 
+    #> Horizon calculations: all 
+    #> Failed calculations: 0 
+    #> Memory: 42.5 Mb
 
 Separate seeds generate independent null and alternative simulations.
 Within a scenario, candidate schedules will share the same trial
@@ -399,10 +411,19 @@ early_benefit_args <- c(fixed_design, list(
   hazard_treatment = early_benefit_hazard,
   seed = 18014
 ))
+```
+
+``` r
+
 early_benefit_paths <- do.call(sim_horizon_paths, early_benefit_args)
 early_benefit_result <- do.call(apply_horizon_rules, c(list(
   paths = early_benefit_paths, endpoint_schedule = endpoint_schedule
 ), rule))
+
+early_benefit_failure_count <- nrow(early_benefit_paths$failures)
+```
+
+``` r
 
 endpoint_sims <- early_benefit_result$sims
 endpoint_outcomes <- list(
@@ -536,6 +557,10 @@ model_table <- dplyr::select(
   Follow_up = observed_exposure,
   Mean_hazard = posterior_mean_hazard
 )
+```
+
+``` r
+
 knitr::kable(model_table, digits = 3, row.names = FALSE)
 ```
 
@@ -585,18 +610,26 @@ earlier_schedule <- data.frame(
   N = c(100, 200, 300, 400),
   horizon = c(12, 12, 18, 18)
 )
+```
+
+``` r
+
 earlier_results <- lapply(paths, function(scenario_paths) {
   do.call(apply_horizon_rules, c(list(
     paths = scenario_paths,
     endpoint_schedule = earlier_schedule
   ), rule))
 })
+```
+
+``` r
+
 comparison <- rbind(
   data.frame(Switch = "N = 400", summarise_sims(results)),
   data.frame(Switch = "N = 300", summarise_sims(earlier_results))
 )
 comparison <- comparison[order(
-  match(comparison$scenario, names(paths)),
+  match(comparison$scenario, names(results)),
   match(comparison$Switch, c("N = 400", "N = 300"))
 ), ]
 knitr::kable(comparison[c(
@@ -751,6 +784,14 @@ settings, and seed; only the number of requested trials is reduced.
 direct_args <- alternative_args
 direct_args$N_trials <- 3
 direct <- do.call(sim_horizon_trials, c(direct_args, rule))
+```
+
+The three-trial result is saved alongside the complete-path results when
+this example is regenerated. The check below compares results calculated
+together under the same R and package versions; it does not require a
+new simulation on another system to reproduce a saved result exactly.
+
+``` r
 
 reference <- results$alternative$sims[results$alternative$sims$trial <= 3, ]
 stopifnot(identical(direct$sims, reference))

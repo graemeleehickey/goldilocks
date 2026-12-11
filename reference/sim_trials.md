@@ -471,12 +471,13 @@ sim_trials(
 ## Value
 
 A list containing `sims`, a data frame with one row per successfully
-simulated trial; `failures`, a data frame with columns `trial`,
-`error_class`, and `message`; and `call`. When `return_trace = TRUE`,
-the list also contains `traces`, a data frame with one row per completed
-interim look and a `trial` identifier. Per-trial calendar-time metrics
-are always retained in `sims`; traces additionally retain calendar time
-and active follow-up at each look. See
+simulated trial and a `trial` column retaining its original trial
+number; `failures`, a data frame with columns `trial`, `error_class`,
+and `message`; and `call`. When `return_trace = TRUE`, the list also
+contains `traces`, a data frame with one row per completed interim look
+and a `trial` identifier. Per-trial calendar-time metrics are always
+retained in `sims`; traces additionally retain calendar time and active
+follow-up at each look. See
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
 for details of the summary and trace columns, and
 [`summarise_calendar_time()`](https://graemeleehickey.github.io/goldilocks/reference/summarise_calendar_time.md)

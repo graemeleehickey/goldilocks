@@ -86,6 +86,14 @@ the trial designers in <a href="https://doi.org/10.1201/EBK1439825488" class="ex
 5.8, pp. 241–246)</a>. The example differs from the trial protocol in
 its futility statistic, comparison operators, and treatment of a
 separate information gate for an early claim, as described below.</p>
+<p>The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run
+<code>Rscript data-raw/vignette-results.R thermocool-af</code> from the
+source repository. Regenerate after changing simulation assumptions or
+the relevant statistical calculations; presentation changes can reuse
+the saved results.</p>
 <div class="section level2">
 <h2 id="trial-and-endpoint">Trial and endpoint<a class="anchor" aria-label="anchor" href="#trial-and-endpoint"></a>
 </h2>
@@ -1143,9 +1151,9 @@ cases.</p>
 <span>  N_trials <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>  ncores <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  return_trace <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">thermocool_benefit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trials</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">thermocool_benefit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trials</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="va">thermocool_design</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    hazard_treatment <span class="op">=</span> <span class="va">hazard_treatment</span>,</span>
@@ -1161,9 +1169,9 @@ cases.</p>
 <span>    hazard_control <span class="op">=</span> <span class="va">hazard_control</span>,</span>
 <span>    seed <span class="op">=</span> <span class="fl">1030237</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">oc_small</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">oc_small</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Published benefit: 0.45 vs 0.20"</span> <span class="op">=</span> <span class="va">thermocool_benefit</span>,</span>
 <span>  <span class="st">"Published null: 0.20 vs 0.20"</span> <span class="op">=</span> <span class="va">thermocool_null</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -1242,10 +1250,10 @@ reports immediate success separately as
 <code>stop_immediate_success</code>.</p>
 <p>The no-effect scenario provides a useful view of all four decision
 regions:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_sim_stopping.html">plot_sim_stopping</a></span><span class="op">(</span><span class="va">thermocool_null</span><span class="op">)</span></span></code></pre></div>
 <p><img src="thermocool-af_files/figure-html/stopping-plot-1.png" class="r-plt" alt="" width="672"></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_sim_decisions.html">plot_sim_decisions</a></span><span class="op">(</span><span class="va">thermocool_null</span><span class="op">)</span></span></code></pre></div>
 <p><img src="thermocool-af_files/figure-html/decision-plot-1.png" class="r-plt" alt="" width="864"></p>
 <p>In a decision plot, <code>Qn</code> adds a second horizontal boundary
@@ -1263,7 +1271,7 @@ the null and benefit scenarios. It uses 25,000 trials per scenario and
 depend on all stopping rules and the final analysis, so changing
 <code>Qn</code> can affect both early claims and overall trial
 success.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">thermocool_full_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">thermocool_design</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  N_trials <span class="op">=</span> <span class="fl">25000</span>,</span>
 <span>  N_impute <span class="op">=</span> <span class="fl">5000</span>,</span>

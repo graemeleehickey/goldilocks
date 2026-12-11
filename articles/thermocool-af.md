@@ -25,6 +25,14 @@ differs from the trial protocol in its futility statistic, comparison
 operators, and treatment of a separate information gate for an early
 claim, as described below.
 
+The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run `Rscript data-raw/vignette-results.R thermocool-af` from the
+source repository. Regenerate after changing simulation assumptions or
+the relevant statistical calculations; presentation changes can reuse
+the saved results.
+
 ## Trial and endpoint
 
 ThermoCool AF was a prospective, multicenter, randomized, unblinded
@@ -662,6 +670,9 @@ thermocool_design <- list(
   ncores = 1,
   return_trace = TRUE
 )
+```
+
+``` r
 
 thermocool_benefit <- do.call(sim_trials, c(
   thermocool_design,
@@ -680,6 +691,9 @@ thermocool_null <- do.call(sim_trials, c(
     seed = 1030237
   )
 ))
+```
+
+``` r
 
 oc_small <- summarise_sims(list(
   "Published benefit: 0.45 vs 0.20" = thermocool_benefit,

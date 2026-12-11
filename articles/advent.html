@@ -95,6 +95,13 @@ statistical analysis plan exactly. Some details, including
 site-stratified randomization, analysis-population exclusions,
 subject-linked missingness, and the joint co-primary endpoint stopping
 rule, are simplified here.</p>
+<p>The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run <code>Rscript data-raw/vignette-results.R advent</code> from
+the source repository. Regenerate after changing simulation assumptions
+or the relevant statistical calculations; presentation changes can reuse
+the saved results.</p>
 <div class="section level2">
 <h2 id="trial-overview">Trial overview<a class="anchor" aria-label="anchor" href="#trial-overview"></a>
 </h2>
@@ -954,9 +961,9 @@ specification:</p>
 <span>    prob_ha <span class="op">=</span> <span class="fl">0.956</span>,</span>
 <span>    seed <span class="op">=</span> <span class="fl">4611</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">oc_small</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">oc_small</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"target: equal 35% failure"</span> <span class="op">=</span> <span class="va">eff_target</span>,</span>
 <span>  <span class="st">"margin: PFA failure 50%"</span> <span class="op">=</span> <span class="va">eff_null_boundary</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -1032,7 +1039,7 @@ imputation hazard model.</p>
 <code><a href="../reference/plot_sim_ocs.html">plot_sim_ocs()</a></code> compares operating characteristics across
 the target and noninferiority-margin scenarios. The true PFA event
 probability is supplied as the effect scale.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">effect_by_scenario</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"target: equal 35% failure"</span> <span class="op">=</span> <span class="fl">0.35</span>,</span>
 <span>  <span class="st">"margin: PFA failure 50%"</span> <span class="op">=</span> <span class="fl">0.50</span></span>
@@ -1048,7 +1055,7 @@ probability is supplied as the effect scale.</p>
 <p><img src="advent_files/figure-html/advent-oc-plot-1.png" class="r-plt" alt="" width="864"></p>
 <p>Within the target scenario, <code><a href="../reference/plot_sim_stopping.html">plot_sim_stopping()</a></code> shows
 how often each sample size is selected and why enrollment stops.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_sim_stopping.html">plot_sim_stopping</a></span><span class="op">(</span><span class="va">eff_target</span><span class="op">)</span></span></code></pre></div>
 <p><img src="advent_files/figure-html/advent-stopping-plot-1.png" class="r-plt" alt="" width="672"></p>
 <p>Because <code>eff_target</code> was simulated with
@@ -1057,7 +1064,7 @@ be inspected. Each displayed panel corresponds to an ADVENT enrollment
 milestone reached in at least one simulated trial; larger bubbles
 represent predictive-probability pairs reached by more simulated
 trials.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_sim_decisions.html">plot_sim_decisions</a></span><span class="op">(</span><span class="va">eff_target</span><span class="op">)</span></span></code></pre></div>
 <p><img src="advent_files/figure-html/advent-decision-plot-1.png" class="r-plt" alt="" width="864"></p>
 </div>
@@ -1067,7 +1074,7 @@ trials.</p>
 <p>The following larger simulation uses the ADVENT values of
 <code>N_trials</code> and <code>N_impute</code>. It is provided as a
 template and is not evaluated here.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">advent_effectiveness_full_args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">advent_effectiveness_args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  N_impute <span class="op">=</span> <span class="fl">5000</span>,</span>
 <span>  ncores <span class="op">=</span> <span class="fl">8</span></span>

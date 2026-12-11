@@ -32,6 +32,14 @@ Some details, including site-stratified randomization,
 analysis-population exclusions, subject-linked missingness, and the
 joint co-primary endpoint stopping rule, are simplified here.
 
+The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run `Rscript data-raw/vignette-results.R advent` from the source
+repository. Regenerate after changing simulation assumptions or the
+relevant statistical calculations; presentation changes can reuse the
+saved results.
+
 ## Trial overview
 
 ADVENT was a multicenter, prospective, single-blind, randomized
@@ -736,6 +744,9 @@ eff_null_boundary <- do.call(sim_trials, c(
     seed = 4611
   )
 ))
+```
+
+``` r
 
 oc_small <- summarise_sims(list(
   "target: equal 35% failure" = eff_target,

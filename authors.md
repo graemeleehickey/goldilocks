@@ -11,7 +11,8 @@
   [](https://orcid.org/0000-0003-4078-9176)  
   bayesDP code as a template
 
-- **Becton, Dickinson and Company**. Copyright holder.
+- **Becton, Dickinson and Company**. Copyright holder.  
+  Original contributions through version 0.3.0
 
 - **Tim Kacprowski**. Contributor.  
   For code from fastlogrank R package.

@@ -88,6 +88,17 @@ Both respect the interim calendar date.
 
 ### Scope and compatibility
 
+- [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
+  now retains the original trial number in `sims$trial`, matching
+  `traces$trial` and `failures$trial`. Successful trials keep their
+  original numbers when other trials fail, with or without decision
+  traces.
+- Adding trial identifiers preserves the design information attached to
+  `sims`, including whether immediate-success stopping is enabled. The
+  saved endpoint-horizon example also includes its direct three-trial
+  illustration, so routine builds compare results calculated together
+  rather than requiring exact agreement with a new simulation on another
+  system.
 - Binary analysis methods (`"bayes-bin"`, `"riskdiff-wald"`, and
   `"riskdiff-fm"`) now default to direct Bernoulli endpoint imputation
   when `binary_imputation` is omitted or `NULL`. This is recommended
@@ -165,6 +176,12 @@ Both respect the interim calendar date.
 
 ### Documentation and verification
 
+- The larger simulations in the ADVENT, ANTHEM-HFrEF, ThermoCool AF,
+  stopping-rule calibration, and endpoint-horizon examples now use saved
+  results during package builds. Tables and figures are regenerated from
+  those results. The vignette source retains the simulation settings and
+  seeds; `data-raw/vignette-results.R` refreshes the saved results and
+  records the source and software versions.
 - Added a reMARQable-inspired efficacy-only vignette with post-blanking
   follow-up and a separate early-success review after enrollment stops.
   It documents assumed inputs and protocol departures, compares

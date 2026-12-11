@@ -92,6 +92,14 @@ companion</a> explains the separate data cuts, predictive models, and
 stopping sequence with generic flow charts. The settings below
 illustrate the workflow; they have not been selected to satisfy a type I
 error or power requirement.</p>
+<p>The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run
+<code>Rscript data-raw/vignette-results.R endpoint-horizons-example</code>
+from the source repository. Regenerate after changing simulation
+assumptions or the relevant statistical calculations; presentation
+changes can reuse the saved results.</p>
 <div class="section level2">
 <h2 id="specify-the-endpoint-schedule">Specify the endpoint schedule<a class="anchor" aria-label="anchor" href="#specify-the-endpoint-schedule"></a>
 </h2>
@@ -317,19 +325,18 @@ enrollment in either case.</p>
 <span><span class="va">alternative_args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fixed_design</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  hazard_treatment <span class="op">=</span> <span class="va">treatment_hazard</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">18012</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">null_args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>horizon_scope <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">alternative_args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>horizon_scope <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">paths</span><span class="op">$</span><span class="va">alternative</span></span>
-<span><span class="co">#&gt; Goldilocks endpoint-horizon paths</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">#&gt; Goldilocks endpoint-horizon paths</span></span>
 <span><span class="co">#&gt; 500 trials; 4 interim looks; horizons: 12, 18 </span></span>
 <span><span class="co">#&gt; Maximum N: 500 ; final endpoint: 18 </span></span>
 <span><span class="co">#&gt; Horizon calculations: all </span></span>
 <span><span class="co">#&gt; Failed calculations: 0 </span></span>
-<span><span class="co">#&gt; Memory: 42.5 Mb</span></span></code></pre></div>
+<span><span class="co">#&gt; Memory: 42.5 Mb</span></span></code></pre>
 <p>Separate seeds generate independent null and alternative simulations.
 Within a scenario, candidate schedules will share the same trial
 histories and saved predictive evidence.</p>
@@ -342,7 +349,7 @@ four interims if the trial continues to maximum enrollment. These
 histories are stored in <code>results</code>; the complete calculations
 remain in <code>paths</code>. No model fitting or imputation is
 repeated.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">results</span><span class="op">$</span><span class="va">null</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apply_horizon_rules.html">apply_horizon_rules</a></span><span class="op">(</span></span>
@@ -364,7 +371,7 @@ repeated.</p>
 <code>power</code>. Under the joint null used here, this is the type I
 error; under the alternative, it is power for the complete adaptive
 design, which may establish success at either endpoint.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">operating</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
 <span><span class="va">operating</span> <span class="op">&lt;-</span> <span class="va">operating</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span>, <span class="va">operating</span><span class="op">$</span><span class="va">scenario</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">operating</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -418,7 +425,7 @@ the joint probability of a futility stop and success had the same
 simulated trial continued to <span class="math inline">N=500</span> with
 the 18-month endpoint. It is not conditional on having stopped for
 futility.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">operating</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"scenario"</span>, <span class="st">"stop_futility"</span>, <span class="st">"futility_and_success_at_max"</span>,</span>
 <span>  <span class="st">"futility_and_success_at_max_mc_lower"</span>, <span class="st">"futility_and_success_at_max_mc_upper"</span>,</span>
@@ -484,7 +491,7 @@ risk to 22%, but have enough events between months 12 and 18 to reach
 the same 40.5% final risk. The required conditional risk in the second
 interval is <span class="math inline">1-(1-0.405)/(1-0.22)=23.72\%</span>, compared with
 15% on control.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">control_risk18</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">control_hazard</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">early_benefit_hazard</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.22</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span>,</span>
@@ -546,17 +553,20 @@ equality null at 18 months.</p>
 settings, priors, endpoint schedule, and decision thresholds, using an
 independent seed. Each participant still has one event history spanning
 both endpoints.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">early_benefit_args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fixed_design</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  hazard_treatment <span class="op">=</span> <span class="va">early_benefit_hazard</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">18014</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">early_benefit_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="va">early_benefit_args</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">early_benefit_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_paths</span>, <span class="va">early_benefit_args</span><span class="op">)</span></span>
 <span><span class="va">early_benefit_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">apply_horizon_rules</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  paths <span class="op">=</span> <span class="va">early_benefit_paths</span>, endpoint_schedule <span class="op">=</span> <span class="va">endpoint_schedule</span></span>
 <span><span class="op">)</span>, <span class="va">rule</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">endpoint_sims</span> <span class="op">&lt;-</span> <span class="va">early_benefit_result</span><span class="op">$</span><span class="va">sims</span></span>
+<span><span class="va">early_benefit_failure_count</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">early_benefit_paths</span><span class="op">$</span><span class="va">failures</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">endpoint_sims</span> <span class="op">&lt;-</span> <span class="va">early_benefit_result</span><span class="op">$</span><span class="va">sims</span></span>
 <span><span class="va">endpoint_outcomes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Success at 12 months: true benefit"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span>
 <span>    <span class="va">endpoint_sims</span>, <span class="va">trial_success</span> <span class="op">&amp;</span> <span class="va">endpoint_horizon</span> <span class="op">==</span> <span class="fl">12</span></span>
@@ -651,7 +661,7 @@ above use all evaluable trials.</p>
 <span class="math inline">N=200</span>, this table would end at <span class="math inline">N=200</span>, although
 <code>paths$alternative</code> would still contain its hypothetical
 calculations at <span class="math inline">N=300</span> and <span class="math inline">N=400</span>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trial_id</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span><span class="va">trial_history</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">traces</span>, <span class="va">trial</span> <span class="op">==</span> <span class="va">trial_id</span><span class="op">)</span></span>
 <span></span>
@@ -726,7 +736,7 @@ at calendar month 31.3.</p>
 <p>We retrieve these model summaries from the complete calculations in
 <code>paths$alternative</code>. The third interim is <span class="math inline">N=300</span>, and its two saved models are ordered
 by endpoint: 12 months first, then 18 months.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trial_path</span> <span class="op">&lt;-</span> <span class="va">paths</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">trials</span><span class="op">[[</span><span class="va">trial_id</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">at_300</span> <span class="op">&lt;-</span> <span class="va">trial_path</span><span class="op">$</span><span class="va">interims</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
@@ -744,8 +754,9 @@ by endpoint: 12 months first, then 18 months.</p>
 <span>  Events <span class="op">=</span> <span class="va">observed_events</span>,</span>
 <span>  Follow_up <span class="op">=</span> <span class="va">observed_exposure</span>,</span>
 <span>  Mean_hazard <span class="op">=</span> <span class="va">posterior_mean_hazard</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">model_table</span>, digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">model_table</span>, digits <span class="op">=</span> <span class="fl">3</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="29%">
@@ -849,23 +860,25 @@ endpoint horizons as the original schedule. We can therefore apply both
 schedules to the same saved trials. Each simulated trial supplies the
 enrollment and event histories needed to determine its outcome under
 either schedule; no new trials need to be simulated.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">earlier_schedule</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">300</span>, <span class="fl">400</span><span class="op">)</span>,</span>
 <span>  horizon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">12</span>, <span class="fl">18</span>, <span class="fl">18</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">earlier_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">paths</span>, <span class="kw">function</span><span class="op">(</span><span class="va">scenario_paths</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">earlier_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">paths</span>, <span class="kw">function</span><span class="op">(</span><span class="va">scenario_paths</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">apply_horizon_rules</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    paths <span class="op">=</span> <span class="va">scenario_paths</span>,</span>
 <span>    endpoint_schedule <span class="op">=</span> <span class="va">earlier_schedule</span></span>
 <span>  <span class="op">)</span>, <span class="va">rule</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Switch <span class="op">=</span> <span class="st">"N = 400"</span>, <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Switch <span class="op">=</span> <span class="st">"N = 300"</span>, <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="va">earlier_results</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">scenario</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">paths</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">scenario</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">Switch</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"N = 400"</span>, <span class="st">"N = 300"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -932,7 +945,7 @@ alternative-scenario outcomes by trial identifier. The check below
 requires an outcome under both schedules for every requested trial, so
 failed or missing results cannot be silently dropped from the
 comparison.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">original</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">sims</span></span>
 <span><span class="va">earlier</span> <span class="op">&lt;-</span> <span class="va">earlier_results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">sims</span></span>
 <span></span>
@@ -960,7 +973,7 @@ simulated trials, is its Monte Carlo standard error (MCSE). This
 measures uncertainty from using a finite number of simulations under the
 stated assumptions. We multiply both quantities by 100 to express them
 in percentage points.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">success_difference</span> <span class="op">&lt;-</span> <span class="va">paired</span><span class="op">$</span><span class="va">trial_success_earlier</span> <span class="op">-</span> <span class="va">paired</span><span class="op">$</span><span class="va">trial_success_original</span></span>
 <span><span class="va">n_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">paired</span><span class="op">)</span></span>
 <span></span>
@@ -1021,7 +1034,7 @@ months and below -0.05 at 18 months. These represent absolute risk
 reductions greater than 3 and 5 percentage points, respectively, for the
 current <code>method = "bayes-bin"</code> and
 <code>alternative = "less"</code> settings.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">margin_args</span> <span class="op">&lt;-</span> <span class="va">alternative_args</span></span>
 <span><span class="va">margin_args</span><span class="op">$</span><span class="va">horizon_settings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  horizon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">18</span><span class="op">)</span>,</span>
@@ -1051,12 +1064,17 @@ interim calculations after a terminal stop. The short run below
 reproduces the first three alternative-scenario trials from the
 complete-path calculation. It retains the same set of horizons,
 settings, and seed; only the number of requested trials is reduced.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">direct_args</span> <span class="op">&lt;-</span> <span class="va">alternative_args</span></span>
 <span><span class="va">direct_args</span><span class="op">$</span><span class="va">N_trials</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
-<span><span class="va">direct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_trials</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">direct_args</span>, <span class="va">rule</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">sims</span><span class="op">[</span><span class="va">results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">sims</span><span class="op">$</span><span class="va">trial</span> <span class="op">&lt;=</span> <span class="fl">3</span>, <span class="op">]</span></span>
+<span><span class="va">direct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_horizon_trials</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">direct_args</span>, <span class="va">rule</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The three-trial result is saved alongside the complete-path results
+when this example is regenerated. The check below compares results
+calculated together under the same R and package versions; it does not
+require a new simulation on another system to reproduce a saved result
+exactly.</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">sims</span><span class="op">[</span><span class="va">results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">sims</span><span class="op">$</span><span class="va">trial</span> <span class="op">&lt;=</span> <span class="fl">3</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">direct</span><span class="op">$</span><span class="va">sims</span>, <span class="va">reference</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">direct_table</span> <span class="op">&lt;-</span> <span class="va">direct</span><span class="op">$</span><span class="va">sims</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"trial"</span>, <span class="st">"N_enrolled"</span>, <span class="st">"endpoint_horizon"</span>, <span class="st">"stopping_reason"</span>, <span class="st">"trial_success"</span></span>
@@ -1100,7 +1118,7 @@ settings, and seed; only the number of requested trials is reduced.</p>
 <p>The final analysis uses the endpoint fixed when accrual stops. The
 following table summarizes the analysis and decision dates in the
 alternative scenario, separately by stopping reason and endpoint.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">timing</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">sims</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">stopping_reason</span>, <span class="va">endpoint_horizon</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -1176,7 +1194,7 @@ of approximately 7.4% by month 18, before accounting for events that
 occur first. The snippet also requests imputation of missing final
 outcomes. It requires new simulation paths because the generating and
 final-analysis assumptions have changed.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dropout_args</span> <span class="op">&lt;-</span> <span class="va">alternative_args</span></span>
 <span><span class="va">dropout_args</span><span class="op">$</span><span class="va">prop_loss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>control <span class="op">=</span> <span class="fl">0.05</span>, treatment <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="va">dropout_args</span><span class="op">$</span><span class="va">dropout_horizon</span> <span class="op">&lt;-</span> <span class="fl">12</span></span>
@@ -1188,7 +1206,7 @@ final-analysis assumptions have changed.</p>
 <span><span class="op">)</span>, <span class="va">rule</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Use the saved paths to compare additional schedules and thresholds
 without repeating the trial simulations.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  paths <span class="op">=</span> <span class="va">paths</span>,</span>
 <span>  endpoint_schedule <span class="op">=</span> <span class="va">endpoint_schedule</span>,</span>

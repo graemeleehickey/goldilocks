@@ -466,7 +466,8 @@ other methods.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list containing <code>sims</code>, a data frame with one row per successfully
-simulated trial; <code>failures</code>, a data frame with columns <code>trial</code>,
+simulated trial and a <code>trial</code> column retaining its original trial number;
+<code>failures</code>, a data frame with columns <code>trial</code>,
 <code>error_class</code>, and <code>message</code>; and <code>call</code>. When <code>return_trace = TRUE</code>, the
 list also contains <code>traces</code>, a data frame with one row per completed
 interim look and a <code>trial</code> identifier. Per-trial calendar-time metrics are

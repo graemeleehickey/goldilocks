@@ -84,6 +84,13 @@ planned design to <code>goldilocks</code>, using the public protocol,
 statistical analysis plan (SAP), and Adaptive Design Report (ADR). The
 assumptions and differences from the planned design are described
 below.</p>
+<p>The larger simulation results in this vignette are saved with the
+package. Ordinary builds redraw the tables and figures from those
+results. To regenerate the simulations with the displayed settings and
+seeds, run <code>Rscript data-raw/vignette-results.R anthem-hfref</code>
+from the source repository. Regenerate after changing simulation
+assumptions or the relevant statistical calculations; presentation
+changes can reuse the saved results.</p>
 <div class="section level2">
 <h2 id="clinical-question-and-planned-analysis">Clinical question and planned analysis<a class="anchor" aria-label="anchor" href="#clinical-question-and-planned-analysis"></a>
 </h2>
@@ -625,9 +632,9 @@ use the estimated predictive probability directly.</p>
 <span>    ncores <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>    seed <span class="op">=</span> <span class="fl">3425431</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">anthem_oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">anthem_oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Null: HR = 1.00"</span> <span class="op">=</span> <span class="va">anthem_null</span>,</span>
 <span>  <span class="st">"Target: HR = 0.70"</span> <span class="op">=</span> <span class="va">anthem_alt</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>

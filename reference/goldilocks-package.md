@@ -43,7 +43,8 @@ Authors:
 
 Other contributors:
 
-- Becton, Dickinson and Company \[copyright holder\]
+- Becton, Dickinson and Company (Original contributions through version
+  0.3.0) \[copyright holder\]
 
 - Tim Kacprowski <t.kacprowski@tu-braunschweig.de> (For code from
   fastlogrank R package.) \[contributor\]
