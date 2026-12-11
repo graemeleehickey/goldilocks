@@ -345,7 +345,8 @@ other methods.}
 }
 \value{
 A list containing \code{sims}, a data frame with one row per successfully
-simulated trial; \code{failures}, a data frame with columns \code{trial},
+simulated trial and a \code{trial} column retaining its original trial number;
+\code{failures}, a data frame with columns \code{trial},
 \code{error_class}, and \code{message}; and \code{call}. When \code{return_trace = TRUE}, the
 list also contains \code{traces}, a data frame with one row per completed
 interim look and a \code{trial} identifier. Per-trial calendar-time metrics are

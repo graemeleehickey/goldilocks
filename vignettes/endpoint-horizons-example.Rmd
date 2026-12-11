@@ -15,6 +15,8 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
+results_file <- "endpoint-horizons-example-results.rds"
+source("saved-simulation-results.R", local = knitr::knit_global())
 source("shared-vignette-resources.R")
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
@@ -28,6 +30,8 @@ This example plans four interim analyses at enrollment of 100, 200, 300, and 400
 The schedule is prespecified; it is not chosen from interim results. All participants have planned outcome collection through 18 months from enrollment. At each look, success imputation uses only available follow-up through that look's endpoint. Futility imputation uses a separate model fitted to available follow-up through 18 months and predicts success at $N=500$ with the 18-month endpoint. At the fourth interim, both predictions use the 18-month endpoint.
 
 The [technical companion](endpoint-horizons-technical.html) explains the separate data cuts, predictive models, and stopping sequence with generic flow charts. The settings below illustrate the workflow; they have not been selected to satisfy a type I error or power requirement.
+
+The larger simulation results in this vignette are saved with the package. Ordinary builds redraw the tables and figures from those results. To regenerate the simulations with the displayed settings and seeds, run `Rscript data-raw/vignette-results.R endpoint-horizons-example` from the source repository. Regenerate after changing simulation assumptions or the relevant statistical calculations; presentation changes can reuse the saved results.
 
 ## Specify the endpoint schedule
 
@@ -196,18 +200,28 @@ alternative_args <- c(fixed_design, list(
   seed = 18012
 ))
 
+```
+
+```{r calculate-paths, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 paths <- list(
   null = do.call(sim_horizon_paths, c(null_args, list(horizon_scope = "all"))),
   alternative = do.call(sim_horizon_paths, c(alternative_args, list(horizon_scope = "all")))
 )
-paths$alternative
+```
+
+```{r path-description, include = FALSE, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
+path_description <- capture.output(print(paths$alternative))
+```
+
+```{r show-path-description, echo = FALSE}
+cat(path_description, sep = "\n")
 ```
 
 Separate seeds generate independent null and alternative simulations. Within a scenario, candidate schedules will share the same trial histories and saved predictive evidence.
 
 We now apply the endpoint schedule and stopping thresholds to those saved calculations. `apply_horizon_rules()` determines when each trial would stop and returns its outcome. With `return_trace = TRUE`, it also returns the interim decision history: one row per interim up to and including an early stop, or all four interims if the trial continues to maximum enrollment. These histories are stored in `results`; the complete calculations remain in `paths`. No model fitting or imputation is repeated.
 
-```{r apply-schedule}
+```{r apply-schedule, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 results <- list()
 
 results$null <- apply_horizon_rules(
@@ -296,11 +310,18 @@ early_benefit_args <- c(fixed_design, list(
   hazard_treatment = early_benefit_hazard,
   seed = 18014
 ))
+```
+
+```{r calculate-endpoint-null, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 early_benefit_paths <- do.call(sim_horizon_paths, early_benefit_args)
 early_benefit_result <- do.call(apply_horizon_rules, c(list(
   paths = early_benefit_paths, endpoint_schedule = endpoint_schedule
 ), rule))
 
+early_benefit_failure_count <- nrow(early_benefit_paths$failures)
+```
+
+```{r endpoint-null-summary}
 endpoint_sims <- early_benefit_result$sims
 endpoint_outcomes <- list(
   "Success at 12 months: true benefit" = with(
@@ -327,7 +348,7 @@ knitr::kable(endpoint_summary, digits = 3, row.names = FALSE, col.names = c(
 ))
 ```
 
-All three probabilities use the same denominator: `r nrow(endpoint_sims)` evaluable trials from `r fixed_design$N_trials` requested trials. There were `r nrow(early_benefit_paths$failures)` failed path calculations and `r nrow(early_benefit_result$failures)` excluded trials. The intervals are exact 95% binomial Monte Carlo intervals. The endpoint-specific rows are **unconditional probabilities across all evaluable trials**, not probabilities conditional on stopping at that endpoint.
+All three probabilities use the same denominator: `r nrow(endpoint_sims)` evaluable trials from `r fixed_design$N_trials` requested trials. There were `r early_benefit_failure_count` failed path calculations and `r nrow(early_benefit_result$failures)` excluded trials. The intervals are exact 95% binomial Monte Carlo intervals. The endpoint-specific rows are **unconditional probabilities across all evaluable trials**, not probabilities conditional on stopping at that endpoint.
 
 Here, the second row is the probability of a false claim under the full adaptive procedure: the 18-month null is true, while the 12-month null is false. Adding both success rows gives overall success, but would incorrectly count genuine 12-month findings as type I errors. Conversely, a 12-month success cannot establish an 18-month benefit. In the original joint-null scenario, both endpoint nulls are true, so every success counts as a false positive.
 
@@ -361,7 +382,7 @@ Next, inspect the data used to fit the two predictive models at $N=300$. The suc
 
 We retrieve these model summaries from the complete calculations in `paths$alternative`. The third interim is $N=300$, and its two saved models are ordered by endpoint: 12 months first, then 18 months.
 
-```{r posterior-data-cuts}
+```{r posterior-data-cuts, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 trial_path <- paths$alternative$trials[[trial_id]]
 at_300 <- trial_path$interims[[3]]
 
@@ -380,6 +401,9 @@ model_table <- dplyr::select(
   Follow_up = observed_exposure,
   Mean_hazard = posterior_mean_hazard
 )
+```
+
+```{r posterior-data-table}
 knitr::kable(model_table, digits = 3, row.names = FALSE)
 ```
 
@@ -398,18 +422,24 @@ earlier_schedule <- data.frame(
   N = c(100, 200, 300, 400),
   horizon = c(12, 12, 18, 18)
 )
+```
+
+```{r apply-earlier-schedule, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 earlier_results <- lapply(paths, function(scenario_paths) {
   do.call(apply_horizon_rules, c(list(
     paths = scenario_paths,
     endpoint_schedule = earlier_schedule
   ), rule))
 })
+```
+
+```{r compare-schedule-results}
 comparison <- rbind(
   data.frame(Switch = "N = 400", summarise_sims(results)),
   data.frame(Switch = "N = 300", summarise_sims(earlier_results))
 )
 comparison <- comparison[order(
-  match(comparison$scenario, names(paths)),
+  match(comparison$scenario, names(results)),
   match(comparison$Switch, c("N = 400", "N = 300"))
 ), ]
 knitr::kable(comparison[c(
@@ -556,3 +586,9 @@ saveRDS(list(
 ```
 
 See [Calibrating stopping rules from complete trial paths](calibrating-stopping-rules.html) and [Calibrating `prob_ha` for type I error control](calibrating-prob-ha.html) for further calibration guidance.
+
+```{r save-vignette-results, include = FALSE}
+save_vignette_results(
+  "results", "early_benefit_result", "early_benefit_failure_count", "earlier_results", "model_table", "path_description"
+)
+```

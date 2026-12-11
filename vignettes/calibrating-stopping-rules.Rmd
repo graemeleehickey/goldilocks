@@ -12,6 +12,8 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
+results_file <- "calibrating-stopping-rules-results.rds"
+source("saved-simulation-results.R", local = knitr::knit_global())
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
@@ -24,6 +26,8 @@ Calibrating a stopping rule usually involves comparing several combinations of t
 Each set of trial paths represents one data-generating scenario and analysis specification. The null and alternative therefore require separate simulations. Changes to the priors, analysis method, endpoint horizon, allocation, maximum sample size, look schedule, or Monte Carlo settings used in the calculations also require new paths. `sim_trials()` remains useful when evaluating an individual design.
 
 For a design whose endpoint changes according to a prespecified interim schedule, see [Extending an endpoint from 12 to 18 months](endpoint-horizons-example.html). That workflow uses `sim_horizon_paths()` to retain multiple endpoint horizons and `apply_horizon_rules()` to compare candidate schedules.
+
+The larger simulation results in this vignette are saved with the package. Ordinary builds redraw the tables and figures from those results. To regenerate the simulations with the displayed settings and seeds, run `Rscript data-raw/vignette-results.R calibrating-stopping-rules` from the source repository. Regenerate after changing simulation assumptions or the relevant statistical calculations; presentation changes can reuse the saved results.
 
 ## What is saved
 
@@ -74,11 +78,22 @@ alternative_args <- c(fixed_design, list(
   hazard_treatment = prob_to_haz(0.20, endtime = 12), seed = 8202
 ))
 
+```
+
+```{r simulate-paths, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 paths <- list(
   null = do.call(sim_trial_paths, null_args),
   alternative = do.call(sim_trial_paths, alternative_args)
 )
-paths$null
+```
+
+```{r path-description, include = FALSE, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
+path_description <- capture.output(print(paths$null))
+path_failure_count <- nrow(paths$alternative$failures)
+```
+
+```{r show-path-description, echo = FALSE}
+cat(path_description, sep = "\n")
 ```
 
 `N_mcmc` is omitted because quadrature does not use posterior draws. `N_impute` affects the stopping decisions and should be kept fixed when comparing rules and validating a selected design. Increasing `N_trials` improves the precision of the operating-characteristic estimates without changing the decision algorithm.
@@ -97,6 +112,9 @@ grid <- expand.grid(
 rules <- lapply(seq_len(nrow(grid)), function(i) as.list(grid[i, ]))
 names(rules) <- paste0("rule_", seq_along(rules))
 
+```
+
+```{r evaluate-candidates, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 results <- lapply(paths, function(scenario_paths) {
   lapply(rules, function(rule) {
     do.call(apply_stopping_rules, c(list(paths = scenario_paths), rule))
@@ -104,6 +122,9 @@ results <- lapply(paths, function(scenario_paths) {
 })
 null_summary <- summarise_sims(results$null)
 alternative_summary <- summarise_sims(results$alternative)
+```
+
+```{r candidate-table}
 knitr::kable(cbind(candidate = names(rules), grid), digits = 3)
 ```
 
@@ -145,10 +166,16 @@ The summary tables show the overall performance of each rule. To understand why 
 
 ```{r inspect-paths}
 example_rule <- rules[[1]]
+```
+
+```{r evaluate-example-rule, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 example_result <- do.call(apply_stopping_rules, c(
   list(paths = paths$alternative, return_trace = TRUE), example_rule
 ))
 
+```
+
+```{r inspect-decisions}
 outcomes <- example_result$sims
 trial_ids <- c(
   futility = outcomes$trial[which(outcomes$stop_futility == 1)[1]],
@@ -209,7 +236,7 @@ A calculation failure is different from an unsuccessful trial. For example, an a
 
 ```{r calculation-failures}
 c(
-  failed_calculations = nrow(paths$alternative$failures),
+  failed_calculations = path_failure_count,
   excluded_trials = nrow(example_result$failures)
 )
 ```
@@ -232,4 +259,10 @@ result <- apply_stopping_rules(
   null_paths, Fn = 0.05, Sn = 0.80, Qn = 1, prob_ha = 0.975
 )
 summarise_sims(result)
+```
+
+```{r save-vignette-results, include = FALSE}
+save_vignette_results(
+  "null_summary", "alternative_summary", "example_result", "path_description", "path_failure_count"
+)
 ```

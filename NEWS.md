@@ -20,6 +20,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## Scope and compatibility
 
+* `sim_trials()` now retains the original trial number in `sims$trial`, matching `traces$trial` and `failures$trial`. Successful trials keep their original numbers when other trials fail, with or without decision traces.
 * Binary analysis methods (`"bayes-bin"`, `"riskdiff-wald"`, and `"riskdiff-fm"`) now default to direct Bernoulli endpoint imputation when `binary_imputation` is omitted or `NULL`. This is recommended because the completed-data analysis discards event times. Explicit `"event-time"` remains available, and both horizon simulation functions now expose the same choice. Survival methods continue to use event-time imputation. The predictive model and endpoint distribution are unchanged, but results from a particular random seed can change; select `"event-time"` explicitly to reproduce earlier simulations. Previously saved paths retain their original calculations and imputation settings.
 * Simplified simulation summaries by removing support for arbitrary grouping. Use `dplyr::ungroup()` before calling `summarise_sims()` or `summarise_calendar_time()`. Comparisons between scenarios and calendar-time summaries by stopping reason remain available.
 * `sim_trial()` and `sim_trial_data()` are the preferred names for simulating one adaptive trial and generating participant-level trial data, respectively. `survival_adapt()` and `sim_comp_data()` remain exported aliases with identical arguments and calculations and no deprecation warnings. Examples, vignettes, and reference links use the new names.
@@ -33,6 +34,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## Documentation and verification
 
+* The larger simulations in the ADVENT, ANTHEM-HFrEF, ThermoCool AF, stopping-rule calibration, and endpoint-horizon examples now use saved results during package builds. Tables and figures are regenerated from those results. The vignette source retains the simulation settings and seeds; `data-raw/vignette-results.R` refreshes the saved results and records the source and software versions.
 * Added a reMARQable-inspired efficacy-only vignette with post-blanking follow-up and a separate early-success review after enrollment stops. It documents assumed inputs and protocol departures, compares alternative interpretations of the 300-patient boundary, and includes reproducible simulations and numerical checks.
 * Added an effectiveness-only inspIRE vignette with no dropout or separate early-success analysis. It retains the post-blanking event model and predictive enrollment rules, explicitly documents the simplifications, and includes reproducible simulations and numerical checks.
 * Improved the wording and clarified the examples in the vignettes.

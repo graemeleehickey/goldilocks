@@ -12,6 +12,8 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
+results_file <- "advent-results.rds"
+source("saved-simulation-results.R", local = knitr::knit_global())
 source("shared-vignette-resources.R")
 knitr::opts_chunk$set(
   collapse = TRUE,
@@ -31,6 +33,8 @@ The ADVENT trial is a useful published example of a Goldilocks adaptive sample s
 The design paper states that the sample size was determined adaptively using a Goldilocks design, citing Broglio et al. (2014). The [ADVENT statistical analysis plan (SAP)](https://cdn.clinicaltrials.gov/large-docs/44/NCT04612244/SAP_001.pdf) clarifies that the possible sizes of the modified intent-to-treat (mITT) effectiveness population were 350, 450, 550, 650, and 750. At each enrollment milestone, the trial calculated the predictive probability that the trial would eventually show noninferiority for both primary endpoints. The trial could then stop enrollment for predicted success, stop for futility, or continue to the next milestone.
 
 This vignette uses ADVENT as a worked example for `goldilocks`. It focuses on how the published design maps to package arguments. The goal is not to recreate the sponsor's full statistical analysis plan exactly. Some details, including site-stratified randomization, analysis-population exclusions, subject-linked missingness, and the joint co-primary endpoint stopping rule, are simplified here.
+
+The larger simulation results in this vignette are saved with the package. Ordinary builds redraw the tables and figures from those results. To regenerate the simulations with the displayed settings and seeds, run `Rscript data-raw/vignette-results.R advent` from the source repository. Regenerate after changing simulation assumptions or the relevant statistical calculations; presentation changes can reuse the saved results.
 
 ## Trial overview
 
@@ -574,7 +578,7 @@ advent_effectiveness_args
 
 The endpoint-specific simulations can then reuse the common specification:
 
-```{r oc-small}
+```{r oc-small, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 set.seed(4610)
 
 eff_target <- do.call(sim_trials, c(
@@ -602,6 +606,9 @@ eff_null_boundary <- do.call(sim_trials, c(
   )
 ))
 
+```
+
+```{r oc-small-summary}
 oc_small <- summarise_sims(list(
   "target: equal 35% failure" = eff_target,
   "margin: PFA failure 50%" = eff_null_boundary
@@ -790,3 +797,9 @@ Reddy VY, Gerstenfeld EP, Natale A, et al. Pulsed field or conventional thermal 
 ClinicalTrials.gov. A prospective randomized pivotal trial of the FARAPULSE pulsed field ablation system compared with standard of care ablation in patients with paroxysmal atrial fibrillation. NCT04612244.
 
 FARAPULSE, Inc. *ADVENT Statistical Analysis Plan*. CS0935 Rev C. 12 October 2021. Available from the [ClinicalTrials.gov document archive](https://cdn.clinicaltrials.gov/large-docs/44/NCT04612244/SAP_001.pdf).
+
+```{r save-vignette-results, include = FALSE}
+save_vignette_results(
+  "eff_target", "eff_null_boundary"
+)
+```

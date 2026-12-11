@@ -342,6 +342,7 @@ test_that("sim_trials optionally retains traces without changing summaries", {
   traced <- do.call(sim_trials, c(args, list(return_trace = TRUE)))
 
   expect_equal(traced$sims, compact$sims)
+  expect_identical(compact$sims$trial, 1:2)
   expect_named(traced, c("sims", "traces", "failures", "call"))
   expect_s3_class(traced$traces, "data.frame")
   expect_true(all(
@@ -358,7 +359,7 @@ test_that("sim_trials optionally retains traces without changing summaries", {
 })
 
 test_that("sim_trials isolates failed trials and warns once", {
-  run_fake_trials <- function(backend, fail_trial = 2L) {
+  run_fake_trials <- function(backend, fail_trial = 2L, return_trace = TRUE) {
     trial <- 0L
     fake_sim_trial <- function(..., return_trace = FALSE) {
       trial <<- trial + 1L
@@ -425,7 +426,7 @@ test_that("sim_trials isolates failed trials and warns once", {
         method = "logrank",
         backend = backend,
         ncores = 2,
-        return_trace = TRUE,
+        return_trace = return_trace,
         seed = 7201
       ),
       warning = function(warning) {
@@ -438,6 +439,8 @@ test_that("sim_trials isolates failed trials and warns once", {
 
   sequential <- run_fake_trials("sequential")
   psock <- run_fake_trials("psock")
+  compact <- run_fake_trials("sequential", return_trace = FALSE)
+  compact_psock <- run_fake_trials("psock", return_trace = FALSE)
   complete <- run_fake_trials("sequential", fail_trial = NA_integer_)
 
   expect_length(sequential$warnings, 1L)
@@ -457,6 +460,11 @@ test_that("sim_trials isolates failed trials and warns once", {
     )
   )
   expect_equal(sequential$result$sims, psock$result$sims)
+  expect_equal(compact$result$sims, sequential$result$sims)
+  expect_equal(compact_psock$result$sims, sequential$result$sims)
+  expect_identical(complete$result$sims$trial, 1:3)
+  expect_identical(sequential$result$sims$trial, c(1L, 3L))
+  expect_identical(sequential$result$sims$trial, sequential$result$traces$trial)
   expect_equal(
     sequential$result$sims$est_final,
     complete$result$sims$est_final[c(1L, 3L)]

@@ -1,5 +1,6 @@
 *.html
 *.R
+!saved-simulation-results.R
 !shared-vignette-resources.R
 
 /.quarto/

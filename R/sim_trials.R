@@ -57,7 +57,8 @@
 #'   `seed = NULL`, the current random-number state is used and advanced.
 #'
 #' @return A list containing `sims`, a data frame with one row per successfully
-#'   simulated trial; `failures`, a data frame with columns `trial`,
+#'   simulated trial and a `trial` column retaining its original trial number;
+#'   `failures`, a data frame with columns `trial`,
 #'   `error_class`, and `message`; and `call`. When `return_trace = TRUE`, the
 #'   list also contains `traces`, a data frame with one row per completed
 #'   interim look and a `trial` identifier. Per-trial calendar-time metrics are
@@ -429,6 +430,8 @@ sim_trials <- function(
     sims <- bind_rows(successful_results)
     out <- list(sims = sims, failures = failures, call = Call)
   }
+  out$sims$trial <- vapply(successful_trials, `[[`, integer(1), "trial")
+  out$sims <- out$sims[c("trial", setdiff(names(out$sims), "trial"))]
   attr(out$sims, "arguments") <- NULL
   attr(out, "enrollment_design") <- new_enrollment_design(
     lambda = lambda,
