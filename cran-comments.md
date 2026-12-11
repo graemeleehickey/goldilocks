@@ -10,22 +10,24 @@ Ordinary builds now read saved simulation results for ADVENT, ANTHEM-HFrEF, Ther
 
 ## Checks on 11 December 2026
 
-The [five-platform check](https://github.com/graemeleehickey/goldilocks/actions/runs/48753183881) of source revision `7a61689fc2cfc6fa62df655d4648bd820fb5fde5` completed with no errors, warnings, or notes on:
+The [five-platform check](https://github.com/graemeleehickey/goldilocks/actions/runs/48818418260) of source revision `39f0b9e9ffa3554440dce6fa2a1a8348e66b3c77` completed with no errors, warnings, or notes on:
 
 - Ubuntu, R-devel 4.7.0.
 - Ubuntu, R 4.6.2 and R 4.5.3.
 - macOS Apple silicon, R 4.6.2.
 - Windows, R 4.6.2.
 
-These checks used `--as-cran --no-manual`; their standard GitHub Actions settings disable incoming and system-clock checks. The full test suite passed 4,223 expectations without failures, warnings, or skips on Linux and macOS. Windows passed 4,203 expectations, with one fork-specific test skipped. The [coverage check](https://github.com/graemeleehickey/goldilocks/actions/runs/48753183911) and [website build](https://github.com/graemeleehickey/goldilocks/actions/runs/48753183917) also passed.
+These checks used `--as-cran --no-manual`; their standard GitHub Actions settings disable incoming and system-clock checks. The full test suite passed 4,223 expectations without failures, warnings, or skips on Linux and macOS. Windows passed 4,203 expectations, with one fork-specific test skipped. The [coverage check](https://github.com/graemeleehickey/goldilocks/actions/runs/48818418388) and [website build](https://github.com/graemeleehickey/goldilocks/actions/runs/48818418204) also passed.
 
-A local full `R CMD check --as-cran --timings`, with incoming checks enabled, completed on macOS Apple silicon with R 4.5.3, HTML Tidy 5.8.0, and V8: **0 errors, 0 warnings, and 1 note**, explained below. The build took 45 seconds and the check 183 seconds; all 20 vignettes rebuilt in 30 seconds elapsed. Examples, compiled-code checks, and the PDF and HTML manuals passed. Under CRAN test conditions, 4,202 expectations passed and eight longer tests were skipped. This local check used the existing user compiler configuration; the GitHub checks use clean runner environments.
+The exact submission archive also passed a full local `R CMD check --as-cran --timings`, with incoming checks enabled, on macOS Apple silicon with R 4.5.3, HTML Tidy 5.8.0, and V8: **0 errors, 0 warnings, and 1 note**, explained below. The check took 165 seconds; all 20 vignettes rebuilt in 31 seconds elapsed. Examples, compiled-code checks, and the PDF and HTML manuals passed. Under CRAN test conditions, 4,202 expectations passed and eight longer tests were skipped. This local check used the existing user compiler configuration; the GitHub checks use clean runner environments.
 
 Representative vignette tables and figures and the revised stopping-plot example were inspected visually. Current CRAN package metadata lists no reverse dependencies, including packages using goldilocks in Suggests or Enhances.
 
-The [dedicated R 4.5.2 Apple-silicon check](https://github.com/graemeleehickey/goldilocks/actions/runs/48754788018), using standard compiler settings on macOS Sequoia 15.8.2, completed with **0 errors, 0 warnings, and 1 incoming note** for archive size. All 20 vignettes rebuilt, including ADVENT and ANTHEM-HFrEF; both manuals passed. Under CRAN test conditions, 4,202 expectations passed and eight longer tests were skipped.
+The [dedicated R 4.5.2 Apple-silicon check](https://github.com/graemeleehickey/goldilocks/actions/runs/48754788018), using standard compiler settings on macOS Sequoia 15.8.2, completed with **0 errors, 0 warnings, and 1 incoming note** for archive size. All 20 vignettes rebuilt, including ADVENT and ANTHEM-HFrEF; both manuals passed. Under CRAN test conditions, 4,202 expectations passed and eight longer tests were skipped. This check preceded the subsequent removal of hard line wrapping from documentation; the R code and vignette calculation chunks are unchanged.
 
-The official macbuilder result and the [current-R archive-retention run](https://github.com/graemeleehickey/goldilocks/actions/runs/48755148443) remain pending; their results must be recorded before submission. The latter changes only the GitHub workflow, leaving the checked package sources unchanged.
+The [official macbuilder check](https://mac.R-project.org/macbuilder/results/1797006298-43a26b4408618cd6/) of the exact submission archive completed with **0 errors, 0 warnings, and 0 notes**. The service reports R 4.6.1 Patched on Apple M1, macOS Tahoe 26.6. Installation, examples, tests, vignette rebuilding, and the PDF manual passed; the reported check time was 1 minute 50 seconds. This service run did not include CRAN incoming checks; those were included in the full local check above.
+
+The submission archive was built with R 4.6.2 in the successful macOS GitHub job, using `R CMD build` with `--compact-vignettes=gs+qpdf`. Its packaged source files and DESCRIPTION fields were verified against the checked revision. Archive: `goldilocks_1.1.0.tar.gz`, 5,582,075 bytes. SHA-256: `9eedb8589115871ad70a4cdaab8ccdd8a93c07c92a1e4a5d4e4dc74f92c567a5`.
 
 ## Incoming note
 
