@@ -535,6 +535,137 @@ test_that("simulation stopping legend starts beyond the plotting region", {
   expect_gt(captured$x, captured$plot_right)
 })
 
+test_that("stopping plot legend controls reclaim space and preserve graphics settings", {
+  sim_data <- data.frame(
+    stop_expected_success = c(TRUE, FALSE, FALSE),
+    stop_futility = c(FALSE, TRUE, FALSE),
+    N_enrolled = c(40, 60, 80)
+  )
+  file <- tempfile(fileext = ".pdf")
+  grDevices::pdf(file, width = 8, height = 5)
+  on.exit({ grDevices::dev.off(); unlink(file) }, add = TRUE)
+  old_par <- graphics::par(no.readonly = TRUE)
+  draw_legend <- graphics::legend
+  captured <- new.env(parent = emptyenv())
+  local_mocked_bindings(
+    legend = function(...) {
+      captured$args <- list(...)
+      captured$margin <- graphics::par("mar")[4]
+      captured$region <- graphics::par("usr")
+      captured$legend <- draw_legend(...)
+      invisible(captured$legend)
+    },
+    .package = "graphics"
+  )
+
+  expect_identical(plot_sim_stopping(sim_data), sim_data)
+  outside_margin <- captured$margin
+  expect_gt(captured$legend$rect$left, captured$region[2])
+  for (position in c("topright", "topleft")) {
+    expect_identical(plot_sim_stopping(
+      sim_data,
+      legend_position = position,
+      legend_args = list(cex = 0.7, inset = 0.02, bty = "o", bg = "white")
+    ), sim_data)
+    expect_lt(captured$margin, outside_margin)
+    expect_gte(captured$legend$rect$left, captured$region[1])
+    expect_lte(
+      captured$legend$rect$left + captured$legend$rect$w,
+      captured$region[2]
+    )
+    expect_equal(captured$args$cex, 0.7)
+    expect_identical(captured$args$bty, "o")
+    expect_identical(captured$args$bg, "white")
+    expect_identical(graphics::par(no.readonly = TRUE), old_par)
+  }
+
+  expect_silent(plot_sim_stopping(sim_data, legend_position = c(0.5, 0.9)))
+  expect_equal(captured$legend$rect$left, 0.5)
+  expect_equal(captured$legend$rect$top, 0.9)
+  captured$args <- NULL
+  expect_silent(plot_sim_stopping(sim_data, legend_position = "none"))
+  expect_null(captured$args)
+  expect_identical(graphics::par(no.readonly = TRUE), old_par)
+})
+
+test_that("stopping plot y-axis controls preserve all three sets of proportions", {
+  sim_data <- data.frame(
+    stop_expected_success = c(TRUE, FALSE, FALSE, TRUE, FALSE),
+    stop_futility = c(FALSE, TRUE, FALSE, FALSE, TRUE),
+    N_enrolled = c(40, 40, 80, 80, 80)
+  )
+  file <- tempfile(fileext = ".pdf")
+  grDevices::pdf(file)
+  on.exit({ grDevices::dev.off(); unlink(file) }, add = TRUE)
+  draw_barplot <- graphics::barplot
+  draw_axis <- graphics::axis
+  captured <- new.env(parent = emptyenv())
+  local_mocked_bindings(
+    barplot = function(height, ...) {
+      captured$height <- height
+      captured$args <- list(...)
+      draw_barplot(height, ...)
+    },
+    axis = function(side, ...) {
+      if (side == 2) captured$axis <- list(...)
+      draw_axis(side, ...)
+    },
+    .package = "graphics"
+  )
+
+  for (type in c("marginal", "conditional", "cumulative")) {
+    plot_sim_stopping(sim_data, type)
+    default_height <- captured$height
+    expect_equal(captured$args$ylim, c(0, 1.08))
+    limits <- if (type == "marginal") c(0, 0.8) else c(0, 1.2)
+    ticks <- seq(0, limits[2], by = 0.2)
+    labels <- paste0(round(100 * ticks), "%")
+    returned <- withVisible(plot_sim_stopping(
+      sim_data, type,
+      ylim = limits,
+      ylab = "Percentage of trials",
+      legend_position = "none",
+      yaxis_args = list(at = ticks, labels = labels, las = 1)
+    ))
+    expect_false(returned$visible)
+    expect_identical(returned$value, sim_data)
+    expect_identical(captured$height, default_height)
+    expect_equal(captured$args$ylim, limits)
+    expect_identical(captured$args$ylab, "Percentage of trials")
+    expect_equal(captured$axis$at, ticks)
+    expect_identical(captured$axis$labels, labels)
+    expect_equal(captured$axis$las, 1)
+
+    expect_silent(plot_sim_stopping(sim_data, type, ylim = NULL))
+    expect_equal(captured$args$ylim, c(0, 1.08 * max(colSums(default_height))))
+  }
+})
+
+test_that("stopping plot rejects ambiguous legend and y-axis arguments", {
+  sim_data <- data.frame(
+    stop_expected_success = FALSE, stop_futility = FALSE, N_enrolled = 80
+  )
+  for (limits in list(c(1, 0), c(0, 0), c(0, Inf), c(0, NA), 1, "auto")) {
+    expect_error(plot_sim_stopping(sim_data, ylim = limits), "'ylim'")
+  }
+  for (position in list("unknown", NA, c("top", "right"), 1, c(0, Inf))) {
+    expect_error(plot_sim_stopping(sim_data, legend_position = position),
+                 "'legend_position'")
+  }
+  expect_error(plot_sim_stopping(sim_data, ylab = NA), "'ylab'")
+  for (argument in c("legend_args", "yaxis_args")) {
+    for (options in list(0.8, list(0.8), list(cex = 0.8, cex = 1))) {
+      args <- list(x = sim_data)
+      args[[argument]] <- options
+      expect_error(do.call(plot_sim_stopping, args), "unique, non-empty names")
+    }
+  }
+  expect_error(plot_sim_stopping(sim_data, legend_args = list(x = "top")),
+               "set legend coordinates")
+  expect_error(plot_sim_stopping(sim_data, yaxis_args = list(side = 4)),
+               "must not include 'side'")
+})
+
 test_that("conditional and cumulative views include trace-recorded looks", {
   simulation_result <- list(
     sims = data.frame(

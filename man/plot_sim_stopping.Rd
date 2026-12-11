@@ -6,7 +6,12 @@
 \usage{
 plot_sim_stopping(
   x,
-  type = c("marginal", "conditional", "cumulative", "flowchart")
+  type = c("marginal", "conditional", "cumulative", "flowchart"),
+  ylim = c(0, 1.08),
+  ylab = NULL,
+  legend_position = "outside",
+  legend_args = list(),
+  yaxis_args = list()
 )
 }
 \arguments{
@@ -23,6 +28,16 @@ percent and includes trials continuing to the next look. \code{"flowchart"}
 starts with all simulated trials and branches at each look into futility,
 continued enrollment, expected-success, and immediate-success nodes
 labelled with trial counts.}
+
+\item{ylim}{Numeric vector of two increasing, finite y-axis limits. The default is \code{c(0, 1.08)}. Use \code{NULL} to fit the tallest bar with 8 percent headroom. Limits and tick positions are on the proportion scale, even when tick labels show percentages.}
+
+\item{ylab}{Y-axis title. \code{NULL} retains the title for the selected \code{type}; use \code{""} to omit it.}
+
+\item{legend_position}{Legend location: \code{"outside"} (the default) reserves space to the right; a position accepted by \code{\link[graphics:legend]{graphics::legend()}}, such as \code{"topright"} or \code{"topleft"}, places it inside the plot; \code{"none"} omits it. A numeric vector \code{c(x, y)} places the legend at plot coordinates. The x coordinates are bar positions, with centres at \verb{0.7, 1.9, 3.1, ...}, rather than enrolled sample sizes; y coordinates are proportions. Inside or omitted legends do not reserve the large right margin.}
+
+\item{legend_args}{Named list of arguments overriding \code{\link[graphics:legend]{graphics::legend()}} defaults, such as \code{cex}, \code{inset}, \code{ncol}, \code{bty}, and \code{bg}. Set the position through \code{legend_position}, rather than \code{x} or \code{y} in this list.}
+
+\item{yaxis_args}{Named list of arguments passed to \code{\link[graphics:axis]{graphics::axis()}} for the y-axis, such as \code{at}, \code{labels}, \code{las}, and \code{cex.axis}. The axis remains on side 2. The default retains automatic ticks and labels; \code{list(labels = FALSE, tick = FALSE)} hides the axis.}
 }
 \value{
 For bar-chart types, the simulation result data frame, invisibly. For
@@ -47,4 +62,22 @@ reached looks at which no trial stopped still appear. The flowchart
 requires the \code{N_max} column and is rendered with \code{\link[DiagrammeR:grViz]{DiagrammeR::grViz()}}.
 
 Immediate-success categories, nodes, and labels are omitted when the stored design disables that rule at every look. An enabled rule remains visible even with zero observed stops. Without threshold metadata, existing immediate-success columns remain visible; observed immediate successes are never hidden. The input data and denominators are unchanged.
+
+Legend and y-axis arguments apply only to the three bar-chart types and are ignored for \code{type = "flowchart"}. When reducing \code{ylim}, leave room for bar labels and any inside legend. Changing axis labels to percentages does not change the plotted proportions.
+}
+\examples{
+sims <- data.frame(
+  N_enrolled = rep(c(100, 150, 200, 250, 300), c(2, 19, 25, 24, 30)),
+  stop_expected_success = c(rep(FALSE, 2), rep(TRUE, 68), rep(FALSE, 30)),
+  stop_futility = c(rep(TRUE, 2), rep(FALSE, 98))
+)
+plot_sim_stopping(
+  sims,
+  legend_position = "topright",
+  legend_args = list(cex = 0.8, inset = 0.02),
+  ylim = c(0, 0.5),
+  ylab = "Percentage of all simulated trials",
+  yaxis_args = list(at = seq(0, 0.5, 0.1), labels = seq(0, 50, 10), las = 1)
+)
+
 }

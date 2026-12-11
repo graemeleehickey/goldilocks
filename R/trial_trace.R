@@ -409,6 +409,11 @@ plot_trial_trace <- function(x) {
 #'   starts with all simulated trials and branches at each look into futility,
 #'   continued enrollment, expected-success, and immediate-success nodes
 #'   labelled with trial counts.
+#' @param ylim Numeric vector of two increasing, finite y-axis limits. The default is `c(0, 1.08)`. Use `NULL` to fit the tallest bar with 8 percent headroom. Limits and tick positions are on the proportion scale, even when tick labels show percentages.
+#' @param ylab Y-axis title. `NULL` retains the title for the selected `type`; use `""` to omit it.
+#' @param legend_position Legend location: `"outside"` (the default) reserves space to the right; a position accepted by [graphics::legend()], such as `"topright"` or `"topleft"`, places it inside the plot; `"none"` omits it. A numeric vector `c(x, y)` places the legend at plot coordinates. The x coordinates are bar positions, with centres at `0.7, 1.9, 3.1, ...`, rather than enrolled sample sizes; y coordinates are proportions. Inside or omitted legends do not reserve the large right margin.
+#' @param legend_args Named list of arguments overriding [graphics::legend()] defaults, such as `cex`, `inset`, `ncol`, `bty`, and `bg`. Set the position through `legend_position`, rather than `x` or `y` in this list.
+#' @param yaxis_args Named list of arguments passed to [graphics::axis()] for the y-axis, such as `at`, `labels`, `las`, and `cex.axis`. The axis remains on side 2. The default retains automatic ticks and labels; `list(labels = FALSE, tick = FALSE)` hides the axis.
 #'
 #' @details The marginal view uses terminal sample sizes observed in
 #'   `N_enrolled`. When the complete result from
@@ -419,13 +424,35 @@ plot_trial_trace <- function(x) {
 #'
 #'   Immediate-success categories, nodes, and labels are omitted when the stored design disables that rule at every look. An enabled rule remains visible even with zero observed stops. Without threshold metadata, existing immediate-success columns remain visible; observed immediate successes are never hidden. The input data and denominators are unchanged.
 #'
+#'   Legend and y-axis arguments apply only to the three bar-chart types and are ignored for `type = "flowchart"`. When reducing `ylim`, leave room for bar labels and any inside legend. Changing axis labels to percentages does not change the plotted proportions.
+#'
 #' @return For bar-chart types, the simulation result data frame, invisibly. For
 #'   `type = "flowchart"`, a `DiagrammeR` `grViz` htmlwidget.
+#'
+#' @examples
+#' sims <- data.frame(
+#'   N_enrolled = rep(c(100, 150, 200, 250, 300), c(2, 19, 25, 24, 30)),
+#'   stop_expected_success = c(rep(FALSE, 2), rep(TRUE, 68), rep(FALSE, 30)),
+#'   stop_futility = c(rep(TRUE, 2), rep(FALSE, 98))
+#' )
+#' plot_sim_stopping(
+#'   sims,
+#'   legend_position = "topright",
+#'   legend_args = list(cex = 0.8, inset = 0.02),
+#'   ylim = c(0, 0.5),
+#'   ylab = "Percentage of all simulated trials",
+#'   yaxis_args = list(at = seq(0, 0.5, 0.1), labels = seq(0, 50, 10), las = 1)
+#' )
 #'
 #' @export
 plot_sim_stopping <- function(
   x,
-  type = c("marginal", "conditional", "cumulative", "flowchart")
+  type = c("marginal", "conditional", "cumulative", "flowchart"),
+  ylim = c(0, 1.08),
+  ylab = NULL,
+  legend_position = "outside",
+  legend_args = list(),
+  yaxis_args = list()
 ) {
   type <- match.arg(type)
   sims <- if (is.list(x) && !is.data.frame(x) && "sims" %in% names(x)) {
@@ -453,6 +480,45 @@ plot_sim_stopping <- function(
       trace_sizes = trace_sizes,
       include_immediate_success = has_immediate_success
     ))
+  }
+
+  if (!is.null(ylim) && (
+    !is.numeric(ylim) || length(ylim) != 2L ||
+      any(!is.finite(ylim)) || ylim[1] >= ylim[2]
+  )) {
+    stop("'ylim' must be NULL or two increasing, finite numeric limits")
+  }
+  if (!is.null(ylab) && (
+    !is.character(ylab) || length(ylab) != 1L || is.na(ylab)
+  )) {
+    stop("'ylab' must be NULL or a single character value")
+  }
+  legend_positions <- c(
+    "outside", "none", "bottomright", "bottom", "bottomleft", "left",
+    "topleft", "top", "topright", "right", "center"
+  )
+  named_position <- is.character(legend_position) &&
+    length(legend_position) == 1L && legend_position %in% legend_positions
+  coordinate_position <- is.numeric(legend_position) &&
+    length(legend_position) == 2L && all(is.finite(legend_position))
+  if (!named_position && !coordinate_position) {
+    stop("'legend_position' must be 'outside', 'none', a legend position name, or two finite numeric coordinates")
+  }
+  plot_options <- list(legend_args = legend_args, yaxis_args = yaxis_args)
+  for (argument in names(plot_options)) {
+    options <- plot_options[[argument]]
+    if (!is.list(options) || (length(options) && (
+      is.null(names(options)) || anyNA(names(options)) ||
+        any(names(options) == "") || anyDuplicated(names(options))
+    ))) {
+      stop("'", argument, "' must be a list with unique, non-empty names")
+    }
+  }
+  if (any(c("x", "y") %in% names(legend_args))) {
+    stop("set legend coordinates with 'legend_position', not 'legend_args'")
+  }
+  if ("side" %in% names(yaxis_args)) {
+    stop("'yaxis_args' must not include 'side'; the y-axis is on side 2")
   }
 
   outcome <- ifelse(
@@ -489,7 +555,7 @@ plot_sim_stopping <- function(
       "Marginal percentage of all simulated trials;",
       "bars sum to 100% across sample sizes"
     )
-    ylab <- "Proportion of all simulated trials"
+    default_ylab <- "Proportion of all simulated trials"
     xlab <- "Final enrolled sample size"
     main <- "Stopping outcomes by sample size"
   } else if (type == "conditional") {
@@ -504,7 +570,7 @@ plot_sim_stopping <- function(
       "Conditional percentage among trials still active",
       "at the start of each look"
     )
-    ylab <- "Proportion of trials entering the look"
+    default_ylab <- "Proportion of trials entering the look"
     xlab <- "Enrolled sample size at look"
     main <- "Stopping outcomes by sample size"
   } else {
@@ -522,7 +588,7 @@ plot_sim_stopping <- function(
       "Cumulative status after each look;",
       "every bar sums to 100% of simulated trials"
     )
-    ylab <- "Cumulative proportion of trials"
+    default_ylab <- "Cumulative proportion of trials"
     xlab <- "Enrolled sample size at look"
     main <- "Cumulative stopping outcomes by sample size"
   }
@@ -535,33 +601,52 @@ plot_sim_stopping <- function(
     "Continue to next look" = "#56B4E9"
   )
   bar_colours <- unname(stopping_colours[rownames(probabilities)])
+  if (is.null(ylim)) ylim <- c(0, 1.08 * max(colSums(probabilities)))
+  if (is.null(ylab)) ylab <- default_ylab
   percentage_cex <- 0.75
   legend_order <- rev(seq_len(nrow(probabilities)))
-  legend_cex <- 0.9
-  legend_width <- max(graphics::strwidth(
-    rownames(probabilities)[legend_order],
-    units = "inches",
-    cex = legend_cex
-  ))
-  legend_margin <- ceiling(
-    (legend_width + 0.5) / graphics::par("csi")
+  legend_options <- list(
+    legend = rownames(probabilities)[legend_order],
+    fill = bar_colours[legend_order],
+    border = NA,
+    bty = "n",
+    xjust = 0,
+    yjust = 1,
+    xpd = if (identical(legend_position, "outside")) NA else FALSE,
+    cex = 0.9
   )
+  legend_options[names(legend_args)] <- legend_args
+  right_margin <- 2
+  if (identical(legend_position, "outside")) {
+    legend_width <- max(graphics::strwidth(
+      legend_options$legend,
+      units = "inches",
+      cex = legend_options$cex
+    ))
+    right_margin <- max(6, ceiling(
+      (legend_width + 0.5) / graphics::par("csi")
+    ))
+  }
 
   old_par <- graphics::par(no.readonly = TRUE)
   on.exit(graphics::par(old_par), add = TRUE)
   graphics::par(
     mfrow = c(1, 1),
-    mar = c(5, 4, 4, max(6, legend_margin))
+    mar = c(5, 4, 4, right_margin)
   )
   bar_midpoints <- graphics::barplot(
     probabilities,
-    ylim = c(0, 1.08),
+    ylim = ylim,
     xlab = xlab,
     ylab = ylab,
     main = main,
     col = bar_colours,
-    border = NA
+    border = NA,
+    axes = !length(yaxis_args)
   )
+  if (length(yaxis_args)) {
+    do.call(graphics::axis, c(list(side = 2), yaxis_args))
+  }
   graphics::mtext(
     subtitle,
     side = 3,
@@ -569,19 +654,19 @@ plot_sim_stopping <- function(
     adj = 0,
     cex = 0.85
   )
-  plot_region <- graphics::par("usr")
-  graphics::legend(
-    x = plot_region[2] + 0.04 * diff(plot_region[1:2]),
-    y = plot_region[4],
-    legend = rownames(probabilities)[legend_order],
-    fill = bar_colours[legend_order],
-    border = NA,
-    bty = "n",
-    xjust = 0,
-    yjust = 1,
-    xpd = NA,
-    cex = legend_cex
-  )
+  if (!identical(legend_position, "none")) {
+    if (identical(legend_position, "outside")) {
+      plot_region <- graphics::par("usr")
+      legend_options$x <- plot_region[2] + 0.04 * diff(plot_region[1:2])
+      legend_options$y <- plot_region[4]
+    } else if (coordinate_position) {
+      legend_options$x <- legend_position[1]
+      legend_options$y <- legend_position[2]
+    } else {
+      legend_options$x <- legend_position
+    }
+    do.call(graphics::legend, legend_options)
+  }
   if (type == "cumulative") {
     segment_midpoints <- apply(probabilities, 2, cumsum) - probabilities / 2
     segment_labels <- ifelse(

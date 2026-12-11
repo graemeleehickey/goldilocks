@@ -6,6 +6,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 
 ## New features
 
+* `plot_sim_stopping()` now accepts inside or coordinate-based legend positions, legend formatting options, y-axis limits and titles, and custom ticks and labels. The existing outside legend and y-axis range remain the defaults; `ylim = NULL` fits the tallest bar with headroom for labels.
 * Added `method = "km-wald"` for single-arm testing against a fixed event-risk performance goal `0 < h0 < 1`. The untransformed Wald test uses Kaplan-Meier event risk and Greenwood variance, with all three alternatives. It retains observed censoring, counts events at the endpoint, and reports zero variance or unsupported follow-up as non-estimable. Interim predictive imputation, complete trial paths, and endpoint-specific performance goals are supported. Final multiple-imputation pooling is unavailable; complete final outcomes use the direct test with either imputation flag.
 * Summaries and plots now omit immediate-success information when the stored design disables that rule at every look. Enabled rules remain visible even when no trial stops for immediate success. Raw simulation results and diagnostic fields are preserved.
 * `sim_trial_paths()` evaluates every planned interim look regardless of hypothetical stopping decisions. It retains unthresholded predictive scores for the current and maximum cohorts, plus final analyses and calendar metrics for each possible stopping cohort and maximum *N*.
