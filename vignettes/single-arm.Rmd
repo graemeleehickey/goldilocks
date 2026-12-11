@@ -31,8 +31,7 @@ Two practical constraints on single-arm designs in this package:
 
 ## The Bayesian decision rule
 
-In a single-arm trial there is no concurrent control, so the estimand is the
-cumulative event probability in the treatment arm. Let $\tau$ denote `end_of_study`:
+In a single-arm trial there is no concurrent control, so the estimand is the cumulative event probability in the treatment arm. Let $\tau$ denote `end_of_study`:
 
 $$p_{\text{treatment}} = \Pr(T^* \le \tau),$$
 
@@ -44,19 +43,9 @@ $$\Pr(p_{\text{treatment}} < h_0 \mid \text{data}) \;>\; \texttt{prob\_ha},$$
 
 i.e. when the posterior assigns enough mass to "the experimental therapy has a lower failure rate than the benchmark". Choosing `alternative = "greater"` reverses the direction; `alternative = "two.sided"` is not allowed for `method = "bayes-surv"`.
 
-At each interim look, `prior_surv` is updated with observed events and exposure
-to predict remaining follow-up. Each hypothetical completed dataset is then
-analyzed with `prior_surv_final`, the prior used for the actual final Bayesian
-survival analysis. The fraction that passes the posterior success threshold
-drives the futility (`Fn`) and expected-success (`Sn`) stopping rules. The
-default `Qn = 1` disables the optional immediate-success rule in these examples.
+At each interim look, `prior_surv` is updated with observed events and exposure to predict remaining follow-up. Each hypothetical completed dataset is then analyzed with `prior_surv_final`, the prior used for the actual final Bayesian survival analysis. The fraction that passes the posterior success threshold drives the futility (`Fn`) and expected-success (`Sn`) stopping rules. The default `Qn = 1` disables the optional immediate-success rule in these examples.
 
-The default `prior_surv_final = prior_surv` uses the same prior for prediction
-and analysis. To bring external evidence into prediction while using a weak
-analysis prior, specify both explicitly. `h0` remains the fixed performance
-goal; it is separate from either prior. See the
-[observed-interim example](interim-data.html#using-separate-predictive-and-analysis-priors)
-for a worked specification of the two prior roles.
+The default `prior_surv_final = prior_surv` uses the same prior for prediction and analysis. To bring external evidence into prediction while using a weak analysis prior, specify both explicitly. `h0` remains the fixed performance goal; it is separate from either prior. See the [observed-interim example](interim-data.html#using-separate-predictive-and-analysis-priors) for a worked specification of the two prior roles.
 
 ## Setting up the design
 
@@ -74,11 +63,7 @@ ht <- prob_to_haz(probs = target, endtime = end_of_study)
 ht
 ```
 
-We set `prop_loss = 0.05`: independently of event time, dropout time is
-exponential with rate $-\log(0.95)/24$ per month, giving a 5% dropout CDF
-at 24 months. The observed proportion censored by dropout can be lower because
-events can occur first; it is not a fixed count of four losses among 80
-participants. Survival analyses retain the follow-up observed before dropout.
+We set `prop_loss = 0.05`: independently of event time, dropout time is exponential with rate $-\log(0.95)/24$ per month, giving a 5% dropout CDF at 24 months. The observed proportion censored by dropout can be lower because events can occur first; it is not a fixed count of four losses among 80 participants. Survival analyses retain the follow-up observed before dropout.
 
 Now we run `sim_trial()`:
 
@@ -117,10 +102,7 @@ The principal trial-level quantities are:
 
 ## Operating characteristics
 
-A single trial replicate does not establish whether the design is well
-calibrated. Power and type I error are estimated by repeated simulation under
-alternative and null scenarios, respectively. The following analyses are not
-evaluated in the vignette because they require several minutes:
+A single trial replicate does not establish whether the design is well calibrated. Power and type I error are estimated by repeated simulation under alternative and null scenarios, respectively. The following analyses are not evaluated in the vignette because they require several minutes:
 
 ```{r oc, eval=FALSE}
 # Power: simulate under the alternative (true rate = 0.20)
@@ -191,20 +173,9 @@ plot_sim_stopping(out_power)
 plot_sim_decisions(out_power)
 ```
 
-The operating-characteristic plot compares scenarios on the clinically natural
-event-probability scale. The stopping plot then expands one scenario to show
-where enrollment ends and why. Finally, the decision map uses the retained
-traces to show how interim predictive probabilities fall relative to the
-expected-success and futility thresholds. For large calibration grids, retain
-traces only for scenarios whose interim behavior needs closer inspection.
+The operating-characteristic plot compares scenarios on the clinically natural event-probability scale. The stopping plot then expands one scenario to show where enrollment ends and why. Finally, the decision map uses the retained traces to show how interim predictive probabilities fall relative to the expected-success and futility thresholds. For large calibration grids, retain traces only for scenarios whose interim behavior needs closer inspection.
 
-Calibration proceeds as for two-arm designs. Screen candidate `prob_ha` values
-under the null, where the true event probability equals the benchmark, and
-validate the selected design with a fresh seed and adequate Monte Carlo
-precision. If sample size or the stopping thresholds change to improve power,
-reassess type I error for the revised design. The
-[calibration vignette](calibrating-prob-ha.html) demonstrates this workflow;
-its log-rank threshold is specific to that example.
+Calibration proceeds as for two-arm designs. Screen candidate `prob_ha` values under the null, where the true event probability equals the benchmark, and validate the selected design with a fresh seed and adequate Monte Carlo precision. If sample size or the stopping thresholds change to improve power, reassess type I error for the revised design. The [calibration vignette](calibrating-prob-ha.html) demonstrates this workflow; its log-rank threshold is specific to that example.
 
 ## Frequentist Kaplan-Meier analysis
 

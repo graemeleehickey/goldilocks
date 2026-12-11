@@ -26,14 +26,11 @@ A Goldilocks design combines an event-time model, predictive probabilities, and 
 
 The package supports three related analyses:
 
-1.  `sim_trials()` simulates repeated trials to estimate operating
-    characteristics;
+1.  `sim_trials()` simulates repeated trials to estimate operating characteristics;
 2.  `sim_trial()` simulates and evaluates one adaptive trial; and
-3.  `evaluate_interim()` applies the prespecified interim rule to an observed
-    trial data cut.
+3.  `evaluate_interim()` applies the prespecified interim rule to an observed trial data cut.
 
-The same posterior-predictive calculation and ordered stopping rule are used
-for simulated and observed interim analyses.
+The same posterior-predictive calculation and ordered stopping rule are used for simulated and observed interim analyses.
 
 ## From assumptions to operating characteristics
 
@@ -79,18 +76,11 @@ digraph statistical_workflow {
 
 For simulation, `sim_trial_data()` generates enrollment times, randomized treatment assignments, event times, and loss to follow-up. The first participant enrolls at time zero; subsequent enrollment follows a piecewise-constant Poisson process. Event times follow arm-specific piecewise-exponential distributions. Dropout times are exponential and independent of event times and enrollment within each arm, with rate `-log(1 - prop_loss) / end_of_study`. Observed follow-up ends at the earliest event, dropout, or per-subject administrative horizon. `prop_loss` specifies the dropout CDF at that horizon, not the fraction actually censored by dropout; events can occur first, and dropout counts vary across trials. The technical methods vignette describes the [censoring model](technical-methods.html#independent-dropout-and-administrative-censoring) and its [implications for binary analyses](technical-methods.html#loss-to-follow-up-at-the-final-analysis).
 
-The event-time distribution used to simulate trials need not equal the model
-used for interim prediction. `generation_cutpoints` defines the data-generating
-hazard intervals, whereas `cutpoints` defines the intervals used for posterior
-estimation, predictive imputation, and Bayesian survival analysis. This
-separation permits sensitivity analyses for model misspecification without
-changing the prespecified analysis model.
+The event-time distribution used to simulate trials need not equal the model used for interim prediction. `generation_cutpoints` defines the data-generating hazard intervals, whereas `cutpoints` defines the intervals used for posterior estimation, predictive imputation, and Bayesian survival analysis. This separation permits sensitivity analyses for model misspecification without changing the prespecified analysis model.
 
 ### Interim prediction
 
-At look $\ell$, let $n_\ell$ be the number enrolled and let $N_{\max}$ be the
-maximum sample size. The observed interim data update the Gamma priors for the
-piecewise-exponential hazards. Posterior-predictive simulation then estimates
+At look $\ell$, let $n_\ell$ be the number enrolled and let $N_{\max}$ be the maximum sample size. The observed interim data update the Gamma priors for the piecewise-exponential hazards. Posterior-predictive simulation then estimates
 
 $$P_{n_\ell}
   = \Pr(\text{final success after follow-up of the current cohort}
@@ -102,10 +92,7 @@ $$P_{\max,\ell}
   = \Pr(\text{final success after enrollment to } N_{\max}
     \mid \mathcal{D}^{\mathrm{obs}}_\ell).$$
 
-Each predictive replicate completes pending outcomes under a posterior draw of
-the event-time hazards and applies the prespecified completed-data analysis.
-The proportions of successful replicates estimate $P_{n_\ell}$ and
-$P_{\max,\ell}$.
+Each predictive replicate completes pending outcomes under a posterior draw of the event-time hazards and applies the prespecified completed-data analysis. The proportions of successful replicates estimate $P_{n_\ell}$ and $P_{\max,\ell}$.
 
 The ordered decision rule is
 
@@ -123,25 +110,15 @@ d_\ell =
 \end{cases}
 $$
 
-The package requires $Q_\ell \ge S_\ell$. With the default $Q_\ell = 1$,
-immediate success is disabled. All comparisons are strict, so equality with a
-boundary does not cross it.
+The package requires $Q_\ell \ge S_\ell$. With the default $Q_\ell = 1$, immediate success is disabled. All comparisons are strict, so equality with a boundary does not cross it.
 
-`N_impute` controls the number of posterior-predictive replicates. For Bayesian
-completed-data analyses, `N_mcmc` controls the posterior draws within each
-replicate. The reported Monte Carlo standard errors and exact binomial bounds
-describe numerical uncertainty in the predictive probabilities; the interim
-decision itself uses the point estimate.
+`N_impute` controls the number of posterior-predictive replicates. For Bayesian completed-data analyses, `N_mcmc` controls the posterior draws within each replicate. The reported Monte Carlo standard errors and exact binomial bounds describe numerical uncertainty in the predictive probabilities; the interim decision itself uses the point estimate.
 
-For fixed-horizon binary analyses, event counts and denominators by treatment
-arm are sufficient statistics. Carrying these sufficient statistics into the
-completed-data analysis gives the same risk-difference or beta-binomial
-analysis as participant-level endpoint records.
+For fixed-horizon binary analyses, event counts and denominators by treatment arm are sufficient statistics. Carrying these sufficient statistics into the completed-data analysis gives the same risk-difference or beta-binomial analysis as participant-level endpoint records.
 
 ## Bayesian survival calculation
 
-Let $d_{aj}$ and $y_{aj}$ denote the observed event count and person-time in
-arm $a$ and interval $j$. With the independent prior
+Let $d_{aj}$ and $y_{aj}$ denote the observed event count and person-time in arm $a$ and interval $j$. With the independent prior
 
 $$\lambda_{aj} \sim
   \operatorname{Gamma}(\alpha_{0aj},\beta_{0aj}),$$
@@ -164,17 +141,11 @@ $$H_a(\tau)=\sum_{j=1}^{J}\lambda_{aj}w_j,
 \qquad
 p_a(\tau)=1-\exp\{-H_a(\tau)\}.$$
 
-These widths span the fixed endpoint horizon `end_of_study`; they are not
-shortened to the longest follow-up observed at an interim look. If no
-participant has contributed information to a later interval,
-`empty_interval = "prior"` leaves its posterior equal to its prior. This makes
-prior-predictive assessment particularly important when little late follow-up
-is expected at early looks.
+These widths span the fixed endpoint horizon `end_of_study`; they are not shortened to the longest follow-up observed at an interim look. If no participant has contributed information to a later interval, `empty_interval = "prior"` leaves its posterior equal to its prior. This makes prior-predictive assessment particularly important when little late follow-up is expected at early looks.
 
 ## Completed-data analysis
 
-The completed-data method determines whether each predictive replicate, and
-when required the final trial data, meets the success criterion.
+The completed-data method determines whether each predictive replicate, and when required the final trial data, meets the success criterion.
 
 | `method` | Estimand and analysis | With imputation at the final analysis | Without final imputation |
 |:--|:--|:--|:--|
@@ -191,19 +162,11 @@ For Bayesian survival analysis with `empty_interval = "prior"`, `imputed_final` 
 
 For Bayesian survival analyses, choose `N_mcmc` so that Monte Carlo uncertainty is small relative to the success threshold. The [Bayesian survival vignette](bayes-piecewise.html#final-analysis-with-incomplete-follow-up) explains the draw counts and their effect on computing time.
 
-For methods that accept `imputed_final = TRUE`, complete final outcomes use the
-selected test directly. FM simulations with this flag require zero dropout in both arms. Kaplan-Meier analyses check the realized final outcomes and reject genuine missingness. Rubin pooling requires at least two imputations and positive total
-variance; zero total variance is non-estimable.
+For methods that accept `imputed_final = TRUE`, complete final outcomes use the selected test directly. FM simulations with this flag require zero dropout in both arms. Kaplan-Meier analyses check the realized final outcomes and reject genuine missingness. Rubin pooling requires at least two imputations and positive total variance; zero total variance is non-estimable.
 
-For a frequentist method, the success measure is $1-p$; for a Bayesian method,
-it is the posterior probability of the prespecified alternative. In both cases,
-success requires the measure to be strictly greater than `prob_ha`.
+For a frequentist method, the success measure is $1-p$; for a Bayesian method, it is the posterior probability of the prespecified alternative. In both cases, success requires the measure to be strictly greater than `prob_ha`.
 
-The imputation model and completed-data analysis model are deliberately
-distinct. For example, `method = "bayes-bin"` uses the piecewise-exponential
-model to impute endpoint status for participants whose endpoint is pending,
-then applies a beta-binomial model to the completed binary outcomes. Both sets
-of assumptions should therefore be examined in sensitivity analyses.
+The imputation model and completed-data analysis model are deliberately distinct. For example, `method = "bayes-bin"` uses the piecewise-exponential model to impute endpoint status for participants whose endpoint is pending, then applies a beta-binomial model to the completed binary outcomes. Both sets of assumptions should therefore be examined in sensitivity analyses.
 
 ## Summaries for design evaluation
 
@@ -237,12 +200,6 @@ digraph summaries {
 ")
 ```
 
-For one simulated trial or an observed data cut, the interim decision history
-shows the two predictive probabilities, their Monte Carlo uncertainty, the
-three decision thresholds, and the action at each completed look. For repeated
-simulations, `summarise_sims()` estimates power or type I error, probabilities
-of each stopping outcome, sample-size summaries, and Monte Carlo uncertainty.
-`summarise_calendar_time()` adds trial duration, accrual duration, analysis
-readiness, and follow-up burden.
+For one simulated trial or an observed data cut, the interim decision history shows the two predictive probabilities, their Monte Carlo uncertainty, the three decision thresholds, and the action at each completed look. For repeated simulations, `summarise_sims()` estimates power or type I error, probabilities of each stopping outcome, sample-size summaries, and Monte Carlo uncertainty. `summarise_calendar_time()` adds trial duration, accrual duration, analysis readiness, and follow-up burden.
 
 The planning functions `prob_to_haz()` and `ppwe()` connect clinically interpretable event probabilities to piecewise-exponential hazards. `plot_enrollment()` displays the expected enrollment trajectory and planned interim milestones.

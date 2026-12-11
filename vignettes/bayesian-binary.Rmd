@@ -26,10 +26,7 @@ Two distinct kinds of prior can therefore enter a Bayesian binary design. `prior
 
 The imputation and completed-data analysis are separate models. The piecewise-exponential Gamma model uses event times and available event-free follow-up to predict pending endpoint statuses. The beta-binomial model then analyzes the completed event indicators at `end_of_study`. `prior_bin` is not derived from the binary-horizon distribution implied by `prior_surv`, and `goldilocks` does not treat the two stages as one joint Bayesian model. This modular combination may be intentional, but its operating characteristics can depend on both prior specifications whenever outcomes require imputation. Choosing `binary_imputation = "bernoulli"` rather than `"event-time"` does not remove the distinction: both options use the same piecewise-exponential prediction model.
 
-The saved analysis specification records `prior_surv`, `prior_surv_final`,
-`prior_bin`, and `end_of_study`, together with the Gamma prior parameters by
-analysis stage, arm, and interval. These values should be included in the
-simulation report because both prior families can affect interim decisions.
+The saved analysis specification records `prior_surv`, `prior_surv_final`, `prior_bin`, and `end_of_study`, together with the Gamma prior parameters by analysis stage, arm, and interval. These values should be included in the simulation report because both prior families can affect interim decisions.
 
 For the examples below, we use the default weakly informative $\operatorname{Gamma}(0.1, 0.1)$ hazard prior and a uniform $\operatorname{Beta}(1, 1)$ binary-endpoint prior:
 
@@ -43,13 +40,7 @@ Two practical consequences follow:
 -   `method = "bayes-bin"` only supports one-sided alternatives: `alternative = "less"` or `alternative = "greater"`.
 -   The final binary analysis requires complete endpoint status. Subjects who are censored before `end_of_study` must be imputed (`imputed_final = TRUE`) or, if `imputed_final = FALSE`, excluded from the final binary analysis.
 
-The examples use `prop_loss = 0`. If dropout is added, `prop_loss` specifies
-the CDF of an independent exponential dropout time at `end_of_study`, not an
-exact fraction of missing binary outcomes. Events occurring before dropout
-remain observed. Consequently, excluding early-censored subjects can bias
-binary event probabilities even though censoring is independent for survival
-analysis. Assess final imputation and its event-time-model assumptions when
-evaluating binary designs with dropout.
+The examples use `prop_loss = 0`. If dropout is added, `prop_loss` specifies the CDF of an independent exponential dropout time at `end_of_study`, not an exact fraction of missing binary outcomes. Events occurring before dropout remain observed. Consequently, excluding early-censored subjects can bias binary event probabilities even though censoring is independent for survival analysis. Assess final imputation and its event-time-model assumptions when evaluating binary designs with dropout.
 
 ## Two-arm design
 
@@ -93,10 +84,7 @@ out_two_arm <- do.call(sim_trial, two_arm_args)
 out_two_arm
 ```
 
-For `method = "bayes-bin"`, `est_final` is the posterior mean binary effect:
-the treatment event probability minus the control event probability.
-`post_prob_ha` is the posterior probability that this difference is below
-`h0` when `alternative = "less"`.
+For `method = "bayes-bin"`, `est_final` is the posterior mean binary effect: the treatment event probability minus the control event probability. `post_prob_ha` is the posterior probability that this difference is below `h0` when `alternative = "less"`.
 
 ## Choosing the binary imputation approach
 
@@ -133,15 +121,9 @@ rbind(
 )
 ```
 
-The direct Bernoulli calculation can also be more numerically stable for very
-small survival probabilities because it works from the remaining cumulative
-hazard rather than subtracting two nearly zero survival probabilities.
+The direct Bernoulli calculation can also be more numerically stable for very small survival probabilities because it works from the remaining cumulative hazard rather than subtracting two nearly zero survival probabilities.
 
-Whichever imputation approach is selected, the completed beta-binomial
-analysis depends only on the event count and denominator in each arm. With
-`bin_method = "mc"`, each predictive replicate receives an independent set of
-`N_mcmc` beta-posterior draws. Thus, the number of predictive imputations and
-the number of posterior draws represent distinct sources of Monte Carlo error.
+Whichever imputation approach is selected, the completed beta-binomial analysis depends only on the event count and denominator in each arm. With `bin_method = "mc"`, each predictive replicate receives an independent set of `N_mcmc` beta-posterior draws. Thus, the number of predictive imputations and the number of posterior draws represent distinct sources of Monte Carlo error.
 
 ## Single-arm design
 
@@ -256,11 +238,6 @@ plot_sim_stopping(out_power)
 plot_sim_decisions(out_power)
 ```
 
-These plots separate three complementary questions: how operating
-characteristics change with the true binary event probability, where enrollment
-stops within one scenario, and how the pair of predictive probabilities drives
-each interim decision. Set `return_trace = TRUE` only for scenarios where the
-decision map is needed; it does not change the estimated operating
-characteristics.
+These plots separate three complementary questions: how operating characteristics change with the true binary event probability, where enrollment stops within one scenario, and how the pair of predictive probabilities drives each interim decision. Set `return_trace = TRUE` only for scenarios where the decision map is needed; it does not change the estimated operating characteristics.
 
 The binary endpoint model is still calibrated through the event-time simulator. When the binary endpoint corresponds to event status by `end_of_study`, choose hazards that reproduce clinically meaningful endpoint probabilities through `prob_to_haz()` and `ppwe()`.

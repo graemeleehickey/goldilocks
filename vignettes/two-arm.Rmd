@@ -20,23 +20,11 @@ knitr::opts_chunk$set(
 load("vignette-sims.rda")
 ```
 
-Broglio et al. (2014) presented a hypothetical trial example. We use a similar
-setting and show how each statistical and operational assumption is represented
-in `goldilocks`.
+Broglio et al. (2014) presented a hypothetical trial example. We use a similar setting and show how each statistical and operational assumption is represented in `goldilocks`.
 
 ## Design assumptions
 
-The setting is a two-arm trial with equal randomization to control or treatment.
-The primary endpoint is overall survival (OS), measured from enrollment to
-death from any cause or last follow-up. The simulation treats enrollment and
-randomization as occurring at the same time. The assumed 12-month OS
-probability in the control arm is 30%. The minimum and maximum sample sizes are
-100 and 300, respectively, and no loss to follow-up is assumed. Each
-participant is followed until death or 12 months, whichever comes first.
-After an expected-success stop or enrollment of 300 participants, the primary
-analysis is conducted once all enrolled participants' required event or
-censoring outcomes are available. Its calendar time therefore depends on the
-last observed event or censoring time.
+The setting is a two-arm trial with equal randomization to control or treatment. The primary endpoint is overall survival (OS), measured from enrollment to death from any cause or last follow-up. The simulation treats enrollment and randomization as occurring at the same time. The assumed 12-month OS probability in the control arm is 30%. The minimum and maximum sample sizes are 100 and 300, respectively, and no loss to follow-up is assumed. Each participant is followed until death or 12 months, whichever comes first. After an expected-success stop or enrollment of 300 participants, the primary analysis is conducted once all enrolled participants' required event or censoring outcomes are available. Its calendar time therefore depends on the last observed event or censoring time.
 
 From this information, we have:
 
@@ -49,28 +37,11 @@ From this information, we have:
 
 Use named arms when specifying unequal allocation: `rand_ratio = c(control = 1, treatment = 2)` gives 1:2 randomization.
 
-Sample-size selection analyses are planned after 100 participants have enrolled
-and after each additional 25 participants. Futility stopping is allowed from
-the first analysis, with $F_n=0.10$. Stopping accrual for expected success is
-allowed from 125 participants onward, with $S_n=0.90$. The assumed enrollment
-rate is constant at five participants per month.
+Sample-size selection analyses are planned after 100 participants have enrolled and after each additional 25 participants. Futility stopping is allowed from the first analysis, with $F_n=0.10$. Stopping accrual for expected success is allowed from 125 participants onward, with $S_n=0.90$. The assumed enrollment rate is constant at five participants per month.
 
-Enrollment is stochastic even though the rate is constant. The package fixes
-the first patient at calendar time zero and generates each later inter-arrival
-gap from an exponential distribution with rate 5 per month. Consequently, the
-expected time from the first to the 300th enrollment is $(300 - 1) / 5 = 59.8$
-months, but the realized completion time differs between simulated trials.
-`lambda_time = NULL` indicates that there are no enrollment-rate
-changes; zero is implicit and must not be supplied.
+Enrollment is stochastic even though the rate is constant. The package fixes the first patient at calendar time zero and generates each later inter-arrival gap from an exponential distribution with rate 5 per month. Consequently, the expected time from the first to the 300th enrollment is $(300 - 1) / 5 = 59.8$ months, but the realized completion time differs between simulated trials. `lambda_time = NULL` indicates that there are no enrollment-rate changes; zero is implicit and must not be supplied.
 
-For comparison, a ramp-up specification such as `lambda = c(2, 5)` and
-`lambda_time = 6` assigns positive realized enrollment times in $(0,6]$ to 2
-expected enrollments per month and later times to 5 per month. The first participant
-at zero is the fixed calendar origin. Fractional changes such as
-`lambda_time = 6.5` are also simulated exactly. Enrollment-rate knots use the
-trial calendar measured from first participant in, whereas hazard `cutpoints` use
-each participant's follow-up time measured from that participant's enrollment. The two
-schedules are independent and need not share their knots.
+For comparison, a ramp-up specification such as `lambda = c(2, 5)` and `lambda_time = 6` assigns positive realized enrollment times in $(0,6]$ to 2 expected enrollments per month and later times to 5 per month. The first participant at zero is the fixed calendar origin. Fractional changes such as `lambda_time = 6.5` are also simulated exactly. Enrollment-rate knots use the trial calendar measured from first participant in, whereas hazard `cutpoints` use each participant's follow-up time measured from that participant's enrollment. The two schedules are independent and need not share their knots.
 
 From this information, we have:
 
@@ -91,19 +62,11 @@ From this information, we have:
 -   Two-sided log-rank test used: `alternative = "two.sided"` and `method = "logrank"`
 -   $\alpha = 0.05$ level used to declare success: `prob_ha = 0.95`
 
-For a frequentist analysis, `goldilocks` expresses evidence as $1-p$, so
-`prob_ha = 0.95` corresponds to a two-sided significance level of 0.05. A
-Bayesian analysis instead compares a posterior probability with `prob_ha`;
-the common numerical scale does not make the frequentist and Bayesian decision
-rules inferentially equivalent. The log-rank analysis requires `h0 = 0`,
-corresponding to equality of the survival distributions.
+For a frequentist analysis, `goldilocks` expresses evidence as $1-p$, so `prob_ha = 0.95` corresponds to a two-sided significance level of 0.05. A Bayesian analysis instead compares a posterior probability with `prob_ha`; the common numerical scale does not make the frequentist and Bayesian decision rules inferentially equivalent. The log-rank analysis requires `h0 = 0`, corresponding to equality of the survival distributions.
 
 ### One-sided tests
 
-The example above uses a two-sided test. A design targeting benefit in one
-direction can instead prespecify a one-sided test. The `cox` and `logrank`
-methods support all three alternatives via the `alternative` argument. For
-these methods, the direction of benefit is:
+The example above uses a two-sided test. A design targeting benefit in one direction can instead prespecify a one-sided test. The `cox` and `logrank` methods support all three alternatives via the `alternative` argument. For these methods, the direction of benefit is:
 
 -   `alternative = "less"` declares success when the treatment arm has a *lower* hazard (longer survival) than control.
 -   `alternative = "greater"` declares success when the treatment arm has a *higher* hazard.
@@ -123,14 +86,7 @@ The frequentist binary risk-difference analyses support all three alternatives a
 -   `alternative = "less"` declares success when the posterior probability that $p_{\text{treatment}} - p_{\text{control}} < h_0$ exceeds the threshold `prob_ha` -- i.e. the treatment arm has a failure probability lower than the `h0` margin relative to control. With the default `h0 = 0`, this means lower failure probability (longer survival) than control.
 -   `alternative = "greater"` declares success when the posterior probability that $p_{\text{treatment}} - p_{\text{control}} > h_0$ exceeds `prob_ha`.
 
-For `method = "rmst"`, the effect is instead treatment-minus-control restricted
-mean survival time through a fixed `rmst_tau`. Longer survival corresponds to
-`alternative = "greater"`. With time measured in months, `h0` is a difference
-in months: use `h0 = 0` for superiority, or `h0 = -1` for non-inferiority
-allowing a loss of one month of RMST. Choose the method, effect scale, direction,
-and horizon together before evaluating the design. The
-[RMST vignette](rmst.html) gives a worked example with a delayed treatment
-effect and explains the support required through `rmst_tau`.
+For `method = "rmst"`, the effect is instead treatment-minus-control restricted mean survival time through a fixed `rmst_tau`. Longer survival corresponds to `alternative = "greater"`. With time measured in months, `h0` is a difference in months: use `h0 = 0` for superiority, or `h0 = -1` for non-inferiority allowing a loss of one month of RMST. Choose the method, effect scale, direction, and horizon together before evaluating the design. The [RMST vignette](rmst.html) gives a worked example with a delayed treatment effect and explains the support required through `rmst_tau`.
 
 ## Simulation settings
 
@@ -142,23 +98,9 @@ We estimate operating characteristics from 500 simulated trials, using 100 predi
 -   Parallel computation using eight cores: `ncores = 8`
 -   Reproducible Monte Carlo study: `seed = 123`
 
-The parameter `N_mcmc` is not used by the log-rank test. Here `prop_loss = 0`
-means no dropout. A positive value would specify the CDF of an independent
-exponential dropout time at `end_of_study`; actual censoring by dropout can be
-less frequent because events can occur first. Log-rank, Cox, and RMST analyses retain
-right-censored follow-up with `imputed_final = FALSE`, including when dropout
-occurs. Imputed final analyses are not available for `method = "logrank"`.
+The parameter `N_mcmc` is not used by the log-rank test. Here `prop_loss = 0` means no dropout. A positive value would specify the CDF of an independent exponential dropout time at `end_of_study`; actual censoring by dropout can be less frequent because events can occur first. Log-rank, Cox, and RMST analyses retain right-censored follow-up with `imputed_final = FALSE`, including when dropout occurs. Imputed final analyses are not available for `method = "logrank"`.
 
-For methods accepting `imputed_final = TRUE`, complete final outcomes use the
-selected test directly. With missing outcomes, `"cox"`, `"rmst"`, and `"riskdiff-wald"`
-support final imputation and Rubin pooling, requiring at least two imputations
-and positive total variance. FM final imputation is unsupported; simulations
-with `method = "riskdiff-fm"` and `imputed_final = TRUE` require zero dropout
-in both arms. Binary
-analyses with `imputed_final = FALSE` exclude incomplete endpoint statuses;
-that complete-case analysis can be biased even under independent dropout,
-because early events can be observed before dropout. Binary designs with
-dropout should assess final imputation and its model assumptions.
+For methods accepting `imputed_final = TRUE`, complete final outcomes use the selected test directly. With missing outcomes, `"cox"`, `"rmst"`, and `"riskdiff-wald"` support final imputation and Rubin pooling, requiring at least two imputations and positive total variance. FM final imputation is unsupported; simulations with `method = "riskdiff-fm"` and `imputed_final = TRUE` require zero dropout in both arms. Binary analyses with `imputed_final = FALSE` exclude incomplete endpoint statuses; that complete-case analysis can be biased even under independent dropout, because early events can be observed before dropout. Binary designs with dropout should assess final imputation and its model assumptions.
 
 ## Power and type I error
 
@@ -196,13 +138,9 @@ out_power <- sim_trials(
   seed = 123)
 ```
 
-The 500 replicates used here are sufficient for illustration but not for a
-definitive design decision. A larger simulation should be used when greater
-precision is needed for type I error, power, or expected sample size.
+The 500 replicates used here are sufficient for illustration but not for a definitive design decision. A larger simulation should be used when greater precision is needed for type I error, power, or expected sample size.
 
-To estimate type I error, we simulate under the null by setting the treatment
-hazard equal to the control hazard. `update()` retains the remaining design
-specification:
+To estimate type I error, we simulate under the null by setting the treatment hazard equal to the control hazard. `update()` retains the remaining design specification:
 
 ```{r example_type1, eval=FALSE}
 out_t1error <- update(out_power, hazard_treatment = hc, seed = 124)
@@ -231,12 +169,7 @@ knitr::kable(
 )
 ```
 
-The estimated type I error under this design is the `power` value for scenario
-2: `r sprintf("%.1f%%", 100 * initial_oc$power[2])`. Its 95% Wilson Monte Carlo
-interval is `r sprintf("%.1f%% to %.1f%%", 100 * initial_oc$power_mc_lower[2], 100 * initial_oc$power_mc_upper[2])`.
-The point estimate alone does not establish whether the design exceeds the
-intended 0.05 level; both Monte Carlo uncertainty and the complete adaptive
-decision rule matter.
+The estimated type I error under this design is the `power` value for scenario 2: `r sprintf("%.1f%%", 100 * initial_oc$power[2])`. Its 95% Wilson Monte Carlo interval is `r sprintf("%.1f%% to %.1f%%", 100 * initial_oc$power_mc_lower[2], 100 * initial_oc$power_mc_upper[2])`. The point estimate alone does not establish whether the design exceeds the intended 0.05 level; both Monte Carlo uncertainty and the complete adaptive decision rule matter.
 
 ## Calibrating the final threshold
 
@@ -321,27 +254,9 @@ knitr::kable(
 )
 ```
 
-Here, "95% MC CI" means a Monte Carlo confidence interval: it describes how
-precisely this finite batch estimates the operating characteristic under the
-fixed simulation assumptions. It is **not a clinical confidence interval for
-the treatment effect** and does not represent uncertainty in the assumed event,
-accrual, or loss-to-follow-up models. Probability intervals use the Wilson
-method, while mean sample size uses a t interval based on its Monte Carlo
-standard error. The optional `max_mcse` argument warns when a named precision
-target is not met; it does not change the simulations or estimates.
+Here, "95% MC CI" means a Monte Carlo confidence interval: it describes how precisely this finite batch estimates the operating characteristic under the fixed simulation assumptions. It is **not a clinical confidence interval for the treatment effect** and does not represent uncertainty in the assumed event, accrual, or loss-to-follow-up models. Probability intervals use the Wilson method, while mean sample size uses a t interval based on its Monte Carlo standard error. The optional `max_mcse` argument warns when a named precision target is not met; it does not change the simulations or estimates.
 
-In this illustrative `r target_oc$n_used`-trial simulation, assuming a
-50% 12-month OS probability in the treatment arm,
-`r sprintf("%.1f%%", 100 * target_oc$stop_success)` of trials stopped
-accrual for expected success,
-`r sprintf("%.1f%%", 100 * target_oc$stop_futility)` stopped for futility,
-and the mean sample size was `r sprintf("%.1f", target_oc$mean_N)`.
-Estimated power was `r sprintf("%.1f%%", 100 * target_oc$power)`.
-Under the null scenario, in which treatment and control had the same 12-month
-OS probability, `r sprintf("%.1f%%", 100 * null_oc$stop_futility)`
-stopped for futility. Larger simulation
-studies are appropriate when the displayed Monte Carlo precision is
-insufficient for a final design decision.
+In this illustrative `r target_oc$n_used`-trial simulation, assuming a 50% 12-month OS probability in the treatment arm, `r sprintf("%.1f%%", 100 * target_oc$stop_success)` of trials stopped accrual for expected success, `r sprintf("%.1f%%", 100 * target_oc$stop_futility)` stopped for futility, and the mean sample size was `r sprintf("%.1f", target_oc$mean_N)`. Estimated power was `r sprintf("%.1f%%", 100 * target_oc$power)`. Under the null scenario, in which treatment and control had the same 12-month OS probability, `r sprintf("%.1f%%", 100 * null_oc$stop_futility)` stopped for futility. Larger simulation studies are appropriate when the displayed Monte Carlo precision is insufficient for a final design decision.
 
 ## Calendar time and follow-up
 
@@ -391,11 +306,7 @@ knitr::kable(
 )
 ```
 
-Because `out_power2` was simulated with `return_trace = TRUE`, a second wide
-table describes when each interim look was reached and how many subjects were
-actively under follow-up at that time. A trial that stops before a later look
-remains in the requested denominator but does not contribute a timing value at
-that look.
+Because `out_power2` was simulated with `return_trace = TRUE`, a second wide table describes when each interim look was reached and how many subjects were actively under follow-up at that time. A trial that stops before a later look remains in the requested denominator but does not contribute a timing value at that look.
 
 ```{r calendar-interims}
 calendar_interim <- calendar_oc$interim_timing
@@ -437,12 +348,7 @@ knitr::kable(
 
 ## Graphical assessment
 
-The same results can be viewed graphically. `plot_sim_ocs()` compares final
-success, stopping behavior, and expected sample size across the treatment-effect
-scenarios. Because the meaning and direction of an effect depends on the chosen
-analysis, the effect scale is supplied explicitly; here it is the true 12-month
-treatment survival probability. Match values by scenario name so that they
-remain aligned when `summarise_sims()` sorts the rows.
+The same results can be viewed graphically. `plot_sim_ocs()` compares final success, stopping behavior, and expected sample size across the treatment-effect scenarios. Because the meaning and direction of an effect depends on the chosen analysis, the effect scale is supplied explicitly; here it is the true 12-month treatment survival probability. Match values by scenario name so that they remain aligned when `summarise_sims()` sorts the rows.
 
 ```{r plot-ocs, fig.width=9, fig.height=4.5}
 effect_by_scenario <- c(
@@ -459,17 +365,7 @@ plot_sim_ocs(
 )
 ```
 
-For a single scenario, `plot_sim_stopping()` can show four complementary
-views. The default marginal view gives each outcome as a percentage of all
-simulated trials. The conditional view uses only trials still active when each
-look begins as its denominator, while the cumulative view shows the status of
-all trials after every look and includes those continuing to the next look. A
-flowchart view displays counts moving from the total simulation set
-through futility, continued enrollment, and early success at successive looks.
-Because `out_power2` retains simulation traces, the latter three views include
-reached looks even when no trial stopped at that look.
-Percentage labels use a compact size so values at adjacent looks remain
-visually distinct.
+For a single scenario, `plot_sim_stopping()` can show four complementary views. The default marginal view gives each outcome as a percentage of all simulated trials. The conditional view uses only trials still active when each look begins as its denominator, while the cumulative view shows the status of all trials after every look and includes those continuing to the next look. A flowchart view displays counts moving from the total simulation set through futility, continued enrollment, and early success at successive looks. Because `out_power2` retains simulation traces, the latter three views include reached looks even when no trial stopped at that look. Percentage labels use a compact size so values at adjacent looks remain visually distinct.
 
 ```{r plot-stopping, fig.width=8, fig.height=5.5, out.width='100%'}
 plot_sim_stopping(out_power2)
@@ -487,19 +383,13 @@ plot_sim_stopping(out_power2, type = "cumulative")
 plot_sim_stopping(out_power2, type = "flowchart")
 ```
 
-The predictive-probability decision map requires traces from every simulated
-trial. These are opt-in because they increase the size of the simulation
-result:
+The predictive-probability decision map requires traces from every simulated trial. These are opt-in because they increase the size of the simulation result:
 
 ```{r plot-decisions, eval=FALSE}
 plot_sim_decisions(out_power2)
 ```
 
-Each decision-map panel represents an interim look. The horizontal coordinate
-is the predictive probability of success after continuing to the maximum sample
-size; the vertical coordinate is the predictive probability if enrollment
-stops now. Shading and dashed lines show the continuation, futility, and
-expected-success regions.
+Each decision-map panel represents an interim look. The horizontal coordinate is the predictive probability of success after continuing to the maximum sample size; the vertical coordinate is the predictive probability if enrollment stops now. Shading and dashed lines show the continuation, futility, and expected-success regions.
 
 Once we have identified a suitable design, we would typically re-run the simulations using a larger number of simulations and, perhaps, imputations.
 

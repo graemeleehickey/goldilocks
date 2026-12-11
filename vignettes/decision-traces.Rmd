@@ -17,10 +17,7 @@ set.seed(5701)
 library(goldilocks)
 ```
 
-An adaptive trial is easier to assess when the final result can be connected
-back to the interim decisions that led to it. By default, `sim_trial()`
-returns a one-row trial summary. Set `return_trace = TRUE` to retain the summary
-together with one record for each completed interim look.
+An adaptive trial is easier to assess when the final result can be connected back to the interim decisions that led to it. By default, `sim_trial()` returns a one-row trial summary. Set `return_trace = TRUE` to retain the summary together with one record for each completed interim look.
 
 ## Reviewing one trial's interim history
 
@@ -28,11 +25,7 @@ This small Bayesian survival design has two interim looks. The treatment arm is 
 
 The small `N_impute = 20` and `N_mcmc = 20` values keep this illustration quick to run. For a final survival analysis, choose larger draw counts using the [guidance on Monte Carlo precision](bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
-The common `prop_loss = 0.05` specifies a 5% dropout-time CDF at 24 months.
-Dropout is exponential and independent of event time within each arm; an event
-before dropout remains observed. Actual dropout censoring can therefore be
-below 5%, with additional incomplete follow-up at interim looks due to staged
-enrollment.
+The common `prop_loss = 0.05` specifies a 5% dropout-time CDF at 24 months. Dropout is exponential and independent of event time within each arm; an event before dropout remains observed. Actual dropout censoring can therefore be below 5%, with additional incomplete follow-up at interim looks due to staged enrollment.
 
 ```{r traced-trial}
 end_of_study <- 24
@@ -79,20 +72,11 @@ knitr::kable(
 )
 ```
 
-For each completed look, `ppp_stop_now` is the predictive probability of
-success if enrollment stops at that look. It is compared first with
-`immediate_success_threshold` and then with `success_threshold`.
-`ppp_success_at_max` is the predictive probability of success if enrollment
-continues to the maximum sample size and is compared with
-`futility_threshold`. The `decision` column records whether the design declared
-immediate success, stopped accrual for expected success, stopped for binding
-futility, or continued.
+For each completed look, `ppp_stop_now` is the predictive probability of success if enrollment stops at that look. It is compared first with `immediate_success_threshold` and then with `success_threshold`. `ppp_success_at_max` is the predictive probability of success if enrollment continues to the maximum sample size and is compared with `futility_threshold`. The `decision` column records whether the design declared immediate success, stopped accrual for expected success, stopped for binding futility, or continued.
 
 ## Visualizing the enrollment plan
 
-Trial and simulation results retain their evaluated enrollment design, so the
-enrollment projection can be drawn without repeating `lambda`, `N_total`, or
-the interim looks:
+Trial and simulation results retain their evaluated enrollment design, so the enrollment projection can be drawn without repeating `lambda`, `N_total`, or the interim looks:
 
 ```{r enrollment-plot, fig.width = 7, fig.height = 4.8}
 plot_enrollment(
@@ -103,13 +87,7 @@ plot_enrollment(
 )
 ```
 
-The blue line is expected cumulative enrollment and the grey step functions
-are newly simulated enrollment trajectories. Dashed guides mark the two
-interim looks and the maximum sample size. Because this design has a constant
-enrollment rate, each displayed milestone time is its mean arrival time,
-$(N - 1) / \lambda$. For piecewise enrollment rates, the plot instead labels
-the time at which expected cumulative enrollment reaches the milestone.
-Supplying `seed` makes the displayed enrollment trajectories reproducible.
+The blue line is expected cumulative enrollment and the grey step functions are newly simulated enrollment trajectories. Dashed guides mark the two interim looks and the maximum sample size. Because this design has a constant enrollment rate, each displayed milestone time is its mean arrival time, $(N - 1) / \lambda$. For piecewise enrollment rates, the plot instead labels the time at which expected cumulative enrollment reaches the milestone. Supplying `seed` makes the displayed enrollment trajectories reproducible.
 
 ## Plotting the interim decision history
 

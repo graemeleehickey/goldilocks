@@ -28,14 +28,7 @@ set.seed(3425422)
 library(goldilocks)
 ```
 
-The ANTHEM-HFrEF pivotal study is a published example of Bayesian predictive
-sample-size adaptation paired with a conventional frequentist final analysis.
-The trial compared vagal nerve stimulation (VNS) plus guideline-directed
-medical therapy (GDMT) with GDMT alone in patients with heart failure and
-reduced ejection fraction. It was registered as
-[NCT03425422](https://clinicaltrials.gov/study/NCT03425422), its design was
-published by Konstam et al. (2019), and its results were published by Konstam
-et al. (2026).
+The ANTHEM-HFrEF pivotal study is a published example of Bayesian predictive sample-size adaptation paired with a conventional frequentist final analysis. The trial compared vagal nerve stimulation (VNS) plus guideline-directed medical therapy (GDMT) with GDMT alone in patients with heart failure and reduced ejection fraction. It was registered as [NCT03425422](https://clinicaltrials.gov/study/NCT03425422), its design was published by Konstam et al. (2019), and its results were published by Konstam et al. (2026).
 
 This vignette maps the morbidity and mortality component of the planned design to `goldilocks`, using the public protocol, statistical analysis plan (SAP), and Adaptive Design Report (ADR). The assumptions and differences from the planned design are described below.
 
@@ -43,30 +36,14 @@ The larger simulation results in this vignette are saved with the package. Ordin
 
 ## Clinical question and planned analysis
 
-ANTHEM-HFrEF randomized patients 2:1 to VNS plus GDMT or GDMT alone. The
-primary efficacy endpoint was time from randomization to cardiovascular death
-or first heart-failure hospitalization. The planned maximum sample size was
-1,000 patients, and the final primary analysis was a one-sided log-rank test.
-Superiority required a one-sided *P* value no larger than 0.019. That nominal
-level was calibrated by simulation so that the overall one-sided type I error,
-including the adaptive decisions, did not exceed 0.025.
+ANTHEM-HFrEF randomized patients 2:1 to VNS plus GDMT or GDMT alone. The primary efficacy endpoint was time from randomization to cardiovascular death or first heart-failure hospitalization. The planned maximum sample size was 1,000 patients, and the final primary analysis was a one-sided log-rank test. Superiority required a one-sided *P* value no larger than 0.019. That nominal level was calibrated by simulation so that the overall one-sided type I error, including the adaptive decisions, did not exceed 0.025.
 
 At an interim update, the design calculated two predictive probabilities:
 
--   $\mathrm{PPS}_n$: probability that the final log-rank test would succeed if
-    enrollment stopped at the current sample size and follow-up continued;
--   $\mathrm{PPS}_{\mathrm{max}}$: probability that the final log-rank test
-    would succeed if enrollment continued to 1,000 patients.
+-   $\mathrm{PPS}_n$: probability that the final log-rank test would succeed if enrollment stopped at the current sample size and follow-up continued;
+-   $\mathrm{PPS}_{\mathrm{max}}$: probability that the final log-rank test would succeed if enrollment continued to 1,000 patients.
 
-Futility monitoring began at the first update, nominally at 400 randomized
-patients, and stopped the trial if $\mathrm{PPS}_{\mathrm{max}} < 0.01$.
-Expected-success monitoring began at 500 patients and stopped enrollment if
-$\mathrm{PPS}_n > 0.95$.
-Enrollment-based updates then recurred after every additional 100 patients
-through 1,000. The reported 400-patient update also required at least 300
-patients to have nine months since randomization, and the design included
-additional futility updates four and eight months after the last patient was
-randomized.
+Futility monitoring began at the first update, nominally at 400 randomized patients, and stopped the trial if $\mathrm{PPS}_{\mathrm{max}} < 0.01$. Expected-success monitoring began at 500 patients and stopped enrollment if $\mathrm{PPS}_n > 0.95$. Enrollment-based updates then recurred after every additional 100 patients through 1,000. The reported 400-patient update also required at least 300 patients to have nine months since randomization, and the design included additional futility updates four and eight months after the last patient was randomized.
 
 ```{r reported-flow, echo = FALSE, message = FALSE, out.width = "100%"}
 DiagrammeR::grViz("
@@ -104,23 +81,11 @@ digraph anthem_flow {
 ", width = "100%", height = "760px")
 ```
 
-The asterisk on 400 denotes the additional nine-month-information condition.
-The chart focuses on the morbidity and mortality sample-size rule; the trial
-also had safety, symptom, function, and regulatory decision criteria that are
-outside this package example.
+The asterisk on 400 denotes the additional nine-month-information condition. The chart focuses on the morbidity and mortality sample-size rule; the trial also had safety, symptom, function, and regulatory decision criteria that are outside this package example.
 
 ## Planned design versus operational history
 
-The adaptive design and what actually happened must be kept separate. The
-registry reports 533 randomized patients. The final report excluded one
-incorrect randomization from the intent-to-treat population, leaving 532
-evaluable randomized patients. After the second interim analysis, the data
-monitoring committee recommended continuing the trial unchanged, but the
-sponsor stopped enrollment and closed the program for reasons outside the
-prespecified efficacy and futility rules. The published primary endpoint was
-neutral (hazard ratio 0.84, one-sided *P* = 0.115). Nothing in the simulations
-below represents or attempts to reproduce that operational decision or the
-observed patient data.
+The adaptive design and what actually happened must be kept separate. The registry reports 533 randomized patients. The final report excluded one incorrect randomization from the intent-to-treat population, leaving 532 evaluable randomized patients. After the second interim analysis, the data monitoring committee recommended continuing the trial unchanged, but the sponsor stopped enrollment and closed the program for reasons outside the prespecified efficacy and futility rules. The published primary endpoint was neutral (hazard ratio 0.84, one-sided *P* = 0.115). Nothing in the simulations below represents or attempts to reproduce that operational decision or the observed patient data.
 
 ## Design settings and assumptions
 
@@ -211,10 +176,7 @@ knitr::kable(input_audit, format = "pipe")
 
 ## Event-time and accrual assumptions
 
-The ADR's control-arm simulation profile with a 35% one-year event probability
-used weekly hazards 0.00828 through month 12, 0.00240 from months 12 to 24,
-and 0.00012 thereafter. This profile implies a three-year event probability
-close to the 43% planning value summarized in the final paper:
+The ADR's control-arm simulation profile with a 35% one-year event probability used weekly hazards 0.00828 through month 12, 0.00240 from months 12 to 24, and 0.00012 thereafter. This profile implies a three-year event probability close to the 43% planning value summarized in the final paper:
 
 ```{r event-profile}
 weeks_per_month <- 52 / 12
@@ -234,11 +196,7 @@ data.frame(
 )
 ```
 
-The data-generating and predictive models use different partitions. We retain
-the predictive cut-points at 6 and 12 months and the generating cut-point at 12
-months. The reported 18-month predictive cut-point and 24-month generating
-cut-point fall beyond this example's 16-month subject-level horizon, so neither
-can affect an event time or imputation and both are omitted.
+The data-generating and predictive models use different partitions. We retain the predictive cut-points at 6 and 12 months and the generating cut-point at 12 months. The reported 18-month predictive cut-point and 24-month generating cut-point fall beyond this example's 16-month subject-level horizon, so neither can affect an event time or imputation and both are omitted.
 
 ```{r model-parameters}
 analysis_cutpoints_week <- c(6, 12) * weeks_per_month
@@ -255,11 +213,7 @@ prior_surv_approx <- rbind(
 )
 ```
 
-The reported accrual simulation used a Poisson process with a six-month ramp
-to a peak of 26 patients per month. `goldilocks` supports piecewise-constant
-rather than linear enrollment rates, so the code uses six one-month steps at
-the midpoints of the reported linear ramp. The construction preserves the
-expected enrollment during the six-month ramp.
+The reported accrual simulation used a Poisson process with a six-month ramp to a peak of 26 patients per month. `goldilocks` supports piecewise-constant rather than linear enrollment rates, so the code uses six one-month steps at the midpoints of the reported linear ramp. The construction preserves the expected enrollment during the six-month ramp.
 
 ```{r accrual-profile}
 peak_rate_per_month <- 26
@@ -283,11 +237,7 @@ accrual_table <- data.frame(
 knitr::kable(accrual_table, digits = 3)
 ```
 
-The same approximation can be inspected with the package's enrollment plot.
-The expected curve, 20 illustrative Poisson trajectories, the maximum sample
-size, and the package's per-participant follow-up setting are shown on the more
-interpretable month scale. Interim sample sizes are listed in the input table
-above.
+The same approximation can be inspected with the package's enrollment plot. The expected curve, 20 illustrative Poisson trajectories, the maximum sample size, and the package's per-participant follow-up setting are shown on the more interpretable month scale. Interim sample sizes are listed in the input table above.
 
 ```{r accrual-projection, fig.height = 5.2}
 plot_enrollment(
@@ -304,19 +254,9 @@ plot_enrollment(
 
 ## A one-trial `goldilocks` approximation
 
-The ADR generated independent exponential dropout times with 10% cumulative
-dropout probability by 16 months. The package now uses the same dropout
-distribution: `prop_loss = 0.10` at the 16-month `end_of_study` gives rate
-$-\log(0.90)/16$ per month (converted to the weekly unit below). Events before
-dropout remain observed, so the actual proportion censored by dropout can be
-below 10% and varies across trials. The package's shorter administrative
-follow-up for earlier recruits remains a separate approximation.
+The ADR generated independent exponential dropout times with 10% cumulative dropout probability by 16 months. The package now uses the same dropout distribution: `prop_loss = 0.10` at the 16-month `end_of_study` gives rate $-\log(0.90)/16$ per month (converted to the weekly unit below). Events before dropout remain observed, so the actual proportion censored by dropout can be below 10% and varies across trials. The package's shorter administrative follow-up for earlier recruits remains a separate approximation.
 
-The expected-success threshold is set to 1 at the 400-patient look. Since the
-package stops only when its predictive-probability point estimate is greater
-than `Sn`, this disables expected-success stopping at that look while retaining
-the futility calculation. `prob_ha = 1 - 0.019 = 0.981` maps the final
-one-sided log-rank criterion into the package convention of analyzing `1 - P`.
+The expected-success threshold is set to 1 at the 400-patient look. Since the package stops only when its predictive-probability point estimate is greater than `Sn`, this disables expected-success stopping at that look while retaining the futility calculation. `prob_ha = 1 - 0.019 = 0.981` maps the final one-sided log-rank criterion into the package convention of analyzing `1 - P`.
 
 ```{r common-design}
 anthem_common <- list(
@@ -344,11 +284,7 @@ anthem_common <- list(
 )
 ```
 
-The Bayesian piecewise-exponential posterior supplies predictive event times
-at each interim look. Each completed predictive data set is then judged by the
-frequentist one-sided log-rank test. Thus, Bayesian prediction determines
-whether the current sample size appears adequate or futile, while the final
-success criterion remains frequentist.
+The Bayesian piecewise-exponential posterior supplies predictive event times at each interim look. Each completed predictive data set is then judged by the frequentist one-sided log-rank test. Thus, Bayesian prediction determines whether the current sample size appears adequate or futile, while the final success criterion remains frequentist.
 
 ```{r worked-trial}
 set.seed(3425422)
@@ -365,9 +301,7 @@ anthem_trial <- do.call(sim_trial, c(
 anthem_trial$summary
 ```
 
-The trace shows the predictive quantities only at looks reached before a stop.
-The 400-patient success threshold of 1 is the package encoding of a
-futility-only look.
+The trace shows the predictive quantities only at looks reached before a stop. The 400-patient success threshold of 1 is the package encoding of a futility-only look.
 
 ```{r decision-trace}
 trace_display <- anthem_trial$trace[c(
@@ -403,15 +337,11 @@ knitr::kable(
 plot_trial_trace(anthem_trial)
 ```
 
-This single simulated path is illustrative. Its selected sample size and final
-result are random and are not estimates of power or type I error.
+This single simulated path is illustrative. Its selected sample size and final result are random and are not estimates of power or type I error.
 
 ## Small null and alternative simulation
 
-The next two scenarios are intentionally small illustrative simulations: 20
-trials under the null hazard ratio of 1 and 20 under the target hazard ratio of
-0.70. The summary reports a Monte Carlo standard error and 95% Monte Carlo
-interval for every probability, making the numerical imprecision visible.
+The next two scenarios are intentionally small illustrative simulations: 20 trials under the null hazard ratio of 1 and 20 under the target hazard ratio of 0.70. The summary reports a Monte Carlo standard error and 95% Monte Carlo interval for every probability, making the numerical imprecision visible.
 
 The example uses 300 predictive draws per look, giving the predictive-probability estimate a resolution of about 0.0033. The sponsor used 1,000 draws per look in its operating-characteristic simulations and at least 10,000 for actual interim analyses. Decisions use the estimated predictive probability directly.
 
@@ -470,73 +400,37 @@ knitr::kable(
 )
 ```
 
-For the corresponding sponsor scenario - 35% control event probability at one
-year, hazard ratio 0.70, peak accrual 26/month, and 10% dropout - the ADR
-reported power 0.836 and mean sample size 833. Under the null with the same
-control profile it reported type I error 0.021 and mean sample size 748. Those
-results came from the sponsor's modified FACTS analysis, 1,000 alternative trials,
-10,000 null trials, and 1,000 predictive iterations per simulated interim.
-The 20-trial examples have much greater Monte Carlo uncertainty.
+For the corresponding sponsor scenario - 35% control event probability at one year, hazard ratio 0.70, peak accrual 26/month, and 10% dropout - the ADR reported power 0.836 and mean sample size 833. Under the null with the same control profile it reported type I error 0.021 and mean sample size 748. Those results came from the sponsor's modified FACTS analysis, 1,000 alternative trials, 10,000 null trials, and 1,000 predictive iterations per simulated interim. The 20-trial examples have much greater Monte Carlo uncertainty.
 
-The journal article summarized the same planning exercise more broadly as
-approximately 80% power for hazard ratio 0.70, a three-year control event rate
-of about 43%, 26 patients/month, and 10% dropout. The small package results may
-differ because of Monte Carlo error and the structural approximations described
-next.
+The journal article summarized the same planning exercise more broadly as approximately 80% power for hazard ratio 0.70, a three-year control event rate of about 43%, 26 patients/month, and 10% dropout. The small package results may differ because of Monte Carlo error and the structural approximations described next.
 
 ## Differences from the sponsor's design
 
 Several distinctions are consequential:
 
-1.  **Predictive model.** The ADR uses common control baseline hazards and one
-    shared treatment log hazard ratio with a weakly informative normal prior.
-    `goldilocks` estimates independent piecewise hazards for the two arms.
-    Arm-specific Gamma priors can represent the reported control-hazard prior,
-    but the joint sponsor parameterization and its shared treatment-effect
-    prior cannot.
-2.  **Look timing.** Package looks occur when an enrollment count is reached.
-    It cannot additionally require 300 patients with nine months since
-    randomization at the first look, nor schedule futility updates four and
-    eight months after accrual ends.
-3.  **Follow-up horizon.** `end_of_study` is a per-subject administrative
-    horizon. The published trial kept all randomized patients under follow-up
-    until the common final visit 16 months after the last randomization, so
-    earlier participants could contribute more than 16 months.
-4.  **Accrual and randomization.** The stepwise accrual approximation replaces
-    a linear six-month ramp. The package also cannot reproduce geographic and
-    clinical stratification or randomly varying block sizes 3, 6, and 9.
+1.  **Predictive model.** The ADR uses common control baseline hazards and one shared treatment log hazard ratio with a weakly informative normal prior. `goldilocks` estimates independent piecewise hazards for the two arms. Arm-specific Gamma priors can represent the reported control-hazard prior, but the joint sponsor parameterization and its shared treatment-effect prior cannot.
+2.  **Look timing.** Package looks occur when an enrollment count is reached. It cannot additionally require 300 patients with nine months since randomization at the first look, nor schedule futility updates four and eight months after accrual ends.
+3.  **Follow-up horizon.** `end_of_study` is a per-subject administrative horizon. The published trial kept all randomized patients under follow-up until the common final visit 16 months after the last randomization, so earlier participants could contribute more than 16 months.
+4.  **Accrual and randomization.** The stepwise accrual approximation replaces a linear six-month ramp. The package also cannot reproduce geographic and clinical stratification or randomly varying block sizes 3, 6, and 9.
 
 ## References
 
-Broglio KR, Connor JT, Berry SM. Not too big, not too small: a Goldilocks
-approach to sample size selection. *Journal of Biopharmaceutical Statistics*.
-2014;24(3):685-705. doi:10.1080/10543406.2014.888569.
+Broglio KR, Connor JT, Berry SM. Not too big, not too small: a Goldilocks approach to sample size selection. *Journal of Biopharmaceutical Statistics*. 2014;24(3):685-705. doi:10.1080/10543406.2014.888569.
 
-ClinicalTrials.gov. Autonomic Regulation Therapy to Enhance Myocardial Function
-and Reduce Progression of Heart Failure With Reduced Ejection Fraction.
-[NCT03425422](https://clinicaltrials.gov/study/NCT03425422).
+ClinicalTrials.gov. Autonomic Regulation Therapy to Enhance Myocardial Function and Reduce Progression of Heart Failure With Reduced Ejection Fraction. [NCT03425422](https://clinicaltrials.gov/study/NCT03425422).
 
-Konstam MA, Udelson JE, Butler J, et al. Impact of autonomic regulation therapy
-in patients with heart failure: ANTHEM-HFrEF pivotal study design.
-*Circulation: Heart Failure*. 2019;12:e005879.
-[doi:10.1161/CIRCHEARTFAILURE.119.005879](https://doi.org/10.1161/CIRCHEARTFAILURE.119.005879).
+Konstam MA, Udelson JE, Butler J, et al. Impact of autonomic regulation therapy in patients with heart failure: ANTHEM-HFrEF pivotal study design. *Circulation: Heart Failure*. 2019;12:e005879. [doi:10.1161/CIRCHEARTFAILURE.119.005879](https://doi.org/10.1161/CIRCHEARTFAILURE.119.005879).
 
-Konstam MA, Udelson JE, Mann DL, et al. Vagal nerve stimulation in patients
-with heart failure and reduced ejection fraction: the ANTHEM-HFrEF trial.
-*Journal of the American College of Cardiology*. 2026;87(25).
-[doi:10.1016/j.jacc.2026.03.040](https://doi.org/10.1016/j.jacc.2026.03.040).
+Konstam MA, Udelson JE, Mann DL, et al. Vagal nerve stimulation in patients with heart failure and reduced ejection fraction: the ANTHEM-HFrEF trial. *Journal of the American College of Cardiology*. 2026;87(25). [doi:10.1016/j.jacc.2026.03.040](https://doi.org/10.1016/j.jacc.2026.03.040).
 
-LivaNova USA. *ANTHEM-HFrEF Clinical Investigation Plan*, version 9.2, 1
-November 2021. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc2.pdf).
+LivaNova USA. *ANTHEM-HFrEF Clinical Investigation Plan*, version 9.2, 1 November 2021. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc2.pdf).
 
 LivaNova USA. *ANTHEM-HFrEF Statistical Analysis Plan*, version 2.0, 8 February
 2022. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc3.pdf).
 
-Berry Consultants. *ANTHEM-HFrEF Pivotal Trial Adaptive Design Report*,
-version 3.2, 13 October 2021. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc4.pdf).
+Berry Consultants. *ANTHEM-HFrEF Pivotal Trial Adaptive Design Report*, version 3.2, 13 October 2021. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc4.pdf).
 
-LivaNova USA. *Statistical Analysis Plan Amendment - ANTHEM-HFrEF Pivotal
-Study*, version 1.0, 16 May 2023. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc5.pdf).
+LivaNova USA. *Statistical Analysis Plan Amendment - ANTHEM-HFrEF Pivotal Study*, version 1.0, 16 May 2023. [Public JACC supplement](https://ars.els-cdn.com/content/image/1-s2.0-S0735109726058365-mmc5.pdf).
 
 ```{r save-vignette-results, include = FALSE}
 save_vignette_results(

@@ -16,17 +16,11 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(goldilocks)
 ```
 
-`sim_trial()` simulates a complete adaptive trial. `evaluate_interim()`
-instead applies the same predictive decision calculation to one observed
-interim data cut. It does not generate event, censoring, or enrollment times,
-and it does not retain a participant-level copy of the input in its result.
+`sim_trial()` simulates a complete adaptive trial. `evaluate_interim()` instead applies the same predictive decision calculation to one observed interim data cut. It does not generate event, censoring, or enrollment times, and it does not retain a participant-level copy of the input in its result.
 
 ## Preparing the data cut
 
-The input has one row for every enrolled participant and uses a common time
-unit throughout. Calendar-time `enrollment` is measured from first participant
-randomization at time zero. Subject-level `time` is measured from that
-participant's randomization.
+The input has one row for every enrolled participant and uses a common time unit throughout. Calendar-time `enrollment` is measured from first participant randomization at time zero. Subject-level `time` is measured from that participant's randomization.
 
 The status values make the reason for incomplete follow-up explicit:
 
@@ -37,8 +31,7 @@ The status values make the reason for incomplete follow-up explicit:
 | `pending` | The participant remains under follow-up. |
 | `censored` | Follow-up ended early without an event. |
 
-A blinded data-management team can prepare enrollment, follow-up, event, and
-status fields without access to treatment assignments:
+A blinded data-management team can prepare enrollment, follow-up, event, and status fields without access to treatment assignments:
 
 ```{r blinded-data}
 blinded_cut <- data.frame(
@@ -55,9 +48,7 @@ blinded_cut <- data.frame(
 blinded_cut
 ```
 
-The calculation itself is arm-specific. An independent unblinded statistician
-or service therefore joins the treatment assignment before running it. The
-participant-level input need not be distributed with the aggregate result.
+The calculation itself is arm-specific. An independent unblinded statistician or service therefore joins the treatment assignment before running it. The participant-level input need not be distributed with the aggregate result.
 
 ```{r unblinded-data}
 randomization_export <- data.frame(
@@ -76,8 +67,7 @@ interim_cut <- interim_cut[
 
 ## Evaluating the look
 
-Suppose this is the second planned look of a trial with maximum sample size 12,
-equal randomization, and ten time units of follow-up per participant:
+Suppose this is the second planned look of a trial with maximum sample size 12, equal randomization, and ten time units of follow-up per participant:
 
 ```{r evaluate-look}
 interim_result <- evaluate_interim(
@@ -102,13 +92,9 @@ interim_result$decision
 interim_result$monte_carlo
 ```
 
-Here `Qn = 1` disables an immediate success claim. Crossing `Sn` stops accrual
-for expected success while enrolled participants continue follow-up. The method,
-alternative, and thresholds must match the prespecified trial design.
+Here `Qn = 1` disables an immediate success claim. Crossing `Sn` stops accrual for expected success while enrolled participants continue follow-up. The method, alternative, and thresholds must match the prespecified trial design.
 
-At the maximum sample size, equal randomization implies six participants per
-arm. Four have already accrued in each arm, so the predictive calculation
-includes two potential future participants per arm:
+At the maximum sample size, equal randomization implies six participants per arm. Four have already accrued in each arm, so the predictive calculation includes two potential future participants per arm:
 
 ```{r allocation-diagnostics}
 interim_result$diagnostics$target_allocation
@@ -116,33 +102,20 @@ interim_result$diagnostics$current_allocation
 interim_result$diagnostics$potential_accruals
 ```
 
-No block size or future randomization sequence is needed. The design must have
-an exactly allocable maximum sample size: for example, a 1:2 ratio requires
-`N_total` to be divisible by three. Observed enrollment in either arm cannot
-already exceed its implied maximum.
+No block size or future randomization sequence is needed. The design must have an exactly allocable maximum sample size: for example, a 1:2 ratio requires `N_total` to be divisible by three. Observed enrollment in either arm cannot already exceed its implied maximum.
 
 ## Using separate predictive and analysis priors
 
-Suppose a sponsor wants external evidence to inform the prediction of future
-events, while the Bayesian survival success test uses a diffuse prior. Supply
-both `prior_surv` and `prior_surv_final`. **The latter is used now, inside each
-interim predictive replicate, as well as at the actual final analysis.**
+Suppose a sponsor wants external evidence to inform the prediction of future events, while the Bayesian survival success test uses a diffuse prior. Supply both `prior_surv` and `prior_surv_final`. **The latter is used now, inside each interim predictive replicate, as well as at the actual final analysis.**
 
 | Step in one interim predictive replicate | Prior used |
 |---|---|
 | Update observed events and exposure, draw hazards, and generate outstanding outcomes | `prior_surv` |
 | Analyze that hypothetical completed trial and compare its posterior probability with `prob_ha` | `prior_surv_final` |
 
-Repeat these steps and calculate the fraction of completed trials that pass.
-The same pair of priors is used for current-sample and maximum-sample
-predictions. Each completed-data analysis starts from the specified analysis
-prior, rather than using the prediction posterior as a new prior.
+Repeat these steps and calculate the fraction of completed trials that pass. The same pair of priors is used for current-sample and maximum-sample predictions. Each completed-data analysis starts from the specified analysis prior, rather than using the prediction posterior as a new prior.
 
-For this illustration, interpret the data's time units as months. The
-predictive Gamma priors below have mean hazards of 0.05 and 0.03 per month for
-control and treatment. Their rate parameters use patient-months. These values
-are illustrative; the actual predictive prior needs justification from the
-external evidence and a prior-predictive assessment.
+For this illustration, interpret the data's time units as months. The predictive Gamma priors below have mean hazards of 0.05 and 0.03 per month for control and treatment. Their rate parameters use patient-months. These values are illustrative; the actual predictive prior needs justification from the external evidence and a prior-predictive assessment.
 
 The example uses `N_mcmc = 1000` to keep it quick to run. A final survival analysis needs more posterior draws, particularly near the success threshold; see the [guidance on Monte Carlo precision](bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
@@ -183,27 +156,17 @@ knitr::kable(
 bayes_prior_result$probabilities
 ```
 
-Here the rows labelled `final` describe the analysis prior already used to
-test the hypothetical completed datasets. `diagnostics$posterior` describes
-the predictive posterior based on the observed interim data.
+Here the rows labelled `final` describe the analysis prior already used to test the hypothetical completed datasets. `diagnostics$posterior` describes the predictive posterior based on the observed interim data.
 
-**Omitting `prior_surv_final` would also use `predictive_prior` in the success
-tests. The package does not automatically replace an informative predictive
-prior with a weak analysis prior.** The two priors need not be distinct; the
-default intentionally uses one prior for both roles.
+**Omitting `prior_surv_final` would also use `predictive_prior` in the success tests. The package does not automatically replace an informative predictive prior with a weak analysis prior.** The two priors need not be distinct; the default intentionally uses one prior for both roles.
 
 Use the same `prior_surv` and `prior_surv_final` in `sim_trial()` or `sim_trials()` when evaluating the design. At the final analysis, `prior_surv_final` also governs any imputation of missing outcomes. Informative predictive priors can affect stopping and sample size even when the analysis prior is weak.
 
-This example concerns `method = "bayes-surv"`. With `method = "bayes-bin"`,
-the completed-data success tests use `prior_bin` at both interim and final;
-`prior_surv_final` controls only optional final imputation.
+This example concerns `method = "bayes-surv"`. With `method = "bayes-bin"`, the completed-data success tests use `prior_bin` at both interim and final; `prior_surv_final` controls only optional final imputation.
 
 ## Using a prespecified RMST endpoint
 
-For a design that prespecifies RMST as its analysis, supply `method = "rmst"`
-and the fixed restriction time. The same illustrative data cut can demonstrate
-this separate design, targeting treatment-minus-control RMST through six time
-units while follow-up continues through ten:
+For a design that prespecifies RMST as its analysis, supply `method = "rmst"` and the fixed restriction time. The same illustrative data cut can demonstrate this separate design, targeting treatment-minus-control RMST through six time units while follow-up continues through ten:
 
 ```{r evaluate-rmst-look}
 rmst_result <- evaluate_interim(

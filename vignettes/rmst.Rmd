@@ -14,28 +14,16 @@ library(goldilocks)
 
 ## Effect and hypothesis
 
-`method = "rmst"` compares the area under the treatment and control
-Kaplan-Meier curves through one prespecified restriction time, `rmst_tau`.
-The estimated effect is **treatment minus control RMST**, measured in the
-same time units as follow-up. For an adverse event, positive values mean
-additional event-free time on treatment. This unadjusted, two-arm Wald
-analysis does not assume proportional hazards.
+`method = "rmst"` compares the area under the treatment and control Kaplan-Meier curves through one prespecified restriction time, `rmst_tau`. The estimated effect is **treatment minus control RMST**, measured in the same time units as follow-up. For an adverse event, positive values mean additional event-free time on treatment. This unadjusted, two-arm Wald analysis does not assume proportional hazards.
 
-The default restriction time is `end_of_study`. A shorter `rmst_tau` may be
-chosen in advance, but it must be positive and cannot exceed `end_of_study`.
-The same value is used for every arm, look, imputation, and simulated trial.
-The planned follow-up and imputation horizon remain `end_of_study`.
+The default restriction time is `end_of_study`. A shorter `rmst_tau` may be chosen in advance, but it must be positive and cannot exceed `end_of_study`. The same value is used for every arm, look, imputation, and simulated trial. The planned follow-up and imputation horizon remain `end_of_study`.
 
-For superiority use `h0 = 0` and `alternative = "greater"`. For
-non-inferiority allowing a loss of one time unit use `h0 = -1` with the
-same alternative. A two-sided difference test uses `alternative =
+For superiority use `h0 = 0` and `alternative = "greater"`. For non-inferiority allowing a loss of one time unit use `h0 = -1` with the same alternative. A two-sided difference test uses `alternative =
 "two.sided"`. Null values must lie in `[-rmst_tau, rmst_tau]`.
 
 ## A trial with a delayed treatment effect
 
-Suppose time is measured in months and treatment begins reducing the event
-hazard after month three. The RMST endpoint summarizes event-free time
-through month nine, while follow-up continues through month twelve.
+Suppose time is measured in months and treatment begins reducing the event hazard after month three. The RMST endpoint summarizes event-free time through month nine, while follow-up continues through month twelve.
 
 ```{r}
 set.seed(1410)
@@ -59,45 +47,21 @@ trial$summary[, c("est_final", "post_prob_ha", "N_enrolled", "trial_success")]
 trial$trace[, c("planned_N", "ppp_stop_now", "decision")]
 ```
 
-`est_final` is the estimated additional event-free time in months through
-month nine. `post_prob_ha` is one minus the Wald-test P-value, not a posterior
-probability. Final success requires it to be strictly greater than `prob_ha`.
-An immediate-success decision instead ends the trial without a later final
-analysis, leaving these final-analysis summaries unavailable.
+`est_final` is the estimated additional event-free time in months through month nine. `post_prob_ha` is one minus the Wald-test P-value, not a posterior probability. Final success requires it to be strictly greater than `prob_ha`. An immediate-success decision instead ends the trial without a later final analysis, leaving these final-analysis summaries unavailable.
 
 ## Prediction and loss to follow-up
 
-The selected RMST analysis is applied to every predictively completed trial
-at both the current and maximum sample sizes. `evaluate_interim()` accepts
-the same `method` and `rmst_tau` for an observed interim data cut. Predictive
-imputation uses the piecewise-exponential model and the Gamma hazard priors.
-`N_impute` controls its Monte Carlo resolution; `N_mcmc` and
-`binary_imputation` do not change the RMST test.
+The selected RMST analysis is applied to every predictively completed trial at both the current and maximum sample sizes. `evaluate_interim()` accepts the same `method` and `rmst_tau` for an observed interim data cut. Predictive imputation uses the piecewise-exponential model and the Gamma hazard priors. `N_impute` controls its Monte Carlo resolution; `N_mcmc` and `binary_imputation` do not change the RMST test.
 
-The [observed interim data vignette](interim-data.html) demonstrates an RMST
-look with event, pending, and early-censored records.
+The [observed interim data vignette](interim-data.html) demonstrates an RMST look with event, pending, and early-censored records.
 
-With `imputed_final = FALSE`, participants lost to follow-up contribute their
-observed right-censored data to Kaplan-Meier estimation. Each arm must have
-follow-up through the fixed restriction time, or its survival curve must
-already have reached zero. A positive survival tail ending earlier causes an
-explicit non-estimability error; the package does not shorten the horizon or
-extrapolate the tail. Independent censoring is required for this inference.
+With `imputed_final = FALSE`, participants lost to follow-up contribute their observed right-censored data to Kaplan-Meier estimation. Each arm must have follow-up through the fixed restriction time, or its survival curve must already have reached zero. A positive survival tail ending earlier causes an explicit non-estimability error; the package does not shorten the horizon or extrapolate the tail. Independent censoring is required for this inference.
 
-With `imputed_final = TRUE`, missing event times are generated from the
-final-stage hazard posterior using `prior_surv_final`. The RMST differences
-and within-imputation Greenwood variances are pooled using Rubin's scalar
-rules with a t reference distribution. At least two imputations are needed.
-The test requires positive total variance, including after pooling; an
-individual arm or imputation may contribute zero variance. Final pooling is
-distinct from the interim calculation, which tests each completed trial
-separately and averages the success indicators.
+With `imputed_final = TRUE`, missing event times are generated from the final-stage hazard posterior using `prior_surv_final`. The RMST differences and within-imputation Greenwood variances are pooled using Rubin's scalar rules with a t reference distribution. At least two imputations are needed. The test requires positive total variance, including after pooling; an individual arm or imputation may contribute zero variance. Final pooling is distinct from the interim calculation, which tests each completed trial separately and averages the success indicators.
 
 ## Evaluate the design
 
-Use `sim_trials()` with the same arguments and inspect both results and
-`failures`. The following small run demonstrates the interface; substantially
-more trials are needed to assess operating characteristics precisely.
+Use `sim_trials()` with the same arguments and inspect both results and `failures`. The following small run demonstrates the interface; substantially more trials are needed to assess operating characteristics precisely.
 
 ```{r}
 sims <- sim_trials(
@@ -120,22 +84,12 @@ summarise_sims(sims)
 sims$failures
 ```
 
-A nominal final-test threshold alone does not establish adaptive type I error
-control. Prespecify and calibrate the complete stopping rule, including any
-immediate-success boundary. Assess equal-survival nulls, equal-RMST nulls with
-crossing curves, nonzero margins, delayed benefits, dropout, and discrepancies
-between the generating and predictive hazard models. RMST avoids the
-proportional-hazards assumption for the completed-data test; it does not remove
-assumptions from prediction or final imputation.
+A nominal final-test threshold alone does not establish adaptive type I error control. Prespecify and calibrate the complete stopping rule, including any immediate-success boundary. Assess equal-survival nulls, equal-RMST nulls with crossing curves, nonzero margins, delayed benefits, dropout, and discrepancies between the generating and predictive hazard models. RMST avoids the proportional-hazards assumption for the completed-data test; it does not remove assumptions from prediction or final imputation.
 
-The [calibration vignette](calibrating-prob-ha.html) shows how to screen
-thresholds, assess Monte Carlo uncertainty, and validate a selected design
-with independent simulations, including how to adapt the workflow to RMST.
+The [calibration vignette](calibrating-prob-ha.html) shows how to screen thresholds, assess Monte Carlo uncertainty, and validate a selected design with independent simulations, including how to adapt the workflow to RMST.
 
 The technical methods vignette gives the [variance and pooling formulas](technical-methods.html#frequentist-final-tests).
 
 ## References
 
-Uno H, Claggett B, Tian L, et al. Moving beyond the hazard ratio in quantifying
-the between-group difference in survival analysis. *Journal of Clinical
-Oncology*. 2014;32:2380-2385. <https://doi.org/10.1200/JCO.2014.55.2208>.
+Uno H, Claggett B, Tian L, et al. Moving beyond the hazard ratio in quantifying the between-group difference in survival analysis. *Journal of Clinical Oncology*. 2014;32:2380-2385. <https://doi.org/10.1200/JCO.2014.55.2208>.

@@ -25,30 +25,20 @@ The [Two-arm randomized trials](two-arm.html) vignette uses `method = "logrank"`
 -   a **piecewise-exponential** hazard, in which the constant hazard rate changes at one or more cut-points; and
 -   a **Bayesian decision rule** (`method = "bayes-surv"`) using a posterior probability threshold on the cumulative-failure-probability scale.
 
-We first use a small example to show the analysis of one adaptive trial, then
-outline the repeated simulations needed to evaluate operating characteristics.
+We first use a small example to show the analysis of one adaptive trial, then outline the repeated simulations needed to evaluate operating characteristics.
 
-The Bayesian rule here targets the difference in event probabilities at
-`end_of_study`. If the prespecified endpoint is instead average event-free
-time through a fixed horizon, see the [RMST vignette](rmst.html). RMST uses the
-same piecewise-exponential predictive machinery but a different completed-data
-test, effect scale, and direction of benefit (`alternative = "greater"`).
+The Bayesian rule here targets the difference in event probabilities at `end_of_study`. If the prespecified endpoint is instead average event-free time through a fixed horizon, see the [RMST vignette](rmst.html). RMST uses the same piecewise-exponential predictive machinery but a different completed-data test, effect scale, and direction of benefit (`alternative = "greater"`).
 
 ## When piecewise hazards help
 
 Survival in many settings -- post-surgical mortality, transplant outcomes, oncology with early treatment toxicity -- shows a higher hazard early and a lower steady-state hazard later. A single exponential rate cannot capture both regimes; using the average rate over-states early survival and under-states late survival. A piecewise-exponential model with a single internal cut-point is often a good compromise, fitting one hazard for the early interval and another for everything afterwards.
 
-The package handles piecewise hazards through related generation and analysis
-arguments:
+The package handles piecewise hazards through related generation and analysis arguments:
 
 -   `generation_cutpoints` defines the intervals used to generate event times. `hazard_treatment` and `hazard_control` supply one constant hazard per generating interval. For example, PWEALL represents `generation_cutpoints = 6` with pieces $[0, 6)$ and $[6, \infty)$.
 -   `cutpoints` defines the intervals used for posterior estimation, predictive imputation, and final piecewise-exponential analysis. When `goldilocks` assigns a realized event time to these intervals, it follows the survival counting-process convention $(0,6]$ and $(6,\infty)$: an event recorded exactly at month 6 belongs to the first interval.
 
-By default `generation_cutpoints = cutpoints`, so one vector describes both
-models as in earlier package versions. The partitions may instead differ, and
-they need not contain the same number of intervals. The different boundary
-representations at an isolated cutpoint give the same continuous event-time
-distribution because the cutpoint itself has probability zero.
+By default `generation_cutpoints = cutpoints`, so one vector describes both models as in earlier package versions. The partitions may instead differ, and they need not contain the same number of intervals. The different boundary representations at an isolated cutpoint give the same continuous event-time distribution because the cutpoint itself has probability zero.
 
 For design specification, `prob_to_haz()` maps cumulative event probabilities at selected times to the corresponding piecewise hazards.
 
@@ -103,20 +93,7 @@ $\Pr(\Delta < h_0 \mid \text{data}) \;>\; \texttt{prob\_ha}.$
 
 Because a beneficial treatment has a *lower* failure probability, `alternative = "less"` is the appropriate choice here. (`method = "bayes-surv"` does not allow `alternative = "two.sided"` -- it raises an error.)
 
-At each interim look, `prior_surv` is updated with the observed events and
-exposure to generate predictive completions for outstanding outcomes. Each
-completed dataset is then analyzed using `prior_surv_final`, the prior for the
-actual final analysis. The default `prior_surv_final = prior_surv` uses the same
-prior for both roles, as in this example. A separate informative predictive
-prior may incorporate external evidence while the final analysis prior remains
-weak. This requires explicitly supplying `prior_surv_final`; omitting it also
-uses the predictive prior in the analysis. The
-fraction of imputations that would declare success after enrollment continues
-to the maximum sample size is compared with `Fn` for the futility rule.
-Separately, the fraction that would declare success after completing follow-up
-for the subjects currently enrolled is compared with `Sn` for the
-expected-success rule. The default `Qn = 1` disables the optional
-immediate-success rule in this example.
+At each interim look, `prior_surv` is updated with the observed events and exposure to generate predictive completions for outstanding outcomes. Each completed dataset is then analyzed using `prior_surv_final`, the prior for the actual final analysis. The default `prior_surv_final = prior_surv` uses the same prior for both roles, as in this example. A separate informative predictive prior may incorporate external evidence while the final analysis prior remains weak. This requires explicitly supplying `prior_surv_final`; omitting it also uses the predictive prior in the analysis. The fraction of imputations that would declare success after enrollment continues to the maximum sample size is compared with `Fn` for the futility rule. Separately, the fraction that would declare success after completing follow-up for the subjects currently enrolled is compared with `Sn` for the expected-success rule. The default `Qn = 1` disables the optional immediate-success rule in this example.
 
 We use an independent weakly informative $\operatorname{Gamma}(0.1, 0.1)$ prior on every hazard component:
 
@@ -124,12 +101,7 @@ We use an independent weakly informative $\operatorname{Gamma}(0.1, 0.1)$ prior 
 prior_surv <- c(0.1, 0.1) # shape and rate for each lambda_j
 ```
 
-In this example, leaving `prior_surv_final` at its default makes it equal to
-`prior_surv`. See the
-[observed-interim example](interim-data.html#using-separate-predictive-and-analysis-priors)
-for an executable example with an informative predictive prior and a separate
-diffuse analysis prior. Both current-sample and maximum-sample predictions
-use that analysis prior to test their completed datasets.
+In this example, leaving `prior_surv_final` at its default makes it equal to `prior_surv`. See the [observed-interim example](interim-data.html#using-separate-predictive-and-analysis-priors) for an executable example with an informative predictive prior and a separate diffuse analysis prior. Both current-sample and maximum-sample predictions use that analysis prior to test their completed datasets.
 
 ## Final analysis with incomplete follow-up
 
@@ -184,25 +156,11 @@ Each row represents one simulated subject:
 
 The `time` and `enrollment` columns therefore use the same unit but different clocks: `time` is subject-relative follow-up, whereas `enrollment` is trial-calendar time.
 
-Here `prop_loss = 0.05` means $\Pr(D\leq24)=0.05$ for an independent
-exponential dropout time with rate $-\log(0.95)/24$ per month. The observed
-time is the minimum of the event time, dropout time, and 24 months. An event
-before dropout is retained, so the observed proportion censored by dropout can
-be below 5% and can differ between arms despite a common dropout distribution.
-The number of losses varies across trials; small examples may have none.
+Here `prop_loss = 0.05` means $\Pr(D\leq24)=0.05$ for an independent exponential dropout time with rate $-\log(0.95)/24$ per month. The observed time is the minimum of the event time, dropout time, and 24 months. An event before dropout is retained, so the observed proportion censored by dropout can be below 5% and can differ between arms despite a common dropout distribution. The number of losses varies across trials; small examples may have none.
 
 ## A single simulated trial
 
-We simulate one trial under the alternative hypothesis to illustrate the
-statistical calculations. The interim analysis is scheduled after 60
-participants have enrolled; the minimum allowable value is the randomization
-block size, `max(block) = 4`. A constant enrollment rate of five participants
-per month is assumed. With `lambda_time = NULL`, the first participant is
-placed at time zero and subsequent inter-arrival times follow an exponential
-distribution with rate 5. For piecewise accrual, `lambda = c(2, 5)` and
-`lambda_time = 6` would specify two expected enrollments per month through
-month 6 and five per month thereafter. Enrollment-rate change-points use trial
-calendar time, whereas hazard `cutpoints` use participant follow-up time.
+We simulate one trial under the alternative hypothesis to illustrate the statistical calculations. The interim analysis is scheduled after 60 participants have enrolled; the minimum allowable value is the randomization block size, `max(block) = 4`. A constant enrollment rate of five participants per month is assumed. With `lambda_time = NULL`, the first participant is placed at time zero and subsequent inter-arrival times follow an exponential distribution with rate 5. For piecewise accrual, `lambda = c(2, 5)` and `lambda_time = 6` would specify two expected enrollments per month through month 6 and five per month thereafter. Enrollment-rate change-points use trial calendar time, whereas hazard `cutpoints` use participant follow-up time.
 
 ```{r run_one_trial}
 set.seed(7194)
@@ -245,14 +203,7 @@ Two practical considerations are worth flagging:
 
 ## Sensitivity to the cut-point specification
 
-If you suspect a piecewise structure but are unsure where the analysis
-cut-point should sit, fix `hazard_treatment`, `hazard_control`, and
-`generation_cutpoints` as the data-generating truth, then vary `cutpoints`
-across separate `sim_trials()` calls. The hazard vectors continue to match the
-fixed generation partition, while each analysis prior must match the candidate
-analysis partition. If the operating characteristics are similar, the design
-is robust to the analysis cut-point specification. If they differ markedly,
-the cut-point becomes a design decision worth justifying in the protocol.
+If you suspect a piecewise structure but are unsure where the analysis cut-point should sit, fix `hazard_treatment`, `hazard_control`, and `generation_cutpoints` as the data-generating truth, then vary `cutpoints` across separate `sim_trials()` calls. The hazard vectors continue to match the fixed generation partition, while each analysis prior must match the candidate analysis partition. If the operating characteristics are similar, the design is robust to the analysis cut-point specification. If they differ markedly, the cut-point becomes a design decision worth justifying in the protocol.
 
 A simpler -- but very different -- comparison is the equivalent design that is *both* simulated and analyzed under a single constant hazard for each treatment group matched to the overall 24-month proportions:
 

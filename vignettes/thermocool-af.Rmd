@@ -28,15 +28,7 @@ set.seed(1030236)
 library(goldilocks)
 ```
 
-The ThermoCool AF trial is a useful published example of a Bayesian design
-that used the same predictive probability to distinguish between stopping
-accrual and declaring immediate trial success. The trial compared radiofrequency
-catheter ablation with antiarrhythmic drug therapy (ADT) in patients with
-symptomatic paroxysmal atrial fibrillation. It was registered as
-[NCT00116428](https://clinicaltrials.gov/study/NCT00116428), reported by
-[Wilber et al. (2010)](https://doi.org/10.1001/jama.2009.2029),
-and supported FDA premarket approval supplement
-[P030031/S011](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011).
+The ThermoCool AF trial is a useful published example of a Bayesian design that used the same predictive probability to distinguish between stopping accrual and declaring immediate trial success. The trial compared radiofrequency catheter ablation with antiarrhythmic drug therapy (ADT) in patients with symptomatic paroxysmal atrial fibrillation. It was registered as [NCT00116428](https://clinicaltrials.gov/study/NCT00116428), reported by [Wilber et al. (2010)](https://doi.org/10.1001/jama.2009.2029), and supported FDA premarket approval supplement [P030031/S011](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011).
 
 This vignette uses the trial to explain `Qn`, the upper boundary for immediate success in `goldilocks`. It uses the failure-time generator, accrual schedule, and scenario grid published by the trial designers in [Berry et al. (2010, Section 5.8, pp. 241--246)](https://doi.org/10.1201/EBK1439825488). The example differs from the trial protocol in its futility statistic, comparison operators, and treatment of a separate information gate for an early claim, as described below.
 
@@ -44,65 +36,34 @@ The larger simulation results in this vignette are saved with the package. Ordin
 
 ## Trial and endpoint
 
-ThermoCool AF was a prospective, multicenter, randomized, unblinded trial.
-Patients were allocated within site in blocks of 11: seven to catheter ablation
-and four to ADT. The primary effectiveness endpoint was freedom from
-protocol-defined treatment failure during comparable nine-month evaluation
-periods. Treatment failure included documented symptomatic paroxysmal atrial
-fibrillation; the protocol also classified specified procedural, medication,
-and intolerance outcomes as failures.
+ThermoCool AF was a prospective, multicenter, randomized, unblinded trial. Patients were allocated within site in blocks of 11: seven to catheter ablation and four to ADT. The primary effectiveness endpoint was freedom from protocol-defined treatment failure during comparable nine-month evaluation periods. Treatment failure included documented symptomatic paroxysmal atrial fibrillation; the protocol also classified specified procedural, medication, and intolerance outcomes as failures.
 
-The planned maximum sample size was 230. Decision-capable interim analyses were
-planned after 150, 175, and 200 accrued patients. Trial success was defined by
+The planned maximum sample size was 230. Decision-capable interim analyses were planned after 150, 175, and 200 accrued patients. Trial success was defined by
 
 $$
 \Pr(p_T > p_C \mid \mathcal D) \ge 0.98,
 $$
 
-where $p_T$ and $p_C$ are the nine-month chronic-success probabilities in the
-ablation and ADT groups. The final posterior criterion was selected through
-simulation to control the one-sided type I error at no more than 0.025.
+where $p_T$ and $p_C$ are the nine-month chronic-success probabilities in the ablation and ADT groups. The final posterior criterion was selected through simulation to control the one-sided type I error at no more than 0.025.
 
-The trial began with a fixed-sample frequentist design and was amended while
-accrual was underway. FDA's advisory briefing reports that the 106 patients
-already accrued were treated as a non-stopping look in the operating-characteristic
-simulations, with a statistical penalty. This historical feature is important
-to the reported calibration, but it is not an actionable `interim_look` in the
-package example below.
+The trial began with a fixed-sample frequentist design and was amended while accrual was underway. FDA's advisory briefing reports that the 106 patients already accrued were treated as a non-stopping look in the operating-characteristic simulations, with a statistical penalty. This historical feature is important to the reported calibration, but it is not an actionable `interim_look` in the package example below.
 
 ## The reported stopping rules
 
-At a planned interim analysis, the trial calculated the predictive probability
-that the final posterior criterion would be met after currently enrolled
-patients completed follow-up. In package notation this is $P_{n,\ell}$. The
-reported rules were:
+At a planned interim analysis, the trial calculated the predictive probability that the final posterior criterion would be met after currently enrolled patients completed follow-up. In package notation this is $P_{n,\ell}$. The reported rules were:
 
 -   If $P_{n,\ell} \ge 0.99$, stop and make an early claim of success.
--   Otherwise, stop accrual for expected success if $P_{n,\ell} \ge 0.90$ at
-    $n=150$, or $P_{n,\ell} \ge 0.80$ at $n=175$ or $200$, and continue
-    follow-up.
--   Stop for futility if **both** $P_{n,\ell}<0.01$ and
-    $P_{n_{\max},\ell}<0.01$.
+-   Otherwise, stop accrual for expected success if $P_{n,\ell} \ge 0.90$ at $n=150$, or $P_{n,\ell} \ge 0.80$ at $n=175$ or $200$, and continue follow-up.
+-   Stop for futility if **both** $P_{n,\ell}<0.01$ and $P_{n_{\max},\ell}<0.01$.
 -   Otherwise, continue accrual.
 
-The JAMA methods summarize the 0.99 rule as an immediate claim at an interim
-analysis. The FDA advisory materials provide an operational detail: after
-accrual stopped, the early-claim analysis was performed once either 4.5 months
-had elapsed or at least 50% of enrolled patients had complete effectiveness
-outcomes, whichever came first. The public record reports that this information
-condition was satisfied when the first analysis was performed.
+The JAMA methods summarize the 0.99 rule as an immediate claim at an interim analysis. The FDA advisory materials provide an operational detail: after accrual stopped, the early-claim analysis was performed once either 4.5 months had elapsed or at least 50% of enrolled patients had complete effectiveness outcomes, whichever came first. The public record reports that this information condition was satisfied when the first analysis was performed.
 
-In practice, the first planned 150-patient analysis occurred after 160 patients
-had been enrolled because of operational timing; 148 were in the effectiveness
-analysis. The predictive probability was greater than 0.999, 50% of enrollees
-had an effectiveness determination, and the trial declared early success.
-Seven more patients were enrolled before shutdown was completed, producing 167
-randomized patients in the updated report.
+In practice, the first planned 150-patient analysis occurred after 160 patients had been enrolled because of operational timing; 148 were in the effectiveness analysis. The predictive probability was greater than 0.999, 50% of enrollees had an effectiveness determination, and the trial declared early success. Seven more patients were enrolled before shutdown was completed, producing 167 randomized patients in the updated report.
 
 ## The four-way `goldilocks` rule
 
-The package enhancement keeps predictive probability as the key interim
-statistic but uses the following ordered rule:
+The package enhancement keeps predictive probability as the key interim statistic but uses the following ordered rule:
 
 $$
 d_\ell =
@@ -145,13 +106,7 @@ digraph thermocool_rule {
 ", width = "100%", height = "670px")
 ```
 
-Decision order matters. An immediate-success crossing is terminal even if a
-futility boundary also appears crossed. Equality with `Qn` does not declare
-immediate success, and equality with `Sn` does not stop accrual for expected
-success. `Qn = 1` disables immediate-success stopping at a look because a
-predictive probability cannot be strictly greater than one. The package
-requires `Sn <= Qn` at every look; setting them equal removes the
-expected-success interval at that look.
+Decision order matters. An immediate-success crossing is terminal even if a futility boundary also appears crossed. Equality with `Qn` does not declare immediate success, and equality with `Sn` does not stop accrual for expected success. `Qn = 1` disables immediate-success stopping at a look because a predictive probability cannot be strictly greater than one. The package requires `Sn <= Qn` at every look; setting them equal removes the expected-success interval at that look.
 
 For the ThermoCool-inspired mapping, the threshold vectors are:
 
@@ -164,13 +119,7 @@ Sn <- c(0.90, 0.80, 0.80)
 Fn <- rep(0.01, length(interim_look))
 ```
 
-These values reproduce the reported numerical boundaries, but not every
-protocol detail. The package uses strict upper-boundary comparisons, whereas
-the publications describe "at least" 0.99, 0.90, or 0.80. More importantly,
-the package's requested futility rule uses only $P_{n_{\max},\ell}<F_\ell$;
-ThermoCool AF required both predictive probabilities below 0.01. The package
-also evaluates `Qn` at each scheduled look without a separate 4.5-month/50%
-information gate.
+These values reproduce the reported numerical boundaries, but not every protocol detail. The package uses strict upper-boundary comparisons, whereas the publications describe "at least" 0.99, 0.90, or 0.80. More importantly, the package's requested futility rule uses only $P_{n_{\max},\ell}<F_\ell$; ThermoCool AF required both predictive probabilities below 0.01. The package also evaluates `Qn` at each scheduled look without a separate 4.5-month/50% information gate.
 
 ## Design settings and assumptions
 
@@ -278,16 +227,9 @@ knitr::kable(input_audit, format = "pipe")
 
 ## Mapping the longitudinal analysis model
 
-The completed endpoint is binary, but its status is learned over time. The
-trial predicted unknown nine-month outcomes with an arm-specific
-piecewise-exponential time-to-failure model. The three intervals were
-0--0.5 months, 0.5--2 months, and 2--9 months. After imputation, a patient's
-failure time was reduced to a binary chronic-failure indicator, and the
-completed-data analysis compared arm-specific success probabilities.
+The completed endpoint is binary, but its status is learned over time. The trial predicted unknown nine-month outcomes with an arm-specific piecewise-exponential time-to-failure model. The three intervals were 0--0.5 months, 0.5--2 months, and 2--9 months. After imputation, a patient's failure time was reduced to a binary chronic-failure indicator, and the completed-data analysis compared arm-specific success probabilities.
 
-`goldilocks` represents this structure with `method = "bayes-bin"` and
-`binary_imputation = "event-time"`. The package is parameterized on event
-probability, so the code models chronic **failure** rather than chronic success:
+`goldilocks` represents this structure with `method = "bayes-bin"` and `binary_imputation = "event-time"`. The package is parameterized on event probability, so the code models chronic **failure** rather than chronic success:
 
 $$
 p_{\text{failure}} = 1 - p_{\text{chronic success}}.
@@ -299,9 +241,7 @@ $$
 \Pr(p_{T,\text{failure}} - p_{C,\text{failure}} < 0 \mid \mathcal D) > 0.98,
 $$
 
-using `alternative = "less"` and `h0 = 0`. Independent uniform priors on the
-published chronic-success probabilities become the same independent
-`Beta(1, 1)` priors after complementing to failure probabilities.
+using `alternative = "less"` and `h0 = 0`. Independent uniform priors on the published chronic-success probabilities become the same independent `Beta(1, 1)` priors after complementing to failure probabilities.
 
 ```{r analysis-model}
 analysis_cutpoints_month <- c(0.5, 2)
@@ -314,30 +254,23 @@ prior_bin <- c(1, 1)
 prior_surv <- c(shape = 1, rate = 1)
 ```
 
-The fixed `prior_surv` above approximates the sponsor's analysis prior. It is
-separate from the true hazards used to generate virtual trials when studying
-the design's operating characteristics.
+The fixed `prior_surv` above approximates the sponsor's analysis prior. It is separate from the true hazards used to generate virtual trials when studying the design's operating characteristics.
 
 ## Published design-generating assumptions
 
-Berry et al. (2010, pp. 244--245) gives the default piecewise-exponential
-failure generator that was not enumerated in JAMA or the public FDA summaries.
-Its base monthly hazards are 0.65, 0.161, and 0.05. Over the three analysis
-intervals, these give nine-month chronic success of approximately 0.40:
+Berry et al. (2010, pp. 244--245) gives the default piecewise-exponential failure generator that was not enumerated in JAMA or the public FDA summaries. Its base monthly hazards are 0.65, 0.161, and 0.05. Over the three analysis intervals, these give nine-month chronic success of approximately 0.40:
 
 $$
 \exp\{-0.5(0.65)-1.5(0.161)-7(0.05)\} \approx 0.40.
 $$
 
-For a target chronic-success probability $p$, all three base hazards are
-multiplied by the same factor:
+For a target chronic-success probability $p$, all three base hazards are multiplied by the same factor:
 
 $$
 \theta_j(p) = \theta_j^*\frac{\log(p)}{\log(0.40)}.
 $$
 
-Thus, scenario probabilities change the overall failure level while preserving
-the shape of the failure-time distribution.
+Thus, scenario probabilities change the overall failure level while preserving the shape of the failure-time distribution.
 
 ```{r published-hazard-generator}
 base_chronic_success <- 0.40
@@ -368,11 +301,7 @@ published_scenarios <- data.frame(
 knitr::kable(published_scenarios, digits = 2)
 ```
 
-Tables 5.18 and 5.19 of Berry et al. report the three null cases and eight
-benefit cases shown above. There was therefore no single treatment-control
-event-rate assumption. For the runnable example, we select the published
-0.45-versus-0.20 chronic-success case, which the monograph discusses
-specifically:
+Tables 5.18 and 5.19 of Berry et al. report the three null cases and eight benefit cases shown above. There was therefore no single treatment-control event-rate assumption. For the runnable example, we select the published 0.45-versus-0.20 chronic-success case, which the monograph discusses specifically:
 
 ```{r worked-planning-scenario}
 worked_chronic_success <- c(treatment = 0.45, control = 0.20)
@@ -392,9 +321,7 @@ planning_hazards <- data.frame(
 knitr::kable(planning_hazards, digits = 3)
 ```
 
-The same source reports a default simulation accrual rate of two patients per
-month for the first two months, three per month for the next two months, and
-five per month from the fifth month onward (Berry et al., 2010, p. 245).
+The same source reports a default simulation accrual rate of two patients per month for the first two months, three per month for the next two months, and five per month from the fifth month onward (Berry et al., 2010, p. 245).
 
 ```{r accrual-model}
 enrollment_rate_per_month <- c(
@@ -411,20 +338,11 @@ data.frame(
 )
 ```
 
-These are reported defaults for simulations of the amended adaptive design.
-`goldilocks` maps the three rates to its piecewise Poisson arrival process; the
-monograph reports the rate schedule but does not specify enough operational
-detail to verify that its enrollment-time generator was identical.
-They should not be interpreted as the original 2004 fixed-design forecast: the
-adaptive proposal was developed after accrual had begun and 106 patients were
-already enrolled.
+These are reported defaults for simulations of the amended adaptive design. `goldilocks` maps the three rates to its piecewise Poisson arrival process; the monograph reports the rate schedule but does not specify enough operational detail to verify that its enrollment-time generator was identical. They should not be interpreted as the original 2004 fixed-design forecast: the adaptive proposal was developed after accrual had begun and 106 patients were already enrolled.
 
 ## Assumptions versus the reported trial history
 
-The [FDA Summary of Safety and Effectiveness Data, Table 8, p. 13](https://www.accessdata.fda.gov/cdrh_docs/pdf3/P030031S011B.pdf)
-reports June 2008 exposure and failure counts for the same three intervals.
-Dividing failures by exposure gives observed-data rates, not prospective
-design assumptions:
+The [FDA Summary of Safety and Effectiveness Data, Table 8, p. 13](https://www.accessdata.fda.gov/cdrh_docs/pdf3/P030031S011B.pdf) reports June 2008 exposure and failure counts for the same three intervals. Dividing failures by exposure gives observed-data rates, not prospective design assumptions:
 
 ```{r descriptive-hazards}
 fda_interval_data <- data.frame(
@@ -465,9 +383,7 @@ hazard_comparison <- data.frame(
 knitr::kable(hazard_comparison, digits = 3)
 ```
 
-Inserting the observed rates into a continuous piecewise-exponential
-distribution gives a stronger treatment contrast than the selected planning
-case. The JAMA Kaplan--Meier estimates were also more favorable to ablation:
+Inserting the observed rates into a continuous piecewise-exponential distribution gives a stronger treatment contrast than the selected planning case. The JAMA Kaplan--Meier estimates were also more favorable to ablation:
 
 ```{r reported-probability-comparison}
 interval_length_month <- diff(c(
@@ -491,21 +407,9 @@ chronic_success_comparison <- data.frame(
 knitr::kable(chronic_success_comparison, digits = 3)
 ```
 
-The FDA-rate probabilities are descriptive approximations. They need not equal
-the Kaplan--Meier estimates because they insert raw interval rates into a
-continuous distribution without the sponsor's posterior calculation, handling
-of time-zero failures, or analysis-population rules. The 0.66 and 0.64
-ablation estimates are also source- and cutoff-specific rather than
-interchangeable: JAMA reports 0.66, whereas the FDA SSED reports 0.64.
+The FDA-rate probabilities are descriptive approximations. They need not equal the Kaplan--Meier estimates because they insert raw interval rates into a continuous distribution without the sponsor's posterior calculation, handling of time-zero failures, or analysis-population rules. The 0.66 and 0.64 ablation estimates are also source- and cutoff-specific rather than interchangeable: JAMA reports 0.66, whereas the FDA SSED reports 0.64.
 
-The published accrual model also differs sharply from the early operational
-history reported in the
-[FDA sponsor briefing, internal p. 128](https://web.archive.org/web/20170222051859/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01-%20%20Sponsors%20Executive%20Summary.pdf).
-Under the package convention that the first participant enrolls at time zero,
-the default simulation model expects about 51 participants by month 12 and 111
-by month 24. The trial had only 11 and 53, respectively, before enrollment
-accelerated. It reached 160 at the September 2007 analysis and 167 when
-enrollment closed the following month:
+The published accrual model also differs sharply from the early operational history reported in the [FDA sponsor briefing, internal p. 128](https://web.archive.org/web/20170222051859/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01-%20%20Sponsors%20Executive%20Summary.pdf). Under the package convention that the first participant enrolls at time zero, the default simulation model expects about 51 participants by month 12 and 111 by month 24. The trial had only 11 and 53, respectively, before enrollment accelerated. It reached 160 at the September 2007 analysis and 167 when enrollment closed the following month:
 
 ```{r accrual-comparison}
 expected_enrollment <- function(month) {
@@ -537,8 +441,7 @@ accrual_comparison <- data.frame(
 knitr::kable(accrual_comparison, digits = 0)
 ```
 
-For an observed-history sensitivity analysis based on the reported year-end
-totals, the corresponding piecewise average rates are:
+For an observed-history sensitivity analysis based on the reported year-end totals, the corresponding piecewise average rates are:
 
 ```{r observed-accrual-sensitivity}
 observed_enrollment_rate_per_month <- c(
@@ -560,12 +463,7 @@ data.frame(
 )
 ```
 
-The analysis-month values are approximate calendar offsets from the first
-enrollment in October 2004. Relative to the published 2, 3, and 5 per-month
-default, the observed-history reconstruction is approximately 0.83, 3.50, and
-9.50 per month: much slower during the first two years and substantially faster
-late in the trial. The year-three rate uses the closing count of 167; 160 was
-the preceding decision-analysis count rather than the final enrollment total.
+The analysis-month values are approximate calendar offsets from the first enrollment in October 2004. Relative to the published 2, 3, and 5 per-month default, the observed-history reconstruction is approximately 0.83, 3.50, and 9.50 per month: much slower during the first two years and substantially faster late in the trial. The year-three rate uses the closing count of 167; 160 was the preceding decision-analysis count rather than the final enrollment total.
 
 ## One simulated trial
 
@@ -649,17 +547,11 @@ knitr::kable(
 )
 ```
 
-Here, PPSn is `ppp_stop_now`, PPSmax is `ppp_success_at_max`, and the three
-cut columns show the immediate-success, expected-success, and futility thresholds.
-Only looks actually reached appear in the trace. An immediate-success decision
-prevents all subsequent looks.
+Here, PPSn is `ppp_stop_now`, PPSmax is `ppp_success_at_max`, and the three cut columns show the immediate-success, expected-success, and futility thresholds. Only looks actually reached appear in the trace. An immediate-success decision prevents all subsequent looks.
 
 ## Small operating-characteristic demonstration
 
-For simulation, collect common inputs in a named list and vary only the
-data-generating hazards. The first scenario is the published 0.45-versus-0.20
-benefit case. The second assigns the 0.20-success control profile to both arms,
-which is one of the published null cases.
+For simulation, collect common inputs in a named list and vary only the data-generating hazards. The first scenario is the published 0.45-versus-0.20 benefit case. The second assigns the 0.20-success control profile to both arms, which is one of the published null cases.
 
 ```{r small-oc}
 thermocool_design <- list(
@@ -745,12 +637,7 @@ knitr::kable(
 )
 ```
 
-With only 50 trials and 40 imputations per look, these estimates have
-substantial Monte Carlo error. They illustrate the mutually exclusive stopping
-categories; they do not estimate the trial's reported operating
-characteristics. `summarise_sims()` uses `stop_success` for stopping accrual for
-expected success and reports immediate success separately as
-`stop_immediate_success`.
+With only 50 trials and 40 imputations per look, these estimates have substantial Monte Carlo error. They illustrate the mutually exclusive stopping categories; they do not estimate the trial's reported operating characteristics. `summarise_sims()` uses `stop_success` for stopping accrual for expected success and reports immediate success separately as `stop_immediate_success`.
 
 The no-effect scenario provides a useful view of all four decision regions:
 
@@ -762,10 +649,7 @@ plot_sim_stopping(thermocool_null)
 plot_sim_decisions(thermocool_null)
 ```
 
-In a decision plot, `Qn` adds a second horizontal boundary above `Sn`.
-Observations above `Qn` are immediate successes. Observations between `Sn` and
-`Qn` stop accrual for expected success. At or below `Sn`, `Fn` separates binding
-futility from continued accrual.
+In a decision plot, `Qn` adds a second horizontal boundary above `Sn`. Observations above `Qn` are immediate successes. Observations between `Sn` and `Qn` stop accrual for expected success. At or below `Sn`, `Fn` separates binding futility from continued accrual.
 
 ## Operating-characteristic evaluation
 
@@ -821,15 +705,7 @@ full_oc[, c(
 )]
 ```
 
-Useful additional scenarios include weaker treatment effects, different
-control event rates, slower and faster accrual, arm-specific missingness,
-alternative piecewise hazards, and violations of the predictive model. The
-three published null cases and eight benefit cases in `published_scenarios`
-provide a natural starting grid. The null design should still be evaluated over
-a suitable nuisance-parameter range rather than at a single equal-arm profile.
-Because a 0.99 boundary is estimated from imputations, the predictive draw
-count should also be chosen so that decisions near `Qn`, `Sn`, and `Fn` are
-sufficiently stable.
+Useful additional scenarios include weaker treatment effects, different control event rates, slower and faster accrual, arm-specific missingness, alternative piecewise hazards, and violations of the predictive model. The three published null cases and eight benefit cases in `published_scenarios` provide a natural starting grid. The null design should still be evaluated over a suitable nuisance-parameter range rather than at a single equal-arm profile. Because a 0.99 boundary is estimated from imputations, the predictive draw count should also be chosen so that decisions near `Qn`, `Sn`, and `Fn` are sufficiently stable.
 
 ## Interpretation
 
@@ -837,42 +713,14 @@ The example illustrates how the same predictive probability can stop accrual at 
 
 ## References
 
--   Berry SM, Carlin BP, Lee JJ, Müller P.
-    [*Bayesian Adaptive Methods for Clinical Trials*](https://doi.org/10.1201/EBK1439825488).
-    Boca Raton, FL: Chapman & Hall/CRC; 2010. Section 5.8, "Case study:
-    Ablation device to treat atrial fibrillation," pp. 241--246. This
-    designer-authored case study supplies the default failure-time generator,
-    its probability-scaling formula, the default accrual schedule, and the
-    published operating-characteristic scenario grid used in this vignette.
+-   Berry SM, Carlin BP, Lee JJ, Müller P. [*Bayesian Adaptive Methods for Clinical Trials*](https://doi.org/10.1201/EBK1439825488). Boca Raton, FL: Chapman & Hall/CRC; 2010. Section 5.8, "Case study: Ablation device to treat atrial fibrillation," pp. 241--246. This designer-authored case study supplies the default failure-time generator, its probability-scaling formula, the default accrual schedule, and the published operating-characteristic scenario grid used in this vignette.
 
--   Wilber DJ, Pappone C, Neuzil P, et al. [Comparison of antiarrhythmic drug
-    therapy and radiofrequency catheter ablation in patients with paroxysmal
-    atrial fibrillation: a randomized controlled trial](https://doi.org/10.1001/jama.2009.2029).
-    *JAMA*. 2010;303(4):333-340. doi:10.1001/jama.2009.2029.
-    The article reports the analysis boundaries and observed Kaplan--Meier
-    results, but not the numerical simulation generator or accrual schedule.
--   U.S. Food and Drug Administration. [Summary of Safety and Effectiveness
-    Data, PMA P030031/S011](https://www.accessdata.fda.gov/cdrh_docs/pdf3/P030031S011B.pdf).
-    Table 8, p. 13 reports the June 2008 interval exposure and failures used
-    above as observed-data comparisons, not planning assumptions.
--   U.S. Food and Drug Administration. [Circulatory System Devices Panel,
-    November 20, 2008 meeting materials](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfAdvisory/details.cfm?mtg=705).
-    This is the archive landing page for the FDA and sponsor summaries, slides,
-    panel questions, and transcript.
--   U.S. Food and Drug Administration.
-    [FDA Executive Summary, pp. 10--12](https://web.archive.org/web/20170222060225/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01%20%20FDA%20executive%20summary%20FINAL.pdf).
-    It documents the amendment, 106-patient non-stopping look, information
-    gate, stopping rules, and hierarchical longitudinal model.
--   Biosense Webster, Inc.
-    [Sponsor Executive Summary](https://web.archive.org/web/20170222051859/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01-%20%20Sponsors%20Executive%20Summary.pdf).
-    Internal pp. 24--25 and 128 report the simulation exercise and realized
-    enrollment history. The briefing says that 10,000 trials per scenario were
-    simulated, but its operating-characteristic table is redacted. Berry et al.
-    later reports 25,000 simulations specifically for its tabulated null cases.
--   U.S. Food and Drug Administration. [PMA supplement P030031/S011 approval
-    record](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011).
-    FDA issued the decision on February 6, 2009 for the expanded paroxysmal
-    atrial-fibrillation indication.
+-   Wilber DJ, Pappone C, Neuzil P, et al. [Comparison of antiarrhythmic drug therapy and radiofrequency catheter ablation in patients with paroxysmal atrial fibrillation: a randomized controlled trial](https://doi.org/10.1001/jama.2009.2029). *JAMA*. 2010;303(4):333-340. doi:10.1001/jama.2009.2029. The article reports the analysis boundaries and observed Kaplan--Meier results, but not the numerical simulation generator or accrual schedule.
+-   U.S. Food and Drug Administration. [Summary of Safety and Effectiveness Data, PMA P030031/S011](https://www.accessdata.fda.gov/cdrh_docs/pdf3/P030031S011B.pdf). Table 8, p. 13 reports the June 2008 interval exposure and failures used above as observed-data comparisons, not planning assumptions.
+-   U.S. Food and Drug Administration. [Circulatory System Devices Panel, November 20, 2008 meeting materials](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfAdvisory/details.cfm?mtg=705). This is the archive landing page for the FDA and sponsor summaries, slides, panel questions, and transcript.
+-   U.S. Food and Drug Administration. [FDA Executive Summary, pp. 10--12](https://web.archive.org/web/20170222060225/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01%20%20FDA%20executive%20summary%20FINAL.pdf). It documents the amendment, 106-patient non-stopping look, information gate, stopping rules, and hierarchical longitudinal model.
+-   Biosense Webster, Inc. [Sponsor Executive Summary](https://web.archive.org/web/20170222051859/https://www.fda.gov/ohrms/dockets/ac/08/briefing/2008-4393b1-01-%20%20Sponsors%20Executive%20Summary.pdf). Internal pp. 24--25 and 128 report the simulation exercise and realized enrollment history. The briefing says that 10,000 trials per scenario were simulated, but its operating-characteristic table is redacted. Berry et al. later reports 25,000 simulations specifically for its tabulated null cases.
+-   U.S. Food and Drug Administration. [PMA supplement P030031/S011 approval record](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P030031S011). FDA issued the decision on February 6, 2009 for the expanded paroxysmal atrial-fibrillation indication.
 
 ```{r save-vignette-results, include = FALSE}
 save_vignette_results(
