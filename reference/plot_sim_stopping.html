@@ -69,7 +69,12 @@ complete <code><a href="sim_trials.html">sim_trials()</a></code> result.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_sim_stopping</span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
-<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"marginal"</span>, <span class="st">"conditional"</span>, <span class="st">"cumulative"</span>, <span class="st">"flowchart"</span><span class="op">)</span></span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"marginal"</span>, <span class="st">"conditional"</span>, <span class="st">"cumulative"</span>, <span class="st">"flowchart"</span><span class="op">)</span>,</span>
+<span>  ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1.08</span><span class="op">)</span>,</span>
+<span>  ylab <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  legend_position <span class="op">=</span> <span class="st">"outside"</span>,</span>
+<span>  legend_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  yaxis_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,6 +99,26 @@ starts with all simulated trials and branches at each look into futility,
 continued enrollment, expected-success, and immediate-success nodes
 labelled with trial counts.</p></dd>
 
+
+<dt id="arg-ylim">ylim<a class="anchor" aria-label="anchor" href="#arg-ylim"></a></dt>
+<dd><p>Numeric vector of two increasing, finite y-axis limits. The default is <code>c(0, 1.08)</code>. Use <code>NULL</code> to fit the tallest bar with 8 percent headroom. Limits and tick positions are on the proportion scale, even when tick labels show percentages.</p></dd>
+
+
+<dt id="arg-ylab">ylab<a class="anchor" aria-label="anchor" href="#arg-ylab"></a></dt>
+<dd><p>Y-axis title. <code>NULL</code> retains the title for the selected <code>type</code>; use <code>""</code> to omit it.</p></dd>
+
+
+<dt id="arg-legend-position">legend_position<a class="anchor" aria-label="anchor" href="#arg-legend-position"></a></dt>
+<dd><p>Legend location: <code>"outside"</code> (the default) reserves space to the right; a position accepted by <code><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">graphics::legend()</a></code>, such as <code>"topright"</code> or <code>"topleft"</code>, places it inside the plot; <code>"none"</code> omits it. A numeric vector <code>c(x, y)</code> places the legend at plot coordinates. The x coordinates are bar positions, with centres at <code>0.7, 1.9, 3.1, ...</code>, rather than enrolled sample sizes; y coordinates are proportions. Inside or omitted legends do not reserve the large right margin.</p></dd>
+
+
+<dt id="arg-legend-args">legend_args<a class="anchor" aria-label="anchor" href="#arg-legend-args"></a></dt>
+<dd><p>Named list of arguments overriding <code><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">graphics::legend()</a></code> defaults, such as <code>cex</code>, <code>inset</code>, <code>ncol</code>, <code>bty</code>, and <code>bg</code>. Set the position through <code>legend_position</code>, rather than <code>x</code> or <code>y</code> in this list.</p></dd>
+
+
+<dt id="arg-yaxis-args">yaxis_args<a class="anchor" aria-label="anchor" href="#arg-yaxis-args"></a></dt>
+<dd><p>Named list of arguments passed to <code><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">graphics::axis()</a></code> for the y-axis, such as <code>at</code>, <code>labels</code>, <code>las</code>, and <code>cex.axis</code>. The axis remains on side 2. The default retains automatic ticks and labels; <code>list(labels = FALSE, tick = FALSE)</code> hides the axis.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -109,8 +134,28 @@ and flowchart views also include sample sizes recorded in <code>traces</code>, s
 reached looks at which no trial stopped still appear. The flowchart
 requires the <code>N_max</code> column and is rendered with <code><a href="https://rich-iannone.github.io/DiagrammeR/reference/grViz.html" class="external-link">DiagrammeR::grViz()</a></code>.</p>
 <p>Immediate-success categories, nodes, and labels are omitted when the stored design disables that rule at every look. An enabled rule remains visible even with zero observed stops. Without threshold metadata, existing immediate-success columns remain visible; observed immediate successes are never hidden. The input data and denominators are unchanged.</p>
+<p>Legend and y-axis arguments apply only to the three bar-chart types and are ignored for <code>type = "flowchart"</code>. When reducing <code>ylim</code>, leave room for bar labels and any inside legend. Changing axis labels to percentages does not change the plotted proportions.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sims</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  N_enrolled <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">150</span>, <span class="fl">200</span>, <span class="fl">250</span>, <span class="fl">300</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">19</span>, <span class="fl">25</span>, <span class="fl">24</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  stop_expected_success <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fl">68</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  stop_futility <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fl">98</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_sim_stopping</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">sims</span>,</span></span>
+<span class="r-in"><span>  legend_position <span class="op">=</span> <span class="st">"topright"</span>,</span></span>
+<span class="r-in"><span>  legend_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cex <span class="op">=</span> <span class="fl">0.8</span>, inset <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  ylab <span class="op">=</span> <span class="st">"Percentage of all simulated trials"</span>,</span></span>
+<span class="r-in"><span>  yaxis_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span>, <span class="fl">10</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_sim_stopping-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

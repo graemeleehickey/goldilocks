@@ -14,6 +14,11 @@ Both respect the interim calendar date.
 
 ### New features
 
+- [`plot_sim_stopping()`](https://graemeleehickey.github.io/goldilocks/reference/plot_sim_stopping.md)
+  now accepts inside or coordinate-based legend positions, legend
+  formatting options, y-axis limits and titles, and custom ticks and
+  labels. The existing outside legend and y-axis range remain the
+  defaults; `ylim = NULL` fits the tallest bar with headroom for labels.
 - Added `method = "km-wald"` for single-arm testing against a fixed
   event-risk performance goal `0 < h0 < 1`. The untransformed Wald test
   uses Kaplan-Meier event risk and Greenwood variance, with all three
