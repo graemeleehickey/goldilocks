@@ -41,6 +41,8 @@ Authors:
   ([ORCID](https://orcid.org/0000-0003-4078-9176)) (bayesDP code as a
   template)
 
+- Donald Musgrove ([ORCID](https://orcid.org/0000-0003-3506-6301))
+
 Other contributors:
 
 - Becton, Dickinson and Company (Original contributions through version
