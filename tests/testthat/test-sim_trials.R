@@ -343,6 +343,10 @@ test_that("sim_trials optionally retains traces without changing summaries", {
 
   expect_equal(traced$sims, compact$sims)
   expect_identical(compact$sims$trial, 1:2)
+  expect_identical(attr(compact$sims, "decision_design"),
+                   attr(compact, "decision_design"))
+  expect_identical(attr(traced$sims, "decision_design"),
+                   attr(traced, "decision_design"))
   expect_named(traced, c("sims", "traces", "failures", "call"))
   expect_s3_class(traced$traces, "data.frame")
   expect_true(all(

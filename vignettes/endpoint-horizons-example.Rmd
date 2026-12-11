@@ -522,11 +522,15 @@ This is an optional illustration and does not alter the main example. Changing `
 
 When evaluating one fixed schedule, `sim_horizon_trials()` calculates current-cohort success only at the scheduled endpoint, retains the required final-horizon futility prediction, and skips interim calculations after a terminal stop. The short run below reproduces the first three alternative-scenario trials from the complete-path calculation. It retains the same set of horizons, settings, and seed; only the number of requested trials is reduced.
 
-```{r direct-simulation}
+```{r direct-simulation, eval = getOption("goldilocks.rebuild_vignettes", FALSE)}
 direct_args <- alternative_args
 direct_args$N_trials <- 3
 direct <- do.call(sim_horizon_trials, c(direct_args, rule))
+```
 
+The three-trial result is saved alongside the complete-path results when this example is regenerated. The check below compares results calculated together under the same R and package versions; it does not require a new simulation on another system to reproduce a saved result exactly.
+
+```{r direct-simulation-results}
 reference <- results$alternative$sims[results$alternative$sims$trial <= 3, ]
 stopifnot(identical(direct$sims, reference))
 direct_table <- direct$sims[c(
@@ -589,6 +593,7 @@ See [Calibrating stopping rules from complete trial paths](calibrating-stopping-
 
 ```{r save-vignette-results, include = FALSE}
 save_vignette_results(
-  "results", "early_benefit_result", "early_benefit_failure_count", "earlier_results", "model_table", "path_description"
+  "results", "early_benefit_result", "early_benefit_failure_count", "earlier_results",
+  "model_table", "path_description", "direct"
 )
 ```
