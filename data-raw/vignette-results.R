@@ -5,7 +5,8 @@
 
 main <- function() {
   root <- normalizePath(".")
-  examples <- c("calibrating-stopping-rules", "endpoint-horizons-example", "remarqable")
+  examples <- c("calibrating-stopping-rules", "endpoint-horizons-example",
+                "inspire", "remarqable")
   requested <- commandArgs(trailingOnly = TRUE)
   if (length(requested)) {
     stopifnot(all(requested %in% examples))
