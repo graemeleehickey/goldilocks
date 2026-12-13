@@ -765,14 +765,16 @@ This affects at most one subject per interim look.</p>
     <h2 id="predictive-and-analysis-priors">Predictive and analysis priors<a class="anchor" aria-label="anchor" href="#predictive-and-analysis-priors"></a></h2>
 
 
-<p>For <code>method = "bayes-surv"</code>, <code>prior_surv_final</code> is used during interim
-calculations as well as at the actual final analysis. The two arguments
-specify different roles, not simply different calendar stages:</p><table class="table table"><tr><td>Calculation</td><td>Gamma prior used</td></tr><tr><td>At interim, generate outstanding outcomes for enrolled and future participants</td><td><code>prior_surv</code></td></tr><tr><td>At interim, test each hypothetical completed trial at the current or maximum sample size</td><td><code>prior_surv_final</code></td></tr><tr><td>At final analysis, impute missing outcomes if <code>imputed_final = TRUE</code> and <code>empty_interval != "prior"</code></td><td><code>prior_surv_final</code></td></tr><tr><td>Analyze the actual final trial data</td><td><code>prior_surv_final</code></td></tr></table><p>Within one interim predictive replicate, first update <code>prior_surv</code> with the
-observed events and exposure, draw hazards, and generate outstanding
+<p>For <code>method = "bayes-surv"</code>, the choice of Gamma prior depends on the
+calculation. Both priors are used at interim.</p><table class="table table"><tr><td>Stage</td><td>Calculation</td><td>Gamma prior</td></tr><tr><td>Interim</td><td>Predict outstanding and future outcomes</td><td><code>prior_surv</code></td></tr><tr><td>Interim</td><td>Test each hypothetical completed trial</td><td><code>prior_surv_final</code></td></tr><tr><td>Final</td><td>Impute missing outcomes, if required</td><td><code>prior_surv_final</code></td></tr><tr><td>Final</td><td>Analyze the trial data</td><td><code>prior_surv_final</code></td></tr></table><p>In each predictive replicate at the current or maximum sample size,
+update <code>prior_surv</code> with the observed events and exposure, draw hazards,
+and generate outstanding
 outcomes. Then start a fresh analysis posterior using <code>prior_surv_final</code>
 and the completed dataset's events and exposure. Compare its posterior
 probability of the alternative with <code>prob_ha</code>. The proportion of replicates
 that pass is the predictive probability used by <code>Qn</code>, <code>Sn</code>, and <code>Fn</code>.</p>
+<p>At final analysis, missing outcomes are imputed only when
+<code>imputed_final = TRUE</code> and <code>empty_interval != "prior"</code>.</p>
 <p>To incorporate external evidence in prediction while using a weak analysis
 prior, explicitly supply an informative <code>prior_surv</code> and the chosen weak
 <code>prior_surv_final</code>. Omitting <code>prior_surv_final</code> uses <code>prior_surv</code> for

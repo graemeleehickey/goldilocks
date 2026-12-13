@@ -533,25 +533,27 @@ pre-existing R random-number state is restored afterward. With
 
 ## Predictive and analysis priors
 
-For `method = "bayes-surv"`, `prior_surv_final` is used during interim
-calculations as well as at the actual final analysis. The two arguments
-specify different roles, not simply different calendar stages:
+For `method = "bayes-surv"`, the choice of Gamma prior depends on the
+calculation. Both priors are used at interim.
 
-|  |  |
-|----|----|
-| Calculation | Gamma prior used |
-| At interim, generate outstanding outcomes for enrolled and future participants | `prior_surv` |
-| At interim, test each hypothetical completed trial at the current or maximum sample size | `prior_surv_final` |
-| At final analysis, impute missing outcomes if `imputed_final = TRUE` and `empty_interval != "prior"` | `prior_surv_final` |
-| Analyze the actual final trial data | `prior_surv_final` |
+|         |                                         |                    |
+|---------|-----------------------------------------|--------------------|
+| Stage   | Calculation                             | Gamma prior        |
+| Interim | Predict outstanding and future outcomes | `prior_surv`       |
+| Interim | Test each hypothetical completed trial  | `prior_surv_final` |
+| Final   | Impute missing outcomes, if required    | `prior_surv_final` |
+| Final   | Analyze the trial data                  | `prior_surv_final` |
 
-Within one interim predictive replicate, first update `prior_surv` with
-the observed events and exposure, draw hazards, and generate outstanding
-outcomes. Then start a fresh analysis posterior using `prior_surv_final`
-and the completed dataset's events and exposure. Compare its posterior
-probability of the alternative with `prob_ha`. The proportion of
-replicates that pass is the predictive probability used by `Qn`, `Sn`,
-and `Fn`.
+In each predictive replicate at the current or maximum sample size,
+update `prior_surv` with the observed events and exposure, draw hazards,
+and generate outstanding outcomes. Then start a fresh analysis posterior
+using `prior_surv_final` and the completed dataset's events and
+exposure. Compare its posterior probability of the alternative with
+`prob_ha`. The proportion of replicates that pass is the predictive
+probability used by `Qn`, `Sn`, and `Fn`.
+
+At final analysis, missing outcomes are imputed only when
+`imputed_final = TRUE` and `empty_interval != "prior"`.
 
 To incorporate external evidence in prediction while using a weak
 analysis prior, explicitly supply an informative `prior_surv` and the
