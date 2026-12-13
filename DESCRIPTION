@@ -48,19 +48,19 @@ Depends:
     R (>= 4.1.0),
     survival
 Imports:
-    dplyr,
+    dplyr (>= 1.0.0),
     parallel,
     pbmcapply,
     PWEALL,
     Rcpp,
     rlang,
     stats
-Suggests: 
+Suggests:
     bench,
     survRM2,
     covr,
     DiagrammeR,
-    testthat (>= 3.0.0),
+    testthat (>= 3.2.0),
     knitr,
     rmarkdown
 LinkingTo:
