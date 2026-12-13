@@ -251,7 +251,7 @@ We simulate one trial with 55% efficacy in both arms. Setting
 
 ``` r
 
-set.seed(1824396, kind = "Mersenne-Twister")
+set.seed(1824396)
 trial <- do.call(sim_trial, c(design, list(
   hazard_treatment = hazard, hazard_control = hazard,
   lambda = 5, Sn = Sn, return_trace = TRUE
@@ -300,9 +300,10 @@ scenarios <- data.frame(
 N_trials <- 1000
 ```
 
-The package includes the saved simulation results. To regenerate them,
-run `Rscript data-raw/vignette-results.R remarqable` from the repository
-root. The number of cores can be reduced without changing the simulated
+To reproduce the simulations in R, run the code in order, starting with
+[`library(goldilocks)`](https://graemeleehickey.github.io/goldilocks/).
+The code below stores the results for each scenario in `oc`. You can set
+`ncores <- 1L` to use a single core without changing the simulated
 trials.
 
 ``` r
@@ -321,8 +322,12 @@ for (i in seq_len(nrow(scenarios))) {
 }
 oc <- summarise_sims(simulations)
 oc <- oc[match(seq_len(nrow(scenarios)), oc$scenario), ]
-oc$enrollment_week <- vapply(simulations, function(x) mean(x$sims$accrual_stop_time), numeric(1))
-oc$decision_week <- vapply(simulations, function(x) mean(x$sims$decision_time), numeric(1))
+oc$enrollment_week <- vapply(
+  simulations, function(x) mean(x$sims$accrual_stop_time), numeric(1)
+)
+oc$decision_week <- vapply(
+  simulations, function(x) mean(x$sims$decision_time), numeric(1)
+)
 ```
 
 ### Main analysis

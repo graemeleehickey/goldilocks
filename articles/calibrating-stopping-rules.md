@@ -32,14 +32,11 @@ to retain multiple endpoint horizons and
 [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)
 to compare candidate schedules.
 
-The larger simulation results in this vignette are saved with the
-package. Ordinary builds redraw the tables and figures from those
-results. To regenerate the simulations with the displayed settings and
-seeds, run
-`Rscript data-raw/vignette-results.R calibrating-stopping-rules` from
-the source repository. Regenerate after changing simulation assumptions
-or the relevant statistical calculations; presentation changes can reuse
-the saved results.
+To reproduce the simulations in R, run the code in order, starting with
+[`library(goldilocks)`](https://graemeleehickey.github.io/goldilocks/).
+Once you have simulated the trial paths, you can compare other stopping
+rules by changing the thresholds in `grid` and rerunning the code from
+that point.
 
 ## What is saved
 
@@ -126,6 +123,7 @@ paths <- list(
   null = do.call(sim_trial_paths, null_args),
   alternative = do.call(sim_trial_paths, alternative_args)
 )
+path_failure_count <- nrow(paths$alternative$failures)
 ```
 
     #> Goldilocks trial paths

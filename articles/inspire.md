@@ -213,16 +213,14 @@ oc <- summarise_sims(simulations)
 ```
 
 Table 2 gives the estimated one-sided type I error at p_E=0.50 and power
-at the higher rates. The 95% Monte Carlo intervals from
-[`summarise_sims()`](https://graemeleehickey.github.io/goldilocks/reference/summarise_sims.md)
-quantify uncertainty due to the finite number of trials.
+at the higher rates.
 
-| True effectiveness | Rejection probability (95% MC interval) | Mean N (95% MC interval) | Futility stop |
-|---:|---:|---:|---:|
-| 50% | 0.0213 (0.0186, 0.0243) | 289.4 (288.3, 290.6) | 0.3188 |
-| 60% | 0.9159 (0.9103, 0.9212) | 274.5 (273.3, 275.8) | 0.0080 |
-| 65% | 0.9970 (0.9957, 0.9979) | 235.9 (234.8, 237.1) | 0.0010 |
-| 70% | 1.0000 (0.9996, 1.0000) | 207.3 (206.5, 208.2) | 0.0000 |
+| True effectiveness | Rejection probability | Mean N | Futility stop |
+|-------------------:|----------------------:|-------:|--------------:|
+|                50% |                0.0213 |  289.4 |        0.3188 |
+|                60% |                0.9159 |  274.5 |        0.0080 |
+|                65% |                0.9970 |  235.9 |        0.0010 |
+|                70% |                1.0000 |  207.3 |        0.0000 |
 
 **Table 2.** Operating characteristics of the effectiveness-only design.
 {.table}

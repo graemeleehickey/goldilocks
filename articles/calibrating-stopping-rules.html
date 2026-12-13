@@ -94,14 +94,10 @@ an endpoint from 12 to 18 months</a>. That workflow uses
 <code><a href="../reference/sim_horizon_paths.html">sim_horizon_paths()</a></code> to retain multiple endpoint horizons
 and <code><a href="../reference/apply_horizon_rules.html">apply_horizon_rules()</a></code> to compare candidate
 schedules.</p>
-<p>The larger simulation results in this vignette are saved with the
-package. Ordinary builds redraw the tables and figures from those
-results. To regenerate the simulations with the displayed settings and
-seeds, run
-<code>Rscript data-raw/vignette-results.R calibrating-stopping-rules</code>
-from the source repository. Regenerate after changing simulation
-assumptions or the relevant statistical calculations; presentation
-changes can reuse the saved results.</p>
+<p>To reproduce the simulations in R, run the code in order, starting
+with <code><a href="https://graemeleehickey.github.io/goldilocks/">library(goldilocks)</a></code>. Once you have simulated the trial
+paths, you can compare other stopping rules by changing the thresholds
+in <code>grid</code> and rerunning the code from that point.</p>
 <div class="section level2">
 <h2 id="what-is-saved">What is saved<a class="anchor" aria-label="anchor" href="#what-is-saved"></a>
 </h2>
@@ -178,7 +174,8 @@ needed to assess type I error precisely.</p>
 <code class="sourceCode R"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trial_paths</span>, <span class="va">null_args</span><span class="op">)</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trial_paths</span>, <span class="va">alternative_args</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span><span class="va">path_failure_count</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">alternative</span><span class="op">$</span><span class="va">failures</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; Goldilocks trial paths</span></span>
 <span><span class="co">#&gt; 1000 trials; 3 interim looks; maximum N = 100 </span></span>
 <span><span class="co">#&gt; Failed calculations: 0 </span></span>

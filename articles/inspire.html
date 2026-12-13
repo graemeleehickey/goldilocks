@@ -330,48 +330,40 @@ each scenario in <code>oc</code>.</p>
 <span>  <span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="va">simulations</span><span class="op">)</span></span></code></pre></div>
-<p>Table 2 gives the estimated one-sided type I error at <span class="math inline">p_E=0.50</span> and power at the higher rates. The
-95% Monte Carlo intervals from <code><a href="../reference/summarise_sims.html">summarise_sims()</a></code> quantify
-uncertainty due to the finite number of trials.</p>
+<p>Table 2 gives the estimated one-sided type I error at <span class="math inline">p_E=0.50</span> and power at the higher rates.</p>
 <table class="table">
 <caption>
 <strong>Table 2.</strong> Operating characteristics of the
 effectiveness-only design.</caption>
-<colgroup>
-<col width="19%">
-<col width="40%">
-<col width="25%">
-<col width="14%">
-</colgroup>
 <thead><tr class="header">
 <th align="right">True effectiveness</th>
-<th align="right">Rejection probability (95% MC interval)</th>
-<th align="right">Mean N (95% MC interval)</th>
+<th align="right">Rejection probability</th>
+<th align="right">Mean N</th>
 <th align="right">Futility stop</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="right">50%</td>
-<td align="right">0.0213 (0.0186, 0.0243)</td>
-<td align="right">289.4 (288.3, 290.6)</td>
+<td align="right">0.0213</td>
+<td align="right">289.4</td>
 <td align="right">0.3188</td>
 </tr>
 <tr class="even">
 <td align="right">60%</td>
-<td align="right">0.9159 (0.9103, 0.9212)</td>
-<td align="right">274.5 (273.3, 275.8)</td>
+<td align="right">0.9159</td>
+<td align="right">274.5</td>
 <td align="right">0.0080</td>
 </tr>
 <tr class="odd">
 <td align="right">65%</td>
-<td align="right">0.9970 (0.9957, 0.9979)</td>
-<td align="right">235.9 (234.8, 237.1)</td>
+<td align="right">0.9970</td>
+<td align="right">235.9</td>
 <td align="right">0.0010</td>
 </tr>
 <tr class="even">
 <td align="right">70%</td>
-<td align="right">1.0000 (0.9996, 1.0000)</td>
-<td align="right">207.3 (206.5, 208.2)</td>
+<td align="right">1.0000</td>
+<td align="right">207.3</td>
 <td align="right">0.0000</td>
 </tr>
 </tbody>

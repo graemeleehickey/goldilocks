@@ -27,14 +27,10 @@ sequence with generic flow charts. The settings below illustrate the
 workflow; they have not been selected to satisfy a type I error or power
 requirement.
 
-The larger simulation results in this vignette are saved with the
-package. Ordinary builds redraw the tables and figures from those
-results. To regenerate the simulations with the displayed settings and
-seeds, run
-`Rscript data-raw/vignette-results.R endpoint-horizons-example` from the
-source repository. Regenerate after changing simulation assumptions or
-the relevant statistical calculations; presentation changes can reuse
-the saved results.
+To reproduce the simulations in R, run the code in order, starting with
+[`library(goldilocks)`](https://graemeleehickey.github.io/goldilocks/).
+The example uses the same simulated trials to compare switching to the
+18-month endpoint at 300 or 400 participants.
 
 ## Specify the endpoint schedule
 

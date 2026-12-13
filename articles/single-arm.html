@@ -405,11 +405,12 @@ scenario must reflect the hypotheses being evaluated.</p>
 stopping rule under the null and relevant alternatives, including
 censoring and predictive-model sensitivity. A nominal final-test
 threshold alone does not control the adaptive design’s type I error. The
-repository’s <code>benchmarks/km-wald.R</code> script records
-reproducible fixed-sample and adaptive assessments, Monte Carlo
-intervals, and calculation failures. If selecting <code>prob_ha</code>
-for a 2.5% target, select using the estimated type I error below 2.5%,
-report its Monte Carlo interval, and assess the selected design with
+<a href="https://github.com/graemeleehickey/goldilocks/blob/main/benchmarks/km-wald.R" class="external-link">R
+code for the Kaplan–Meier Wald test simulations</a> shows how to assess
+fixed-sample and adaptive designs, calculate Monte Carlo intervals, and
+record calculation failures. If selecting <code>prob_ha</code> for a
+2.5% target, select using the estimated type I error below 2.5%, report
+its Monte Carlo interval, and assess the selected design with
 independent simulations; the interval’s upper limit need not be below
 2.5%.</p>
 </div>
