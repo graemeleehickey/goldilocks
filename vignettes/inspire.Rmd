@@ -216,17 +216,16 @@ stopifnot(
 save_vignette_results("oc", "null_stops")
 ```
 
-Table 2 gives the estimated one-sided type I error at $p_E=0.50$ and power at the higher rates. The 95% Monte Carlo intervals from `summarise_sims()` quantify uncertainty due to the finite number of trials.
+Table 2 gives the estimated one-sided type I error at $p_E=0.50$ and power at the higher rates.
 
 ```{r results-table, echo = FALSE}
 knitr::kable(data.frame(
   effectiveness = sprintf("%.0f%%", 100 * scenarios$effectiveness),
-  rejection = sprintf("%.4f (%.4f, %.4f)", oc$power, oc$power_mc_lower, oc$power_mc_upper),
-  enrollment = sprintf("%.1f (%.1f, %.1f)", oc$mean_N, oc$mean_N_mc_lower, oc$mean_N_mc_upper),
+  rejection = sprintf("%.4f", oc$power),
+  enrollment = sprintf("%.1f", oc$mean_N),
   futility = sprintf("%.4f", oc$stop_futility)
 ), align = rep("r", 4),
-   col.names = c("True effectiveness", "Rejection probability (95% MC interval)",
-                 "Mean N (95% MC interval)", "Futility stop"),
+   col.names = c("True effectiveness", "Rejection probability", "Mean N", "Futility stop"),
    caption = "**Table 2.** Operating characteristics of the effectiveness-only design.")
 ```
 
