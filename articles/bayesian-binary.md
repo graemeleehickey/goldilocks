@@ -304,10 +304,10 @@ absence of a warning does not establish accuracy.
 For example, zero events among 10,000 participants in each arm, with
 uniform Beta(1, 1) priors, give identical Beta(1, 10001) posteriors. The
 current two-arm quadrature calculation can return a probability near
-zero for the `"less"` alternative, triggering the symmetry warning.
-**The warning does not correct the probability or change a stopping
-decision.** Flagged calculations are not treated as failed trials or
-excluded from operating-characteristic summaries.
+zero for the `"less"` alternative, triggering the symmetry warning. The
+warning does not correct the probability or change a stopping decision.
+Flagged calculations are not treated as failed trials or excluded from
+operating-characteristic summaries.
 
 ## Operating characteristics
 

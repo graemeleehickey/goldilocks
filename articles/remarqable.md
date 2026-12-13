@@ -1,355 +1,398 @@
 # reMARQable
 
+## Clinical question
+
+reMARQable was a randomized, multicenter trial of catheter ablation in
+patients with symptomatic paroxysmal atrial fibrillation who had
+recurrent symptoms despite drug therapy or could not tolerate it. The
+trial compared two systems for electrically isolating the pulmonary
+veins. Patients were randomized 1:1 to ablation with the nMARQ system or
+a THERMOCOOL catheter.
+
+Trial success required noninferiority of nMARQ to THERMOCOOL for both
+efficacy and safety. For efficacy, the investigators assessed freedom
+from electrocardiographically documented, symptomatic atrial
+fibrillation, atrial tachycardia, or atrial flutter from 3 to 12 months
+after ablation. Recurrences during the first 3 months (the blanking
+period) did not count. Procedural failure, certain repeat ablations, and
+changes in antiarrhythmic therapy could also constitute failure. The
+primary safety endpoint captured prespecified adverse events within 7
+days, with longer surveillance for pulmonary vein stenosis and
+atrioesophageal fistula.
+
+The trial used a Goldilocks design to select the sample size. At the
+first planned interim analysis, many of the 250 patients would still be
+in follow-up. How likely was the trial to meet both endpoints with those
+patients alone? How likely was success if enrollment continued to 500?
+
+We use the publicly available clinical investigation plan (CIP) \[1\]
+and statistical analysis plan (SAP) \[2\] to reconstruct the planned
+design. The SAP also describes changes made when the trial ended
+prematurely, including cancellation of the 300-patient analysis. The
+simulations below retain the planned enrollment schedule.
+
+[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
+analyzes one endpoint at a time. We therefore apply the enrollment rules
+to efficacy alone. The CIP also allowed an early claim of success if the
+predicted probability of meeting both endpoints exceeded 0.99 at a
+separate analysis 16 weeks after enrollment closed. The package
+schedules interim analyses by enrollment count, so we omit that
+analysis. In this example, a trial can establish noninferiority only at
+the final analysis.
+
 ``` r
 
 library(goldilocks)
-source(system.file("examples", "remarqable.R", package = "goldilocks"))
-design <- remarqable_design()
 ```
 
-This vignette develops an **efficacy-only, reMARQable-inspired design**.
-It illustrates how predictive imputation can support two distinct
-decisions: stopping enrollment when the existing cohort is sufficient,
-and declaring success at a later review while some outcomes remain
-pending. The assumptions and departures from the planned trial are
-described below.
+## Efficacy analysis
 
-reMARQable compared nMARQ with THERMOCOOL catheter ablation in patients
-with drug-refractory symptomatic paroxysmal atrial fibrillation. The
-planned design required noninferiority on both efficacy and safety
-\[1\]. Here, every predictive decision and success criterion concerns
-efficacy alone. The later closeout SAP superseded the planned analyses
-following study termination \[2\]; the example does not reproduce that
-closeout analysis or the observed trial results.
+We analyze the randomized patients as assigned and exclude the
+nonrandomized roll-in cohort. Let s_T and s_C be the probabilities of
+remaining free of efficacy failure in the nMARQ and THERMOCOOL arms,
+respectively. The noninferiority margin allows a reduction of less than
+15 percentage points in s_T relative to s_C. Because `goldilocks` models
+failure, we set p_a=1-s_a for arm a\in\\T,C\\ and test
 
-## Analysis and time scales
+H_0: p_T-p_C\ge 0.15 \qquad \text{versus} \qquad H_1: p_T-p_C\<0.15.
 
-Let s_T and s_C denote the probabilities of efficacy success in the
-treatment and control arms. On the failure scale used by `goldilocks`,
-p_a=1-s_a, so the efficacy noninferiority hypothesis is
+With independent \operatorname{Beta}(1,1) priors and y_a failures among
+n_a patients in arm a, the posterior distribution of the failure
+probability is
 
-\begin{aligned} H_0 &: p_T-p_C\ge 0.15, \\ H_1 &: p_T-p_C\<0.15.
-\end{aligned}
+p_a\mid y_a,n_a\sim\operatorname{Beta}(1+y_a,1+n_a-y_a).
 
-For complete outcomes, independent uniform priors give
-
-p_a\mid y_a,n_a\sim\operatorname{Beta}(1+y_a,1+n_a-y_a),
-
-where y_a is the number of failures. The example declares completed-data
-success when
+Given the complete data D, we conclude that nMARQ is noninferior for
+efficacy if
 
 q(D)=\Pr(p_T-p_C\<0.15\mid D)\>0.980.
 
-The margin, Beta priors, and posterior threshold come from protocol
-Section 11.5.2 \[1\]. Its prose and displayed inequality differ on
-equality at 0.980; this example consistently uses the package’s strict
-comparison. Numerical integration evaluates q, avoiding a second layer
-of posterior Monte Carlo sampling.
+We use `method = "bayes-bin"` with `bin_method = "quadrature"` to
+calculate this probability by numerical integration.
 
-``` r
+## Predicting pending outcomes
 
-analysis_settings <- list(
-  method = "bayes-bin", alternative = "less", h0 = 0.15,
-  prior_bin = c(1, 1), bin_method = "quadrature", prob_ha = 0.980
-)
-analysis_settings
-#> $method
-#> [1] "bayes-bin"
-#> 
-#> $alternative
-#> [1] "less"
-#> 
-#> $h0
-#> [1] 0.15
-#> 
-#> $prior_bin
-#> [1] 1 1
-#> 
-#> $bin_method
-#> [1] "quadrature"
-#> 
-#> $prob_ha
-#> [1] 0.98
-```
-
-All times below are in **weeks**. The example assumes enrollment,
-randomization, and ablation coincide. A 13-week blanking period is
-followed by 39 weeks of efficacy observation, giving 52 weeks from
-enrollment to complete follow-up. This explicitly resolves inconsistent
-protocol wording: Section 11.5.4 describes weeks 13-52, whereas Section
-11.6.3 refers to a 12-week blanking period followed by 39 weeks \[1\].
-No efficacy event or exposure is modeled during blanking. Acute
-failures, repeat-procedure rules, medication changes, and other clinical
-endpoint components are not generated separately.
-
-At calendar time c, patient i enrolled at e_i contributes at most
+We assume that enrollment, randomization, and ablation coincide. We
+represent the first year as 13 weeks of blanking followed by 39 weeks of
+efficacy follow-up. At calendar time c, a patient enrolled at time e_i
+has up to
 
 u_i(c)=\min\\39,\max(0,c-e_i-13)\\
 
-weeks of efficacy follow-up. An observed failure truncates that
-exposure. Patients still in blanking contribute zero exposure and
-receive a full predictive outcome when the cohort is completed. They are
-nevertheless counted toward the enrollment milestone.
+weeks of efficacy follow-up. An observed failure ends the patient’s time
+at risk. For example, a patient enrolled 18 weeks ago who remains
+event-free contributes 5 weeks of efficacy follow-up. A patient enrolled
+10 weeks ago counts toward enrollment but has yet to enter the efficacy
+observation period.
 
-## Predictive model
-
-The efficacy model has three intervals after blanking: (0,2\], (2,8\],
-and (8,39\]. The same independent Gamma priors are used in each arm \[1,
-Section 11.5.4\]. The second Gamma parameter is interpreted as a
-**rate**, measured in patient-weeks, consistent with updating by event
-counts and exposure.
-
-| Interval after blanking | Shape |   Rate |
-|:------------------------|------:|-------:|
-| 0-2 weeks               |   5.2 |  32.16 |
-| 2-8 weeks               |   0.6 |  83.36 |
-| 8-39 weeks              |   1.4 | 330.48 |
-
-Table 1. Predictive Gamma priors, after the protocol’s fivefold
-discount. {.table}
-
-With d\_{aj} observed failures and E\_{aj} patient-weeks in arm a and
-interval j, the update is
-
-\lambda\_{aj}\mid D\sim
-\operatorname{Gamma}(\alpha_j+d\_{aj},\beta_j+E\_{aj}).
-
-For each predictive draw, one hazard vector is sampled per arm and
-shared by that arm’s patients. Pending binary outcomes are then sampled
-conditional on observed event-free exposure; future patients start at
-zero exposure. Each completed dataset is assessed using the
-Beta-binomial criterion above. The predictive probability is the
-**proportion of completed datasets that pass**, rather than their
-average posterior probability.
-
-## Enrollment and success decisions
-
-The maximum cohort is 500, with enrollment looks at 250, 300, 350, 400,
-and 450 \[1, Section 11.6\]. At each look, PP_n predicts completed-data
-efficacy success in the current cohort and PP\_{500} predicts it after
-full enrollment.
-
-| Enrolled | Stop enrollment if PPn \> | Otherwise stop for futility if PP500 \< |
-|---------:|--------------------------:|----------------------------------------:|
-|      250 |                      0.95 |                                    0.05 |
-|      300 |                      0.95 |                                    0.05 |
-|      350 |                      0.90 |                                    0.05 |
-|      400 |                      0.90 |                                    0.05 |
-|      450 |                      0.90 |                                    0.05 |
-
-Table 2. Efficacy-only enrollment rules; the n = 300 boundary is an
-explicit assumption. {.table}
-
-The protocol table assigns both 0.95 and 0.90 to the 300-patient look.
-The main example selects **0.95 at n=300**; a sensitivity analysis
-selects 0.90. Figure 1 uses S_n from Table 2. Expected success takes
-priority over futility, and equality crosses no decision boundary.
-
-Figure 1. Decision flow for the main efficacy-only reMARQable example.
-Dashed arrows indicate continued follow-up after a decision, without
-reconsidering that decision.
-
-The delayed review uses the planned 16-week delay and 0.99 threshold
-\[1\], applied here to efficacy alone. `Qn = 0.99` is used only at that
-review, which
-[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-does not insert automatically. An unsuccessful review does not restart
-enrollment. Futility is binding by assumption; an early claim remains a
-success even if the final posterior criterion is not met. Follow-up
-continues in either case.
-
-## Assumptions used to generate trials
-
-The protocol’s simulation Appendix A is absent from the public PDF
-\[1\]. The following inputs therefore define this example independently.
-In particular, predictive priors do not uniquely specify the true
-hazards used to generate trials.
-
-| Component | Example assumption |
-|:---|:---|
-| Analysis population | Start directly with the randomized efficacy analysis population; no roll-ins or exclusions. |
-| Randomization | 1:1 allocation in blocks of two; no balancing by site or sex. |
-| Enrollment | First patient at week zero; subsequent arrivals follow a Poisson process at 5 patients/week. |
-| Control efficacy | 55% at the endpoint; the equal-efficacy scenario uses 55% in both arms. |
-| Event-time pattern | Piecewise hazards proportional to the predictive prior means, rescaled to the chosen endpoint efficacy. |
-| Dropout | None. All retained patients have complete outcomes at final follow-up. |
-| Clinical time | 13 weeks of blanking plus 39 weeks of modeled efficacy observation. |
-| Early-review eligibility | Review expected-success and maximum-size cohorts; exclude binding-futility cohorts. |
-| Operational timing | Immediate enrollment decisions, no enrollment overrun, and no data-cleaning delay. |
-
-Table 3. Explicit assumptions and simplifications for this example.
-{.table}
-
-The 55% efficacy scenario is reported in the protocol \[1, Section
-11.3.1\]. Using it here does not transfer the original joint-endpoint
-power or error calibration. For a chosen efficacy probability s, the
-generating hazards are
-
-\begin{aligned} \lambda_j(s)&=r_j\frac{-\log s}{\sum_k r_k\Delta_k}, \\
-r_j&=\frac{\alpha_j}{\beta_j}, \\
-(\Delta_1,\Delta_2,\Delta_3)&=(2,6,31). \end{aligned}
-
-This guarantees survival s through the 39-week efficacy period. The
-relative pattern is an assumption informed by the prior means, not a
-recovered sponsor generator. A sensitivity analysis uses constant true
-hazards while retaining the original predictive priors and cutpoints.
+The CIP specifies a piecewise exponential model with three intervals
+after blanking. We assign independent Gamma priors to the weekly hazards
+in each arm and interval. The shape and rate parameters in Table 1 give
+the historical THERMOCOOL data one-fifth of their original weight.
 
 ``` r
 
-hazard <- remarqable_hazard(0.55)
+shape <- c(26, 3, 7) / 5
+rate <- c(160.8, 416.8, 1652.4) / 5
+```
+
+| Interval j | Weeks after blanking | Shape \alpha_j | Rate \beta_j |
+|-----------:|:---------------------|---------------:|-------------:|
+|          1 | (0, 2\]              |            5.2 |        32.16 |
+|          2 | (2, 8\]              |            0.6 |        83.36 |
+|          3 | (8, 39\]             |            1.4 |       330.48 |
+
+**Table 1.** Gamma priors for the failure hazards in each arm. {.table}
+
+In arm a and interval j, let d\_{aj} denote the number of observed
+failures and E\_{aj} the exposure in patient-weeks. Given interim data
+D_n from n patients, the posterior distribution of the weekly hazard is
+
+\lambda\_{aj}\mid D_n\sim \operatorname{Gamma}(\alpha_j+d\_{aj},\\
+\beta_j+E\_{aj}).
+
+`goldilocks` measures time from enrollment, so the cutpoints are at
+weeks 13, 15, and 21. We generate no failures during blanking. For
+prediction, the package requires positive Gamma parameters in every
+interval. We approximate a zero hazard in the first column of `prior`
+using a shape of 1 and a rate of 10^{12}. The resulting prior predictive
+probability of failure during blanking is approximately
+1.3\times10^{-11}.
+
+``` r
+
+prior <- cbind(c(1, 1e12), rbind(shape, rate))
+cutpoints <- c(13, 15, 21)
+```
+
+For each imputation, the package draws one set of hazards per arm and
+predicts each pending outcome conditional on the patient’s event-free
+follow-up. For patients yet to enroll, it predicts the entire outcome.
+The predictive probability of success is the proportion of completed
+trials in which q(D)\>0.980.
+
+## When to stop enrollment
+
+At each interim analysis, \mathrm{PP}\_n is the predictive probability
+of establishing noninferiority if enrollment stops with the current n
+patients. \mathrm{PP}\_{500} is the corresponding probability if
+enrollment continues to 500 patients.
+
+Table 2 gives the thresholds for expected success (S_n) and futility
+(F_n). We apply them in the order shown in Figure 1.
+
+1.  If \mathrm{PP}\_n\>S_n, stop enrollment for expected success and
+    complete follow-up of the enrolled patients.
+2.  If the first criterion is unmet and \mathrm{PP}\_{500}\<F_n, stop
+    for futility. This decision is binding.
+3.  Otherwise, enroll another 50 patients. At 500 patients, close
+    enrollment and complete follow-up.
+
+The CIP lists both 0.95 and 0.90 for S\_{300}. We use 0.95 in the main
+analysis and examine 0.90 in a sensitivity analysis. With the main rule,
+a predictive probability of exactly 0.95 at 300 patients is insufficient
+to stop for expected success.
+
+``` r
+
+looks <- seq(250, 450, by = 50)
+Sn <- c(0.95, 0.95, 0.90, 0.90, 0.90)
+```
+
+| Enrolled n | Expected success (\mathrm{PP}\_n \> S_n) | Futility (\mathrm{PP}\_{500} \< F_n) |
+|---:|---:|---:|
+| 250 | 0.95 | 0.05 |
+| 300 | 0.95 | 0.05 |
+| 350 | 0.90 | 0.05 |
+| 400 | 0.90 | 0.05 |
+| 450 | 0.90 | 0.05 |
+
+**Table 2.** Predictive probability thresholds for enrollment decisions.
+{.table}
+
+**Figure 1.** Enrollment decisions for the efficacy endpoint. Stopping
+for expected success fixes the sample size. The final analysis
+determines whether the trial succeeds.
+
+## Simulating efficacy failures
+
+The protocol assumed 55% efficacy in each arm. The public documents do
+not specify the three hazards used to generate failures. We assume that
+their relative magnitudes follow the prior means in Table 1 and scale
+them to give the required probability of remaining failure-free at 12
+months.
+
+Let s denote that probability in a given arm. For interval j=1,2,3 after
+blanking, r_j=\alpha_j/\beta_j is the prior mean hazard and \Delta_j is
+the interval length in weeks, with
+(\Delta_1,\Delta_2,\Delta_3)=(2,6,31). The generating hazard in interval
+j is
+
+h_j(s)=\frac{-\log(s)\\r_j}{\sum\_{k=1}^3 r_k\Delta_k}.
+
+The denominator is the cumulative hazard over all three intervals under
+the prior means. Rescaling makes the cumulative hazard -\log(s). We
+prepend a zero for blanking and use
+[`ppwe()`](https://graemeleehickey.github.io/goldilocks/reference/ppwe.md)
+to check the implied efficacy.
+
+``` r
+
+width <- c(2, 6, 31)
+r <- shape / rate
+pattern <- c(0, r / sum(r * width))
+hazard <- -log(0.55) * pattern
 hazard
-#> [1] 0.194148359 0.008642511 0.005086620
-exp(-sum(hazard * c(2, 6, 31)))
+#> [1] 0.000000000 0.194148359 0.008642511 0.005086620
+1 - ppwe(matrix(hazard, nrow = 1), end_of_study = 52, cutpoints = cutpoints)
 #> [1] 0.55
 ```
 
-![Figure 2. Assumed efficacy survival after blanking. Both generating
-patterns have 55% endpoint
-efficacy.](remarqable_files/figure-html/generating-curves-1.png)
+The main model places more failures shortly after blanking. We also
+examine a constant hazard of -\log(s)/39 per week after blanking. Figure
+2 shows how the two assumptions change the information available at an
+interim analysis even when 12-month efficacy is identical.
 
-Figure 2. Assumed efficacy survival after blanking. Both generating
-patterns have 55% endpoint efficacy.
+![Failure-free probability decreases more sharply just after blanking
+with the piecewise hazard. Both curves end at
+55%.](remarqable_files/figure-html/generating-curves-1.png)
+
+**Figure 2.** Probability of remaining failure-free after blanking under
+two assumptions about the timing of failures. Both give 55% efficacy at
+12 months.
 
 ## A worked trial
 
-The following example shows a simulated trial with 55% efficacy in both
-arms, including post-blanking follow-up and the delayed review.
+We assume that patients enroll according to a Poisson process at five
+per week, with the first patient enrolled at week zero. We randomize in
+blocks of two without stratification and assume no loss to follow-up. We
+model time to the first efficacy failure after blanking without
+simulating procedural failures, repeat ablations, or medication changes
+separately. Enrollment decisions take effect immediately.
+
+The following settings are common to all scenarios. `Fn = 0.05` sets the
+futility threshold at every look. Setting `Qn = 1` disables an immediate
+declaration of success during enrollment.
 
 ``` r
 
-RNGkind("L'Ecuyer-CMRG")
-set.seed(1824394)
-example <- remarqable_trial(
-  efficacy_treatment = .55, efficacy_control = .55,
-  N_impute = 5000, stream = .Random.seed,
-  boundaries = remarqable_boundaries(design), design = design,
-  keep_trace = TRUE
+design <- list(
+  N_total = 500, interim_look = looks, end_of_study = 52,
+  cutpoints = cutpoints, prior_surv = prior,
+  block = 2, rand_ratio = c(control = 1, treatment = 1), prop_loss = 0,
+  method = "bayes-bin", alternative = "less", h0 = 0.15,
+  prior_bin = c(1, 1), bin_method = "quadrature", prob_ha = 0.980,
+  binary_imputation = "bernoulli", N_impute = 1000, Fn = 0.05, Qn = 1
 )
 ```
 
-| Stage          |   N | Calendar week | PP current | PP maximum | Decision           |
-|:---------------|----:|--------------:|-----------:|-----------:|:-------------------|
-| Enrollment     | 250 |        51.397 |      0.388 |      0.625 | continue           |
-| Enrollment     | 300 |        60.881 |      0.405 |      0.599 | continue           |
-| Enrollment     | 350 |        69.879 |      0.243 |      0.422 | continue           |
-| Enrollment     | 400 |        78.962 |      0.907 |      0.918 | promising          |
-| Delayed review | 400 |        94.962 |      0.334 |         NA | complete follow-up |
+We simulate one trial with 55% efficacy in both arms. Setting
+`return_trace = TRUE` records each interim decision.
 
-Table 4. A simulated efficacy-only decision path. {.table}
+``` r
 
-This path enrolls **400 patients**, with accrual ending at week **79**.
-Its early-success indicator is **FALSE**. The completed-data posterior
-probability is **0.9797**, and the eventual efficacy-success indicator
-under the full decision sequence is **FALSE**. Follow-up finishes at
-week **131**, regardless of whether a claim was made earlier.
+set.seed(1824396, kind = "Mersenne-Twister")
+trial <- do.call(sim_trial, c(design, list(
+  hazard_treatment = hazard, hazard_control = hazard,
+  lambda = 5, Sn = Sn, return_trace = TRUE
+)))
+```
 
-This realization illustrates why stopping accrual for expected success
-is not a success declaration. Further follow-up reduced the predictive
-probability, the delayed review did not claim success, and the final
-posterior criterion was not met. Enrollment was not restarted.
+| Enrolled | Week | Pending | \mathrm{PP}\_n | \mathrm{PP}\_{500} | Decision |
+|---:|---:|---:|---:|---:|:---|
+| 250 | 47.3 | 182 | 0.647 | 0.806 | Continue |
+| 300 | 54.4 | 206 | 0.920 | 0.938 | Continue |
+| 350 | 61.9 | 222 | 0.601 | 0.688 | Continue |
+| 400 | 73.7 | 199 | 0.545 | 0.651 | Continue |
+| 450 | 83.6 | 204 | 0.904 | 0.905 | Stop for expected success |
 
-## Illustrative operating characteristics
+**Table 3.** Interim predictions and enrollment decisions in one
+simulated trial. {.table}
 
-The simulations use 1000 trials per scenario and 5000 predictive draws
-per assessment. The control efficacy is 55% throughout. Treatment
-efficacy of **40% is the noninferiority null boundary**: the
-corresponding failure risks are 60% and 45%. Equal efficacy at 55% lies
-within the alternative, rather than at the null.
+At the 300-patient analysis, \mathrm{PP}\_{300} was 0.920. This would
+have been sufficient to stop enrollment under the 0.90 rule. With the
+main threshold of 0.95, enrollment continued. By the next analysis, the
+predictive probability for the current cohort had fallen to 0.601.
 
-| Treatment efficacy | Success (95% MC interval) | Mean N | Early claim | Futility |
-|-------------------:|:--------------------------|-------:|------------:|---------:|
-|               0.35 | 0.1% (0.0-0.6%)           | 305.45 |       0.000 |    0.956 |
-|               0.40 | 2.4% (1.5-3.6%)           | 360.00 |       0.006 |    0.794 |
-|               0.55 | 90.4% (88.4-92.2%)        | 378.30 |       0.609 |    0.028 |
-|               0.65 | 99.9% (99.4-100.0%)       | 283.45 |       0.945 |    0.000 |
+Enrollment stopped at 450 patients, when 204 outcomes were still
+pending. After follow-up, the posterior probability of noninferiority
+was 0.9996. This exceeded 0.980, so the trial met the efficacy
+criterion.
 
-Table 5. Main scenarios. Success includes an early claim or a passing
-final analysis, except after binding futility. {.table}
+## Operating characteristics
 
-![Figure 3. Reasons for ending enrollment in the main scenarios. An
-early efficacy claim occurs at a later review and is not an
-enrollment-stopping
-category.](remarqable_files/figure-html/stopping-plot-1.png)
+We simulate 1,000 trials per scenario with 1,000 imputations at each
+interim analysis. THERMOCOOL efficacy is 55% throughout. We vary nMARQ
+efficacy from 35% to 65%. The sensitivity analyses change one assumption
+at a time at 40% and 55% nMARQ efficacy, using the same seeds as the
+corresponding main scenarios.
 
-Figure 3. Reasons for ending enrollment in the main scenarios. An early
-efficacy claim occurs at a later review and is not an
-enrollment-stopping category.
+``` r
 
-The intervals quantify Monte Carlo uncertainty across simulated trials.
-They do not cover uncertainty about the generating assumptions or bias
-from finite predictive simulation. At the null-boundary scenario,
-estimated false-positive probability is **2.4% (1.5-3.6%)**. This
-estimate applies to the specified null configuration; error rates can
-differ elsewhere on the noninferiority null boundary.
+scenarios <- data.frame(
+  setting = c(rep("Main", 4), rep("Lower threshold", 2),
+              rep("Constant hazard", 2), rep("Faster enrollment", 2)),
+  efficacy = c(0.35, 0.40, 0.55, 0.65, 0.40, 0.55, 0.40, 0.55, 0.40, 0.55),
+  Sn300 = c(rep(0.95, 4), 0.90, 0.90, rep(0.95, 4)),
+  weekly_rate = c(rep(5, 8), 10, 10),
+  seed = c(1824395, 1824396, 1824397, 1824398, rep(c(1824396, 1824397), 3))
+)
+N_trials <- 1000
+```
 
-With 5000 predictive draws, the Monte Carlo standard error of a
-predictive probability is about 0.0031 near 0.95 and 0.0014 near 0.99.
-Individual decisions close to a boundary can therefore change with the
-predictive simulation seed.
+The package includes the saved simulation results. To regenerate them,
+run `Rscript data-raw/vignette-results.R remarqable` from the repository
+root. The number of cores can be reduced without changing the simulated
+trials.
 
-At equal efficacy, the example has an estimated success probability of
-**90.4% (88.4-92.2%)**, a mean sample size of **378.3**, and an
-early-claim probability of **60.9%**. The enrollment savings and timing
-results apply to the assumed five-patient-per-week process and the
-specified failure-time pattern.
+``` r
+
+ncores <- 8L
+simulations <- vector("list", nrow(scenarios))
+for (i in seq_len(nrow(scenarios))) {
+  s <- scenarios[i, ]
+  h <- if (s$setting == "Constant hazard") c(0, rep(1 / 39, 3)) else pattern
+  simulations[[i]] <- do.call(sim_trials, c(design, list(
+    hazard_treatment = -log(s$efficacy) * h,
+    hazard_control = -log(0.55) * h,
+    lambda = s$weekly_rate, Sn = c(0.95, s$Sn300, 0.90, 0.90, 0.90),
+    N_trials = N_trials, seed = s$seed, ncores = ncores
+  )))
+}
+oc <- summarise_sims(simulations)
+oc <- oc[match(seq_len(nrow(scenarios)), oc$scenario), ]
+oc$enrollment_week <- vapply(simulations, function(x) mean(x$sims$accrual_stop_time), numeric(1))
+oc$decision_week <- vapply(simulations, function(x) mean(x$sims$decision_time), numeric(1))
+```
+
+### Main analysis
+
+Table 4 reports time from the first enrollment. A futility decision ends
+the trial at that interim analysis. Otherwise, the trial reaches a
+decision when all efficacy outcomes are known. Figure 3 shows why
+enrollment ended in each scenario.
+
+| nMARQ efficacy | Noninferiority | Mean N | Enrollment ends (week) | Decision (week) |
+|---------------:|---------------:|-------:|-----------------------:|----------------:|
+|            35% |           0.0% |  305.9 |                   61.2 |            63.5 |
+|            40% |           2.4% |  360.6 |                   72.0 |            82.8 |
+|            55% |          90.0% |  378.3 |                   75.6 |           125.7 |
+|            65% |          99.9% |  284.1 |                   56.5 |           108.3 |
+
+**Table 4.** Percentage of trials establishing noninferiority, mean
+sample size, and mean time to close enrollment and reach a decision.
+{.table}
+
+When efficacy is 40% with nMARQ and 55% with THERMOCOOL, the difference
+is exactly the 15-percentage-point noninferiority margin. Of the 1,000
+simulated trials, 24 incorrectly concluded that nMARQ was noninferior.
+The estimated one-sided type I error is therefore 2.4% at this point on
+the null boundary. Assessing control of type I error across the full
+null hypothesis would require examining other pairs of efficacy rates.
+
+At 55% efficacy in both arms, estimated power was 90.0% and mean
+enrollment was 378.3 patients. These estimates apply to the
+efficacy-only design. The original trial required noninferiority for
+both efficacy and safety.
+
+![As nMARQ efficacy increases, stops for futility become less frequent
+and stops for expected success become more
+frequent.](remarqable_files/figure-html/stopping-plot-1.png)
+
+**Figure 3.** Reasons enrollment ended in the main scenarios. Trials
+that stopped for expected success still had to meet the final
+noninferiority criterion.
 
 ### Sensitivity analyses
 
-Each sensitivity changes one main-example setting. Lowering the
-ambiguous 300-patient boundary tests the alternative reading of the
-protocol table. Faster enrollment uses 10 patients/week. Constant
-hazards test the assumed event-time pattern. Disabling the early claim
-uses `Qn = 1` at the delayed review; enrollment rules remain unchanged.
+We lower S\_{300} to 0.90, assume a constant failure hazard after
+blanking in both arms, or increase enrollment from five to ten patients
+per week. The predictive model stays the same in all three comparisons.
 
-| Assumption | Treatment efficacy | Success (95% MC interval) | Mean N | Early claim |
-|:---|---:|:---|---:|---:|
-| Main | 0.40 | 2.4% (1.5-3.6%) | 360.00 | 0.006 |
-| Main | 0.55 | 90.4% (88.4-92.2%) | 378.30 | 0.609 |
-| Sn at 300 = 0.90 | 0.40 | 3.1% (2.1-4.4%) | 360.45 | 0.011 |
-| Sn at 300 = 0.90 | 0.55 | 89.0% (86.9-90.9%) | 379.05 | 0.618 |
-| Constant true hazards | 0.40 | 2.2% (1.4-3.3%) | 381.75 | 0.001 |
-| Constant true hazards | 0.55 | 85.2% (82.8-87.3%) | 395.95 | 0.446 |
-| 10 patients/week | 0.40 | 2.0% (1.2-3.1%) | 438.05 | 0.002 |
-| 10 patients/week | 0.55 | 87.8% (85.6-89.8%) | 431.95 | 0.465 |
-| No early claim | 0.40 | 1.7% (1.0-2.7%) | 359.00 | 0.000 |
-| No early claim | 0.55 | 88.4% (86.3-90.3%) | 376.50 | 0.000 |
+| Assumption           | Type I error | Mean N (40%) | Power | Mean N (55%) |
+|:---------------------|-------------:|-------------:|------:|-------------:|
+| Main                 |         2.4% |        360.6 | 90.0% |        378.3 |
+| S\_{300}=0.90        |         2.4% |        360.1 | 90.2% |        373.3 |
+| Constant hazard      |         1.9% |        381.2 | 88.7% |        397.5 |
+| 10 patients per week |         2.0% |        435.9 | 90.2% |        431.5 |
 
-Table 6. Sensitivity results at the null boundary and at equal efficacy.
-{.table}
+**Table 5.** Type I error at 40% nMARQ efficacy and power at 55%, with
+mean enrollment under each assumption. {.table}
 
-These scenarios use different trial seeds, so differences should be
-assessed relative to their Monte Carlo uncertainty. Their role is to
-expose dependence on the example’s assumptions, rather than to identify
-an optimal rule. Removing safety from the original joint criterion,
-specifying a generating model, and changing the decision sequence can
-each alter operating characteristics.
-
-### Early claims and follow-up
-
-| Treatment efficacy | Mean decision week | Mean follow-up completion week | Early claim, final criterion not met |
-|---:|---:|---:|---:|
-| 0.35 | 63.361 | 113.073 | 0.000 |
-| 0.40 | 82.396 | 123.900 | 0.000 |
-| 0.55 | 104.220 | 127.600 | 0.001 |
-| 0.65 | 74.302 | 108.322 | 0.000 |
-
-Table 7. Decision timing and later confirmation; nonconfirmation is an
-unconditional probability per simulated trial. {.table}
-
-Decision time includes early futility, early success, and final
-decisions. It is not the time required to collect every patient’s
-outcome. Earlier efficacy claims do not shorten the modeled follow-up
-schedule.
+Faster enrollment leaves less time for outcomes to accrue before each
+analysis. At 55% efficacy in both arms, doubling the weekly enrollment
+rate increased the mean sample size from 378.3 to 431.5 patients. Under
+the constant hazard, more failures occurred later in follow-up. Mean
+enrollment rose to 397.5 patients even though 12-month efficacy was
+unchanged.
 
 ## References
 
-1.  Biosense Webster, Inc. *reMARQable: nMARQ Pulmonary Vein Isolation
-    System for the Treatment of Paroxysmal Atrial Fibrillation*.
-    Clinical study protocol, version 5.2, 19 September 2016. Sections
-    11.3-11.6, pp. 72-81. ClinicalTrials.gov identifier NCT01824394.
-    [Public
-    protocol](https://cdn.clinicaltrials.gov/large-docs/94/NCT01824394/Prot_000.pdf).
-2.  Biosense Webster, Inc. *reMARQable Statistical Analysis Plan*.
-    Version 1.0, December 2017; protocol version 5.2 and closeout plan
-    dated 18 April 2017. Sections 2-3 and 12.5-12.7. [Public
-    SAP](https://cdn.clinicaltrials.gov/large-docs/94/NCT01824394/SAP_001.pdf).
+1.  Biosense Webster, Inc. [*reMARQable: nMARQ Pulmonary Vein Isolation
+    System for the Treatment of Paroxysmal Atrial
+    Fibrillation*](https://cdn.clinicaltrials.gov/large-docs/94/NCT01824394/Prot_000.pdf).
+    Clinical study protocol, version 5.2, 19 September 2016.
+    ClinicalTrials.gov NCT01824394.
+2.  Biosense Webster, Inc. [*reMARQable Statistical Analysis
+    Plan*](https://cdn.clinicaltrials.gov/large-docs/94/NCT01824394/SAP_001.pdf).
+    Version 1.0, December 2017.

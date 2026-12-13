@@ -80,7 +80,7 @@ at month 15 does not make the 12-month endpoint missing. A dropout at
 month 8 leaves the outcome after month 8 unobserved in both
 calculations.
 
-**Figure 1. Separate success and futility predictions.** When the
+**Figure 1.** Separate success and futility predictions. When the
 current and final horizons are equal, the data cuts coincide and the
 predictions share one fitted hazard model. When they differ, fitting one
 model to the longer data cut and changing only the endpoint of the
@@ -239,7 +239,7 @@ or `NULL` independently disables futility. The Monte Carlo bounds in a
 trace are diagnostics and do not replace the point estimates in these
 comparisons.
 
-**Figure 2. The stopping sequence for a prespecified schedule.**
+**Figure 2.** The stopping sequence for a prespecified schedule.
 Futility is evaluated only when enabled and neither success rule
 applies. The diagram describes the decisions reconstructed by
 [`apply_horizon_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_horizon_rules.md)

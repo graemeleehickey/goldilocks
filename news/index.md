@@ -181,19 +181,21 @@ Both respect the interim calendar date.
 
 ### Documentation and verification
 
-- The larger simulations in the stopping-rule calibration and
-  endpoint-horizon examples use saved results during package builds,
-  with tables and figures regenerated from those results. The vignette
-  source retains the simulation settings and seeds;
-  `data-raw/vignette-results.R` refreshes these two saved results and
-  records the source and software versions. ADVENT, ANTHEM-HFrEF, and
-  ThermoCool AF recompute their evaluated simulations on one core during
-  each build. Their settings and seeds are unchanged.
-- Added a reMARQable-inspired efficacy-only vignette with post-blanking
-  follow-up and a separate early-success review after enrollment stops.
-  It documents assumed inputs and protocol departures, compares
-  alternative interpretations of the 300-patient boundary, and includes
-  reproducible simulations and numerical checks.
+- The stopping-rule calibration, endpoint-horizon, and reMARQable
+  vignettes use saved results for their larger simulations. Package
+  builds regenerate tables and figures from those results. The vignettes
+  retain the simulation settings and seeds.
+  `data-raw/vignette-results.R` refreshes the results and records the
+  source and software versions. ADVENT, ANTHEM-HFrEF, and ThermoCool AF
+  recompute their evaluated simulations on one core during each build.
+- The reMARQable vignette uses
+  [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
+  and
+  [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
+  to illustrate the planned Goldilocks enrollment rules for efficacy
+  alone. It explains how the simulation differs from the planned joint
+  efficacy and safety analysis and compares two thresholds at 300
+  patients, two failure-time patterns, and two enrollment rates.
 - Added an effectiveness-only inspIRE vignette with no dropout or
   separate early-success analysis. It retains the post-blanking event
   model and predictive enrollment rules, explicitly documents the
@@ -215,7 +217,7 @@ Both respect the interim calendar date.
 - Evaluated vignette simulations use one core to avoid the crashes in
   forked R processes reported by CRAN on older R for Apple silicon.
   Simulation sizes, seeds, and statistical settings are unchanged.
-- Website articles include a **Print / Save as PDF** button and a shared
+- Website articles include a Print / Save as PDF button and a shared
   print layout for equations, tables, figures, and code, with website
   navigation omitted from the printed article.
 - The PROMISE II vignette reconstructs the planned 120-patient design,

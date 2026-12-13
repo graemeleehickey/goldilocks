@@ -79,11 +79,11 @@ adaptive sample-size design of Broglio, Connor, and Berry (2014) for
 time-to-event and fixed-time binary endpoints. This vignette outlines
 the technical details of the design, including notation, the
 continuous-time enrollment process, the piecewise-exponential event-time
-model, Gamma posterior updating, posterior <strong>predictive
-probabilities</strong>, interim decision rules, final analysis options,
-and simulation-based calibration. The package vignettes <a href="two-arm.html">Two-arm randomized trials</a>, <a href="bayes-piecewise.html">Bayesian piecewise-exponential designs</a>,
-<a href="bayesian-binary.html">Bayesian binary outcome designs</a>, and
-<a href="single-arm.html">Single-arm designs with a performance goal</a>
+model, Gamma posterior updating, posterior predictive probabilities,
+interim decision rules, final analysis options, and simulation-based
+calibration. The package vignettes <a href="two-arm.html">Two-arm
+randomized trials</a>, <a href="bayes-piecewise.html">Bayesian
+piecewise-exponential designs</a>, <a href="bayesian-binary.html">Bayesian binary outcome designs</a>, and <a href="single-arm.html">Single-arm designs with a performance goal</a>
 provide more application-focused examples in R.</p>
 </div>
 <div class="section level2">
@@ -321,8 +321,8 @@ available in closed form.</p>
 <h3 id="independent-dropout-and-administrative-censoring">3.1 Independent dropout and administrative censoring<a class="anchor" aria-label="anchor" href="#independent-dropout-and-administrative-censoring"></a>
 </h3>
 <p>For treatment arm <span class="math inline">z</span>, let <span class="math inline">p_z</span> be <code>prop_loss</code> and let <span class="math inline">\tau = \texttt{end\_of\_study}</span> be the planned
-follow-up duration <strong>per subject</strong>, measured from
-enrollment. The simulator independently draws</p>
+follow-up duration per subject, measured from enrollment. The simulator
+independently draws</p>
 <p><span class="math display">D_i \mid Z_i=z \sim
 \operatorname{Exponential}(\eta_z), \qquad
 \eta_z = -\log(1-p_z)/\tau,</span></p>
@@ -344,8 +344,8 @@ missing. Exact ties retain the event or administrative censoring; ties
 have probability zero under the continuous model. At an interim calendar
 cut, these observations are additionally limited to each enrolled
 subject’s available follow-up.</p>
-<p><strong><code>prop_loss</code> describes the dropout distribution,
-not the observed fraction censored by dropout.</strong> If <span class="math inline">S_z(t)</span> is the underlying event-free survival
+<p><code>prop_loss</code> describes the dropout distribution, not the
+observed fraction censored by dropout. If <span class="math inline">S_z(t)</span> is the underlying event-free survival
 curve, the probability of observed dropout by the full follow-up horizon
 is</p>
 <p><span class="math display">q_z=\Pr(D_i&lt;T_i^*,D_i&lt;\tau\mid
@@ -399,9 +399,9 @@ be specified, and no borrowing occurs between them.
 <code>prior_surv_final</code> accepts the same specifications and
 defaults to <code>prior_surv</code>; priors may therefore differ by
 analysis stage, arm, and interval. For
-<code>method = "bayes-surv"</code>,
-<strong><code>prior_surv_final</code> is used during interim
-calculations as well as at the actual final analysis</strong>:</p>
+<code>method = "bayes-surv"</code>, <code>prior_surv_final</code> is
+used during interim calculations as well as at the actual final
+analysis:</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -436,12 +436,12 @@ sample size</td>
 </tbody>
 </table>
 <p>An informative predictive prior can bring in external evidence while
-a separate weak analysis prior defines the success criterion.
-<strong>Both must be specified explicitly for this separation: omitting
+a separate weak analysis prior defines the success criterion. Both must
+be specified explicitly for this separation: omitting
 <code>prior_surv_final</code> makes it equal to <code>prior_surv</code>,
-including when <code>prior_surv</code> is informative.</strong> These
-roles also apply to <code><a href="../reference/evaluate_interim.html">evaluate_interim()</a></code>, which performs the
-two interim calculations. See the <a href="interim-data.html#using-separate-predictive-and-analysis-priors">worked
+including when <code>prior_surv</code> is informative. These roles also
+apply to <code><a href="../reference/evaluate_interim.html">evaluate_interim()</a></code>, which performs the two interim
+calculations. See the <a href="interim-data.html#using-separate-predictive-and-analysis-priors">worked
 example</a>.</p>
 <p>The predictive prior can still influence the stopping decision and
 selected sample size. Calibrate the design with both priors fixed to
@@ -1414,15 +1414,15 @@ interim posterior-predictive calculation, where each simulated completed
 trial is tested separately before the success indicators are
 averaged.</p>
 <p>The independent dropout mechanism in <a href="#independent-dropout-and-administrative-censoring">Section 3.1</a>
-supports right-censored survival inference within each arm. It does
-<strong>not</strong> imply unbiased complete-case binary inference:
-early events can be ascertained before dropout, while later endpoint
-outcomes can be missing. Excluding the latter can overestimate the
-fixed-time event probability and distort treatment comparisons. Binary
-designs with dropout should assess final imputation under a suitable
-event-time model and sensitivity to that model. Designs where dropout
-depends on prognosis require sensitivity analyses outside the default
-independent mechanism.</p>
+supports right-censored survival inference within each arm. It does not
+imply unbiased complete-case binary inference: early events can be
+ascertained before dropout, while later endpoint outcomes can be
+missing. Excluding the latter can overestimate the fixed-time event
+probability and distort treatment comparisons. Binary designs with
+dropout should assess final imputation under a suitable event-time model
+and sensitivity to that model. Designs where dropout depends on
+prognosis require sensitivity analyses outside the default independent
+mechanism.</p>
 </div>
 </div>
 <div class="section level2">

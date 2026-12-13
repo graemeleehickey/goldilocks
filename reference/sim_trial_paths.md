@@ -393,7 +393,7 @@ sim_trial_paths(
   the Bayesian survival success criterion. To use different priors for
   these roles, supply `prior_surv_final` explicitly; an informative
   predictive prior is otherwise also the default analysis prior. See
-  **Predictive and analysis priors** below.
+  Predictive and analysis priors below.
 
 - generation_cutpoints:
 

@@ -81,9 +81,8 @@ patients with chronic limb-threatening ischemia who had no conventional
 surgical or endovascular revascularization option. Its single-arm
 Bayesian Goldilocks design compared 180-day amputation-free survival
 (AFS) with a performance goal of 54% [1-3]. This vignette reconstructs
-the <strong>planned maximum sample size of 120 patients</strong>, with
-interim analyses after 60, 75, 90, and 105 patients entered the analysis
-population.</p>
+the planned maximum sample size of 120 patients, with interim analyses
+after 60, 75, 90, and 105 patients entered the analysis population.</p>
 <p>The target is the 120-patient design in protocol Revision 2 and the
 corresponding operating characteristics reproduced in Table 3 of SAP
 Revision 5 [2]. The earlier Revision 0 protocol proposed historical
@@ -124,7 +123,9 @@ and <code>h0 = 0.46</code> express the same hypothesis. The symmetric
 <code>prior_bin = c(1, 1)</code> is unchanged by switching between event
 and event-free probabilities.</p>
 <table class="table">
-<caption>Table 1. Reported analysis settings [2].</caption>
+<caption>
+<strong>Table 1.</strong> Reported analysis settings
+[2].</caption>
 <colgroup>
 <col width="46%">
 <col width="53%">
@@ -187,10 +188,11 @@ additionally includes future patients.</p>
 <span>  `Stop for promising trend if PPn &gt;` <span class="op">=</span> <span class="va">Sn</span>,</span>
 <span>  `Stop for futile trend if PP120 &lt;` <span class="op">=</span> <span class="va">Fn</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"Table 2. Planned interim boundaries [2, protocol Table 6]."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"**Table 2.** Planned interim boundaries [2, protocol Table 6]."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Table 2. Planned interim boundaries [2, protocol Table
-6].</caption>
+<caption>
+<strong>Table 2.</strong> Planned interim boundaries [2,
+protocol Table 6].</caption>
 <colgroup>
 <col width="21%">
 <col width="40%">
@@ -259,10 +261,11 @@ death or simulate the additional COVID-19 sensitivity cohort.</p>
 <span>  `Daily hazard` <span class="op">=</span> <span class="va">design</span><span class="op">$</span><span class="va">base_hazard</span>,</span>
 <span>  `AFS at interval end` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">base_hazard</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">90</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, <span class="fl">2</span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"Table 3. Reported event-time generator [2, SAP Section 6.7]."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, <span class="fl">2</span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"**Table 3.** Reported event-time generator [2, SAP Section 6.7]."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Table 3. Reported event-time generator [2, SAP Section
-6.7].</caption>
+<caption>
+<strong>Table 3.</strong> Reported event-time generator [2, SAP
+Section 6.7].</caption>
 <thead><tr class="header">
 <th align="left">Interval (days)</th>
 <th align="right">Daily hazard</th>
@@ -389,10 +392,10 @@ simulated 75-patient data cut illustrates the package call:</p>
 <div class="section level2">
 <h2 id="reconstructing-the-operating-characteristics">Reconstructing the operating characteristics<a class="anchor" aria-label="anchor" href="#reconstructing-the-operating-characteristics"></a>
 </h2>
-<p>The SAP’s original-design reference is <strong>Table 3</strong>, not
-Table 2: Table 2 describes the later 105-patient cap. Table 3 reports
-power 0.8423 at AFS 68%, power 0.9253 at AFS 70%, and type I error
-0.0244 at AFS 54% [2].</p>
+<p>The SAP’s original-design reference is Table 3, not Table 2: Table 2
+describes the later 105-patient cap. Table 3 reports power 0.8423 at AFS
+68%, power 0.9253 at AFS 70%, and type I error 0.0244 at AFS 54%
+[2].</p>
 <p>A small simulation can be run directly in R:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_result</span> <span class="op">&lt;-</span> <span class="fu">promise_ii_simulate</span><span class="op">(</span></span>
@@ -409,8 +412,9 @@ uncertainty under the stated assumptions; they do not quantify
 uncertainty in the clinical assumptions or eliminate differences between
 enrollment mechanisms.</p>
 <table class="table">
-<caption>Table 4. Planned 120-patient design: SAP Table 3 and
-independent reconstruction.</caption>
+<caption>
+<strong>Table 4.</strong> Planned 120-patient design: SAP Table
+3 and independent reconstruction.</caption>
 <colgroup>
 <col width="12%">
 <col width="13%">
@@ -485,10 +489,10 @@ independent reconstruction.</caption>
 </tbody>
 </table>
 <div class="figure">
-<img src="promise-ii_files/figure-html/power-plot-1.png" class="r-plt" alt="Figure 1. Reconstructed rejection probabilities and mean sample sizes compared with SAP Table 3. Vertical intervals show 95% Monte Carlo intervals for the reconstruction." width="100%"><p class="caption">
-Figure 1. Reconstructed rejection probabilities and mean sample sizes
-compared with SAP Table 3. Vertical intervals show 95% Monte Carlo
-intervals for the reconstruction.
+<img src="promise-ii_files/figure-html/power-plot-1.png" class="r-plt" alt="Simulated and reported power and mean sample sizes by the assumed 180-day amputation-free survival rate." width="100%"><p class="caption">
+<strong>Figure 1.</strong> Reconstructed rejection probabilities and
+mean sample sizes compared with SAP Table 3. Vertical intervals show 95%
+Monte Carlo intervals for the reconstruction.
 </p>
 </div>
 <p>Both the reference and reconstructed powers are simulation estimates.
@@ -501,8 +505,9 @@ equivalence test.</p>
 <p>Table 5 compares the enrollment-stopping distributions under the null
 and at 70% AFS.</p>
 <table class="table">
-<caption>Table 5. Probabilities of stopping enrollment, by sample size
-and reason.</caption>
+<caption>
+<strong>Table 5.</strong> Probabilities of stopping enrollment,
+by sample size and reason.</caption>
 <thead><tr class="header">
 <th align="right">AFS</th>
 <th align="right">N</th>
@@ -650,7 +655,9 @@ scenarios below additionally assess the unspecified individual
 enrollment mechanism. All other design and analysis settings remain
 unchanged.</p>
 <table class="table">
-<caption>Table 6. Enrollment sensitivity analyses.</caption>
+<caption>
+<strong>Table 6.</strong> Enrollment sensitivity
+analyses.</caption>
 <colgroup>
 <col width="37%">
 <col width="6%">
@@ -718,10 +725,11 @@ statements:</p>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">exact_power</span><span class="op">(</span><span class="fl">101</span>, <span class="fl">0.68</span><span class="op">)</span>, <span class="fu">exact_power</span><span class="op">(</span><span class="fl">101</span>, <span class="fl">0.70</span><span class="op">)</span>,</span>
 <span>                   <span class="fu">exact_power</span><span class="op">(</span><span class="fl">56</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>             col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"N"</span>, <span class="st">"True AFS"</span>, <span class="st">"Critical success count"</span>, <span class="st">"Power"</span><span class="op">)</span>,</span>
-<span>             caption <span class="op">=</span> <span class="st">"Table 7. Fixed-sample calculations supporting the planned range."</span><span class="op">)</span></span></code></pre></div>
+<span>             caption <span class="op">=</span> <span class="st">"**Table 7.** Fixed-sample calculations supporting the planned range."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Table 7. Fixed-sample calculations supporting the planned
-range.</caption>
+<caption>
+<strong>Table 7.</strong> Fixed-sample calculations supporting
+the planned range.</caption>
 <thead><tr class="header">
 <th align="right">N</th>
 <th align="right">True AFS</th>

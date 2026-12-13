@@ -4,7 +4,7 @@
 
 `method = "rmst"` compares the area under the treatment and control
 Kaplan-Meier curves through one prespecified restriction time,
-`rmst_tau`. The estimated effect is **treatment minus control RMST**,
+`rmst_tau`. The estimated effect is treatment minus control RMST,
 measured in the same time units as follow-up. For an adverse event,
 positive values mean additional event-free time on treatment. This
 unadjusted, two-arm Wald analysis does not assume proportional hazards.

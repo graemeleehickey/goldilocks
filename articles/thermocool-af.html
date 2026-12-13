@@ -127,7 +127,7 @@ were:</p>
 <li>If <span class="math inline">P_{n,\ell} \ge 0.99</span>, stop and
 make an early claim of success.</li>
 <li>Otherwise, stop accrual for expected success if <span class="math inline">P_{n,\ell} \ge 0.90</span> at <span class="math inline">n=150</span>, or <span class="math inline">P_{n,\ell} \ge 0.80</span> at <span class="math inline">n=175</span> or <span class="math inline">200</span>, and continue follow-up.</li>
-<li>Stop for futility if <strong>both</strong> <span class="math inline">P_{n,\ell}&lt;0.01</span> and <span class="math inline">P_{n_{\max},\ell}&lt;0.01</span>.</li>
+<li>Stop for futility if both <span class="math inline">P_{n,\ell}&lt;0.01</span> and <span class="math inline">P_{n_{\max},\ell}&lt;0.01</span>.</li>
 <li>Otherwise, continue accrual.</li>
 </ul>
 <p>The JAMA methods summarize the 0.99 rule as an immediate claim at an
@@ -171,7 +171,8 @@ even if a futility boundary also appears crossed. Equality with
 because a predictive probability cannot be strictly greater than one.
 The package requires <code>Sn &lt;= Qn</code> at every look; setting
 them equal removes the expected-success interval at that look.</p>
-<p>For the ThermoCool-inspired mapping, the threshold vectors are:</p>
+<p>We use the following thresholds to approximate the ThermoCool AF
+stopping rules.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">N_total</span> <span class="op">&lt;-</span> <span class="fl">230</span></span>
 <span><span class="va">interim_look</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">175</span>, <span class="fl">200</span><span class="op">)</span></span>
@@ -426,8 +427,8 @@ arm-specific success probabilities.</p>
 <p><code>goldilocks</code> represents this structure with
 <code>method = "bayes-bin"</code> and
 <code>binary_imputation = "event-time"</code>. The package is
-parameterized on event probability, so the code models chronic
-<strong>failure</strong> rather than chronic success:</p>
+parameterized on event probability, so the code models chronic failure
+rather than chronic success:</p>
 <p><span class="math display">
 p_{\text{failure}} = 1 - p_{\text{chronic success}}.
 </span></p>

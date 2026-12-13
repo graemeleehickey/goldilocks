@@ -257,7 +257,7 @@ knitr::kable(
     "Scenario", "Requested", "Used", "Failed runs", "Power",
     "Expected success stop", "Futility stop", "Maximum N", "Mean N"
   ),
-  caption = "Operating characteristics with a two-sided log-rank test at the 0.05 level. Scenario 1 is the alternative (treatment OS 50%); scenario 2 is the null (treatment OS 30%)."
+  caption = "**Table 1.** Operating characteristics with a two-sided log-rank test at the 0.05 level. Scenario 1 is the alternative (treatment OS 50%); scenario 2 is the null (treatment OS 30%)."
 )
 ```
 
@@ -266,9 +266,9 @@ knitr::kable(
 | 1 | 500 | 500 | 0 | 0.934 | 0.864 | 0.030 | 0.106 | 180.6 |
 | 2 | 500 | 500 | 0 | 0.062 | 0.044 | 0.754 | 0.202 | 236.6 |
 
-Operating characteristics with a two-sided log-rank test at the 0.05
-level. Scenario 1 is the alternative (treatment OS 50%); scenario 2 is
-the null (treatment OS 30%). {.table}
+**Table 1.** Operating characteristics with a two-sided log-rank test at
+the 0.05 level. Scenario 1 is the alternative (treatment OS 50%);
+scenario 2 is the null (treatment OS 30%). {.table}
 
 The estimated type I error under this design is the `power` value for
 scenario 2: 6.2%. Its 95% Wilson Monte Carlo interval is 4.4% to 8.7%.
@@ -362,7 +362,7 @@ knitr::kable(
     "Maximum N [95% MC CI]",
     "Mean N [95% MC CI]"
   ),
-  caption = "Operating characteristics with the more stringent P < 0.04 threshold (`prob_ha = 0.96`)."
+  caption = "**Table 2.** Operating characteristics with the more stringent P < 0.04 threshold (`prob_ha = 0.96`)."
 )
 ```
 
@@ -371,16 +371,16 @@ knitr::kable(
 | null: treatment OS 30% | 500/500 (0) | 0.058 \[0.041-0.082\] | 0.046 \[0.031-0.068\] | 0.814 \[0.778-0.846\] | 0.140 \[0.112-0.173\] | 227.1 \[223.2-230.9\] |
 | target: treatment OS 50% | 500/500 (0) | 0.918 \[0.891-0.939\] | 0.844 \[0.810-0.873\] | 0.048 \[0.032-0.070\] | 0.108 \[0.084-0.138\] | 184.6 \[179.1-190.0\] |
 
-Operating characteristics with the more stringent P \< 0.04 threshold
-(`prob_ha = 0.96`). {.table}
+**Table 2.** Operating characteristics with the more stringent P \< 0.04
+threshold (`prob_ha = 0.96`). {.table}
 
 Here, “95% MC CI” means a Monte Carlo confidence interval: it describes
 how precisely this finite batch estimates the operating characteristic
-under the fixed simulation assumptions. It is **not a clinical
-confidence interval for the treatment effect** and does not represent
-uncertainty in the assumed event, accrual, or loss-to-follow-up models.
-Probability intervals use the Wilson method, while mean sample size uses
-a t interval based on its Monte Carlo standard error. The optional
+under the fixed simulation assumptions. It is not a clinical confidence
+interval for the treatment effect and does not represent uncertainty in
+the assumed event, accrual, or loss-to-follow-up models. Probability
+intervals use the Wilson method, while mean sample size uses a t
+interval based on its Monte Carlo standard error. The optional
 `max_mcse` argument warns when a named precision target is not met; it
 does not change the simulations or estimates.
 
@@ -442,7 +442,7 @@ knitr::kable(
     "Mean person-months",
     "Mean peak under follow-up"
   ),
-  caption = "Calendar-time duration and follow-up burden under the treatment-effect scenario."
+  caption = "**Table 3.** Calendar-time duration and follow-up burden under the treatment-effect scenario."
 )
 ```
 
@@ -453,8 +453,8 @@ knitr::kable(
 | maximum_sample_size | 54 (10.8%) | 300.0 | 60.6 \[55.5-64.2\] | 71.9 \[67.4-76.1\] | 2338.2 | 51.8 |
 | overall | 500 (100.0%) | 184.6 | 32.2 \[23.5-57.6\] | 44.0 \[35.2-69.0\] | 1440.3 | 49.3 |
 
-Calendar-time duration and follow-up burden under the treatment-effect
-scenario. {.table}
+**Table 3.** Calendar-time duration and follow-up burden under the
+treatment-effect scenario. {.table}
 
 Because `out_power2` was simulated with `return_trace = TRUE`, a second
 wide table describes when each interim look was reached and how many
@@ -497,7 +497,7 @@ knitr::kable(
     "Calendar month, median [P10-P90]",
     "Active follow-up, median [P10-P90]"
   ),
-  caption = "Calendar timing and concurrent follow-up at each interim look."
+  caption = "**Table 4.** Calendar timing and concurrent follow-up at each interim look."
 )
 ```
 
@@ -512,7 +512,8 @@ knitr::kable(
 | 7 | 250 | 115 (23.0%) | 50.2 \[46.0-53.5\] | 40 \[33-48\] |
 | 8 | 275 | 90 (18.0%) | 55.2 \[51.0-59.1\] | 40 \[33-48\] |
 
-Calendar timing and concurrent follow-up at each interim look. {.table}
+**Table 4.** Calendar timing and concurrent follow-up at each interim
+look. {.table}
 
 ## Graphical assessment
 

@@ -149,7 +149,7 @@ changes can reuse the saved results.</p>
 </tbody>
 </table>
 <div id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:920px;" class="grViz html-widget"></div>
-<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"diagram":"\ndigraph schedule {\n  graph [rankdir=TB, nodesep=0.35, ranksep=0.30]\n  node [shape=box, style=\"rounded,filled\", fontname=Helvetica,\n        fontsize=14, color=\"#596777\", fillcolor=\"#f3f5f7\", margin=0.12]\n  edge [fontname=Helvetica, fontsize=12, color=\"#596777\"]\n  start [label=\"Start trial\nPlan 18-month collection for everyone\"]\n  n100 [label=\"N = 100\nSuccess endpoint: 12 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4effa\"]\n  n200 [label=\"N = 200\nSuccess endpoint: 12 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4effa\"]\n  n300 [label=\"N = 300\nSuccess endpoint: 12 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4effa\"]\n  n400 [label=\"N = 400: switch to 18 months\nSuccess endpoint: 18 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4f2e9\"]\n  n500 [label=\"N = 500: end enrollment\nNo enrollment-triggered interim\"]\n  final [label=\"Final analysis at 18 months\nSuccess or failure\", fillcolor=\"#e4f2e9\"]\n  stop12 [label=\"Futility stop: terminal failure\nExpected-success stop:\nfinal analysis at 12 months\nin the enrolled cohort\", fillcolor=\"#fff0ce\"]\n  stop18 [label=\"Futility stop: terminal failure\nExpected-success stop:\nfinal analysis at 18 months\nin the enrolled cohort\", fillcolor=\"#fff0ce\"]\n  start -> n100\n  n100 -> n200 [label=\"Continue\"]\n  n200 -> n300 [label=\"Continue\"]\n  n300 -> n400 [label=\"Continue\"]\n  n400 -> n500 [label=\"Continue\"]\n  n500 -> final [label=\"Endpoint ascertainment\"]\n  n100 -> stop12 [label=\"Stop\", constraint=false]\n  n200 -> stop12 [label=\"Stop\", constraint=false]\n  n300 -> stop12 [label=\"Stop\", constraint=false]\n  n400 -> stop18 [label=\"Stop\"]\n  {rank=same; n200; stop12}\n  {rank=same; n400; stop18}\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>Figure 1. The prespecified 12-to-18-month schedule.</strong>
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"diagram":"\ndigraph schedule {\n  graph [rankdir=TB, nodesep=0.35, ranksep=0.30]\n  node [shape=box, style=\"rounded,filled\", fontname=Helvetica,\n        fontsize=14, color=\"#596777\", fillcolor=\"#f3f5f7\", margin=0.12]\n  edge [fontname=Helvetica, fontsize=12, color=\"#596777\"]\n  start [label=\"Start trial\nPlan 18-month collection for everyone\"]\n  n100 [label=\"N = 100\nSuccess endpoint: 12 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4effa\"]\n  n200 [label=\"N = 200\nSuccess endpoint: 12 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4effa\"]\n  n300 [label=\"N = 300\nSuccess endpoint: 12 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4effa\"]\n  n400 [label=\"N = 400: switch to 18 months\nSuccess endpoint: 18 months\nFutility target: N = 500, 18 months\", fillcolor=\"#e4f2e9\"]\n  n500 [label=\"N = 500: end enrollment\nNo enrollment-triggered interim\"]\n  final [label=\"Final analysis at 18 months\nSuccess or failure\", fillcolor=\"#e4f2e9\"]\n  stop12 [label=\"Futility stop: terminal failure\nExpected-success stop:\nfinal analysis at 12 months\nin the enrolled cohort\", fillcolor=\"#fff0ce\"]\n  stop18 [label=\"Futility stop: terminal failure\nExpected-success stop:\nfinal analysis at 18 months\nin the enrolled cohort\", fillcolor=\"#fff0ce\"]\n  start -> n100\n  n100 -> n200 [label=\"Continue\"]\n  n200 -> n300 [label=\"Continue\"]\n  n300 -> n400 [label=\"Continue\"]\n  n400 -> n500 [label=\"Continue\"]\n  n500 -> final [label=\"Endpoint ascertainment\"]\n  n100 -> stop12 [label=\"Stop\", constraint=false]\n  n200 -> stop12 [label=\"Stop\", constraint=false]\n  n300 -> stop12 [label=\"Stop\", constraint=false]\n  n400 -> stop18 [label=\"Stop\"]\n  {rank=same; n200; stop12}\n  {rank=same; n400; stop18}\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>Figure 1.</strong> The prespecified 12-to-18-month schedule.
 Only continued trials reach the next look. The endpoint change occurs at
 <span class="math inline">N=400</span>, before evaluating that look,
 without using its results to choose the endpoint. Immediate-success
@@ -157,12 +157,12 @@ stopping is disabled by <code>Qn = 1</code> in this example. Futility
 always predicts the final outcome at <span class="math inline">N=500</span> and 18 months, including at the earlier
 12-month looks.</p>
 <blockquote>
-<p><strong>Stopping for expected success fixes the endpoint.</strong> If
-accrual stops at <span class="math inline">N=300</span>, the final
-analysis uses those 300 participants at 12 months. A nonsignificant
-result is a final failure: the trial does not reopen at 18 months.
-Continued outcome collection through 18 months does not provide a second
-opportunity to declare success under this design.</p>
+<p>Stopping for expected success fixes the endpoint. If accrual stops at
+<span class="math inline">N=300</span>, the final analysis uses those
+300 participants at 12 months. A nonsignificant result is a final
+failure: the trial does not reopen at 18 months. Continued outcome
+collection through 18 months does not provide a second opportunity to
+declare success under this design.</p>
 </blockquote>
 </div>
 <div class="section level2">
@@ -231,8 +231,8 @@ from the outset.</p>
 conditional risks in the second interval. All times are measured in
 months and hazards in events per participant-month.</p>
 <p><img src="endpoint-horizons-example_files/figure-html/generating-event-curves-1.png" class="r-plt" alt="Cumulative event risk from enrollment to 18 months. Control and null-scenario treatment share the same curve, reaching 30 percent at 12 months and 40.5 percent at 18 months. Alternative treatment reaches 22 percent and 31.36 percent, respectively. A vertical dotted line marks month 12." width="100%"></p>
-<p><strong>Figure 2. Cumulative event risk under the main generating
-assumptions.</strong> The curves show <span class="math inline">1-S(t)</span>. Under the null, treatment follows the
+<p><strong>Figure 2.</strong> Cumulative event risk under the main
+generating assumptions. The curves show <span class="math inline">1-S(t)</span>. Under the null, treatment follows the
 control curve. Under the alternative, treatment has lower event risk at
 both endpoints: 22% versus 30% at month 12, and 31.36% versus 40.5% at
 month 18. The dotted vertical line marks month 12.</p>
@@ -543,8 +543,8 @@ interval is <span class="math inline">1-(1-0.405)/(1-0.22)=23.72\%</span>, compa
 </tbody>
 </table>
 <p><img src="endpoint-horizons-example_files/figure-html/early-benefit-event-curves-1.png" class="r-plt" alt="Cumulative event risk from enrollment to 18 months for control and treatment with early benefit only. At 12 months, treatment has 22 percent risk compared with 30 percent on control. Treatment risk then rises faster, and both curves meet at 40.5 percent at 18 months. A vertical dotted line marks month 12." width="100%"></p>
-<p><strong>Figure 3. Early benefit followed by equal event risks at 18
-months.</strong> The curves show <span class="math inline">1-S(t)</span>, using the same scale as Figure 2.
+<p><strong>Figure 3.</strong> Early benefit followed by equal event
+risks at 18 months. The curves show <span class="math inline">1-S(t)</span>, using the same scale as Figure 2.
 Treatment has lower risk at month 12, followed by a higher hazard than
 control between months 12 and 18, so both arms reach 40.5% risk at month
 18. This scenario has a true treatment benefit at 12 months and a true
@@ -632,9 +632,9 @@ both endpoints.</p>
 <p>All three probabilities use the same denominator: 500 evaluable
 trials from 500 requested trials. There were 0 failed path calculations
 and 0 excluded trials. The intervals are exact 95% binomial Monte Carlo
-intervals. The endpoint-specific rows are <strong>unconditional
-probabilities across all evaluable trials</strong>, not probabilities
-conditional on stopping at that endpoint.</p>
+intervals. The endpoint-specific rows are unconditional probabilities
+across all evaluable trials, not probabilities conditional on stopping
+at that endpoint.</p>
 <p>Here, the second row is the probability of a false claim under the
 full adaptive procedure: the 18-month null is true, while the 12-month
 null is false. Adding both success rows gives overall success, but would
@@ -926,13 +926,13 @@ either schedule; no new trials need to be simulated.</p>
 </tbody>
 </table>
 <p>The table describes each schedule separately. To assess the effect of
-switching earlier, we also need the <strong>difference between
-schedules</strong> and the precision with which the simulations estimate
-that difference. Here, define the difference as the success probability
-with the switch at <span class="math inline">N=300</span> minus that
-with the switch at <span class="math inline">N=400</span>. A positive
-value means higher power under the alternative, but a higher
-false-positive probability under the null.</p>
+switching earlier, we also need the difference between schedules and the
+precision with which the simulations estimate that difference. Here,
+define the difference as the success probability with the switch at
+<span class="math inline">N=300</span> minus that with the switch at
+<span class="math inline">N=400</span>. A positive value means higher
+power under the alternative, but a higher false-positive probability
+under the null.</p>
 <p>Both schedules are evaluated on the same simulated trials. To
 quantify Monte Carlo uncertainty in their difference in success
 probability, calculate the difference between the two success indicators
@@ -959,13 +959,9 @@ comparison.</p>
 <p>Subtracting the original schedule’s success indicator from the
 earlier schedule’s indicator gives one value per simulated trial:</p>
 <ul>
-<li>
-<strong>+1</strong> if only the earlier-switch schedule
-succeeds;</li>
-<li>
-<strong>−1</strong> if only the original schedule succeeds;</li>
-<li>
-<strong>0</strong> if both succeed or both fail.</li>
+<li>+1 if only the earlier-switch schedule succeeds;</li>
+<li>−1 if only the original schedule succeeds;</li>
+<li>0 if both succeed or both fail.</li>
 </ul>
 <p>The mean of these values estimates the difference in power. Their
 standard deviation, divided by the square root of the number of

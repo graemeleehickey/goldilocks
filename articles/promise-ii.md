@@ -13,9 +13,8 @@ patients with chronic limb-threatening ischemia who had no conventional
 surgical or endovascular revascularization option. Its single-arm
 Bayesian Goldilocks design compared 180-day amputation-free survival
 (AFS) with a performance goal of 54% \[1-3\]. This vignette reconstructs
-the **planned maximum sample size of 120 patients**, with interim
-analyses after 60, 75, 90, and 105 patients entered the analysis
-population.
+the planned maximum sample size of 120 patients, with interim analyses
+after 60, 75, 90, and 105 patients entered the analysis population.
 
 The target is the 120-patient design in protocol Revision 2 and the
 corresponding operating characteristics reproduced in Table 3 of SAP
@@ -67,7 +66,7 @@ switching between event and event-free probabilities.
 | Predictive and final-imputation priors | Independent Gamma(0.001, 0.001), shape-rate |
 | Imputation intervals | \[0, 30\], (30, 60\], (60, 90\], (90, 180\] days |
 
-Table 1. Reported analysis settings \[2\]. {.table}
+**Table 1.** Reported analysis settings \[2\]. {.table}
 
 ## Interim decisions
 
@@ -90,7 +89,7 @@ knitr::kable(data.frame(
   `Stop for promising trend if PPn >` = Sn,
   `Stop for futile trend if PP120 <` = Fn,
   check.names = FALSE
-), digits = 2, caption = "Table 2. Planned interim boundaries [2, protocol Table 6].")
+), digits = 2, caption = "**Table 2.** Planned interim boundaries [2, protocol Table 6].")
 ```
 
 | Enrolled patients | Stop for promising trend if PPn \> | Stop for futile trend if PP120 \< |
@@ -100,7 +99,8 @@ knitr::kable(data.frame(
 | 90 | 0.90 | 0.15 |
 | 105 | 0.90 | 0.15 |
 
-Table 2. Planned interim boundaries \[2, protocol Table 6\]. {.table}
+**Table 2.** Planned interim boundaries \[2, protocol Table 6\].
+{.table}
 
 The ordered decisions are:
 
@@ -141,7 +141,7 @@ knitr::kable(data.frame(
   `Daily hazard` = design$base_hazard,
   `AFS at interval end` = exp(-cumsum(design$base_hazard * c(30, 30, 30, 90))),
   check.names = FALSE
-), digits = c(0, 10, 2), caption = "Table 3. Reported event-time generator [2, SAP Section 6.7].")
+), digits = c(0, 10, 2), caption = "**Table 3.** Reported event-time generator [2, SAP Section 6.7].")
 ```
 
 | Interval (days) | Daily hazard | AFS at interval end |
@@ -151,7 +151,8 @@ knitr::kable(data.frame(
 | 60-90           |  0.004045362 |                0.62 |
 | 90-180          |  0.001535004 |                0.54 |
 
-Table 3. Reported event-time generator \[2, SAP Section 6.7\]. {.table}
+**Table 3.** Reported event-time generator \[2, SAP Section 6.7\].
+{.table}
 
 For a target AFS probability \phi^\*, multiply all four hazards by
 
@@ -259,7 +260,7 @@ interim$probabilities
 
 ## Reconstructing the operating characteristics
 
-The SAP’s original-design reference is **Table 3**, not Table 2: Table 2
+The SAP’s original-design reference is Table 3, not Table 2: Table 2
 describes the later 105-patient cap. Table 3 reports power 0.8423 at AFS
 68%, power 0.9253 at AFS 70%, and type I error 0.0244 at AFS 54% \[2\].
 
@@ -293,16 +294,15 @@ assumptions or eliminate differences between enrollment mechanisms.
 |     0.70 |    0.9253 | 0.9230 (0.9176, 0.9282) |       84.6 |                 85.1 |
 |     0.75 |    0.9945 | 0.9937 (0.9919, 0.9952) |       71.7 |                 72.1 |
 
-Table 4. Planned 120-patient design: SAP Table 3 and independent
+**Table 4.** Planned 120-patient design: SAP Table 3 and independent
 reconstruction. {.table}
 
-![Figure 1. Reconstructed rejection probabilities and mean sample sizes
-compared with SAP Table 3. Vertical intervals show 95% Monte Carlo
-intervals for the
-reconstruction.](promise-ii_files/figure-html/power-plot-1.png)
+![Simulated and reported power and mean sample sizes by the assumed
+180-day amputation-free survival
+rate.](promise-ii_files/figure-html/power-plot-1.png)
 
-Figure 1. Reconstructed rejection probabilities and mean sample sizes
-compared with SAP Table 3. Vertical intervals show 95% Monte Carlo
+**Figure 1.** Reconstructed rejection probabilities and mean sample
+sizes compared with SAP Table 3. Vertical intervals show 95% Monte Carlo
 intervals for the reconstruction.
 
 Both the reference and reconstructed powers are simulation estimates.
@@ -337,7 +337,7 @@ and at 70% AFS.
 | 0.70 | 105 | promising | 0.1424 |         0.1426 |
 | 0.70 | 120 | maximum   | 0.1384 |         0.1425 |
 
-Table 5. Probabilities of stopping enrollment, by sample size and
+**Table 5.** Probabilities of stopping enrollment, by sample size and
 reason. {.table}
 
 ## Sensitivity to enrollment
@@ -356,7 +356,7 @@ unchanged.
 | Expected rates, fixed spacing | 0.54 | Not reported | 0.0266 (0.0235, 0.0299) | 76.7 |
 | Expected rates, fixed spacing | 0.70 | Not reported | 0.9275 (0.9222, 0.9325) | 85.1 |
 
-Table 6. Enrollment sensitivity analyses. {.table}
+**Table 6.** Enrollment sensitivity analyses. {.table}
 
 A simulated type I error estimate slightly above 0.025 may reflect Monte
 Carlo variation. The comparison with the SAP also depends on the assumed
@@ -380,7 +380,7 @@ exact_power <- function(n, afs) {
 knitr::kable(rbind(exact_power(101, 0.68), exact_power(101, 0.70),
                    exact_power(56, 0.75)), digits = c(0, 2, 0, 4),
              col.names = c("N", "True AFS", "Critical success count", "Power"),
-             caption = "Table 7. Fixed-sample calculations supporting the planned range.")
+             caption = "**Table 7.** Fixed-sample calculations supporting the planned range.")
 ```
 
 |   N | True AFS | Critical success count |  Power |
@@ -389,7 +389,7 @@ knitr::kable(rbind(exact_power(101, 0.68), exact_power(101, 0.70),
 | 101 |     0.70 |                     65 | 0.9093 |
 |  56 |     0.75 |                     38 | 0.9146 |
 
-Table 7. Fixed-sample calculations supporting the planned range.
+**Table 7.** Fixed-sample calculations supporting the planned range.
 {.table}
 
 These are complete-data frequentist calculations, not the power of the

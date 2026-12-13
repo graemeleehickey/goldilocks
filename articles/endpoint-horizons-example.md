@@ -60,17 +60,17 @@ knitr::kable(data.frame(
 | Interim at N = 400 |                        18 | N = 500, month 18 |
 | Maximum-N final    |                        18 | Not applicable    |
 
-**Figure 1. The prespecified 12-to-18-month schedule.** Only continued
+**Figure 1.** The prespecified 12-to-18-month schedule. Only continued
 trials reach the next look. The endpoint change occurs at N=400, before
 evaluating that look, without using its results to choose the endpoint.
 Immediate-success stopping is disabled by `Qn = 1` in this example.
 Futility always predicts the final outcome at N=500 and 18 months,
 including at the earlier 12-month looks.
 
-> **Stopping for expected success fixes the endpoint.** If accrual stops
-> at N=300, the final analysis uses those 300 participants at 12 months.
-> A nonsignificant result is a final failure: the trial does not reopen
-> at 18 months. Continued outcome collection through 18 months does not
+> Stopping for expected success fixes the endpoint. If accrual stops at
+> N=300, the final analysis uses those 300 participants at 12 months. A
+> nonsignificant result is a final failure: the trial does not reopen at
+> 18 months. Continued outcome collection through 18 months does not
 > provide a second opportunity to declare success under this design.
 
 ## Define the generating and analysis assumptions
@@ -122,8 +122,8 @@ percent and 31.36 percent, respectively. A vertical dotted line marks
 month
 12.](endpoint-horizons-example_files/figure-html/generating-event-curves-1.png)
 
-**Figure 2. Cumulative event risk under the main generating
-assumptions.** The curves show 1-S(t). Under the null, treatment follows
+**Figure 2.** Cumulative event risk under the main generating
+assumptions. The curves show 1-S(t). Under the null, treatment follows
 the control curve. Under the alternative, treatment has lower event risk
 at both endpoints: 22% versus 30% at month 12, and 31.36% versus 40.5%
 at month 18. The dotted vertical line marks month 12.
@@ -393,7 +393,7 @@ rises faster, and both curves meet at 40.5 percent at 18 months. A
 vertical dotted line marks month
 12.](endpoint-horizons-example_files/figure-html/early-benefit-event-curves-1.png)
 
-**Figure 3. Early benefit followed by equal event risks at 18 months.**
+**Figure 3.** Early benefit followed by equal event risks at 18 months.
 The curves show 1-S(t), using the same scale as Figure 2. Treatment has
 lower risk at month 12, followed by a higher hazard than control between
 months 12 and 18, so both arms reach 40.5% risk at month 18. This
@@ -460,8 +460,8 @@ knitr::kable(endpoint_summary, digits = 3, row.names = FALSE, col.names = c(
 All three probabilities use the same denominator: 500 evaluable trials
 from 500 requested trials. There were 0 failed path calculations and 0
 excluded trials. The intervals are exact 95% binomial Monte Carlo
-intervals. The endpoint-specific rows are **unconditional probabilities
-across all evaluable trials**, not probabilities conditional on stopping
+intervals. The endpoint-specific rows are unconditional probabilities
+across all evaluable trials, not probabilities conditional on stopping
 at that endpoint.
 
 Here, the second row is the probability of a false claim under the full
@@ -647,8 +647,8 @@ knitr::kable(comparison[c(
 | alternative | N = 300             |   0.560 |    0.146 |  404.8 |
 
 The table describes each schedule separately. To assess the effect of
-switching earlier, we also need the **difference between schedules** and
-the precision with which the simulations estimate that difference. Here,
+switching earlier, we also need the difference between schedules and the
+precision with which the simulations estimate that difference. Here,
 define the difference as the success probability with the switch at
 N=300 minus that with the switch at N=400. A positive value means higher
 power under the alternative, but a higher false-positive probability
@@ -684,9 +684,9 @@ stopifnot(nrow(paired) == fixed_design$N_trials, !anyNA(paired))
 Subtracting the original schedule’s success indicator from the earlier
 schedule’s indicator gives one value per simulated trial:
 
-- **+1** if only the earlier-switch schedule succeeds;
-- **−1** if only the original schedule succeeds;
-- **0** if both succeed or both fail.
+- +1 if only the earlier-switch schedule succeeds;
+- −1 if only the original schedule succeeds;
+- 0 if both succeed or both fail.
 
 The mean of these values estimates the difference in power. Their
 standard deviation, divided by the square root of the number of

@@ -65,7 +65,7 @@ knitr::kable(data.frame(
   `Complete outcomes` = sizes,
   `Minimum event-free participants` = minimum_successes,
   check.names = FALSE
-), caption = "Table 1. Exact final effectiveness thresholds in the simplified design.")
+), caption = "**Table 1.** Exact final effectiveness thresholds in the simplified design.")
 ```
 
 | Complete outcomes | Minimum event-free participants |
@@ -74,8 +74,8 @@ knitr::kable(data.frame(
 |               255 |                             144 |
 |               330 |                             184 |
 
-Table 1. Exact final effectiveness thresholds in the simplified design.
-{.table}
+**Table 1.** Exact final effectiveness thresholds in the simplified
+design. {.table}
 
 ## Event times and calendar time
 
@@ -96,7 +96,7 @@ knitr::kable(data.frame(
   `Post-blanking interval (weeks)` = c("0-2", "2-8", "8-39"),
   `Weekly hazard` = hazards,
   check.names = FALSE
-), digits = 6, caption = "Table 2. Generating hazards at 65% effectiveness.")
+), digits = 6, caption = "**Table 2.** Generating hazards at 65% effectiveness.")
 ```
 
 | Post-blanking interval (weeks) | Weekly hazard |
@@ -105,7 +105,7 @@ knitr::kable(data.frame(
 | 2-8                            |      0.006276 |
 | 8-39                           |      0.003670 |
 
-Table 2. Generating hazards at 65% effectiveness. {.table}
+**Table 2.** Generating hazards at 65% effectiveness. {.table}
 
 ``` r
 
@@ -176,9 +176,9 @@ use that cohort plus the additional participants needed to reach 330.
 Figure 1 shows the implemented decision sequence; equality crosses
 neither enrollment boundary.
 
-Figure 1. Decision flow for the simplified effectiveness-only inspIRE
-example. Both interim rules stop enrollment; all selected cohorts
-proceed to final inference after follow-up.
+**Figure 1.** Decision flow for the simplified effectiveness-only
+inspIRE example. Both interim rules stop enrollment; all selected
+cohorts proceed to final inference after follow-up.
 
 Final inference after a futile enrollment stop follows the SAP’s
 description of stopping enrollment \[2\]. It differs from
@@ -226,8 +226,8 @@ accrual schedule.
 | 0.65 | 0.9978 (0.9967, 0.9986) | 235.8 | 0.0009 |
 | 0.70 | 1.0000 (0.9996, 1.0000) | 207.2 | 0.0000 |
 
-Table 3. Simulated operating characteristics of the effectiveness-only
-example. {.table}
+**Table 3.** Simulated operating characteristics of the
+effectiveness-only example. {.table}
 
 At p_E=0.50, rejection is a false-positive result at the null boundary.
 At larger values, it is power for the effectiveness component. These
@@ -244,15 +244,14 @@ design without recalibration.
 |               0.65 |  0.4815 |  0.2927 |  0.2258 |                          0.0008 |
 |               0.70 |  0.6906 |  0.2561 |  0.0533 |                          0.0000 |
 
-Table 4. Enrollment probabilities and final success after a futile
+**Table 4.** Enrollment probabilities and final success after a futile
 enrollment stop. {.table}
 
-![Figure 2. Effectiveness rejection probabilities and mean enrollment
-under the simplified design. Vertical intervals show 95% Monte Carlo
-uncertainty; the line at 0.025 is a reference
-level.](inspire_files/figure-html/power-and-enrollment-1.png)
+![Estimated rejection probability and mean enrollment by the assumed
+effectiveness
+rate.](inspire_files/figure-html/power-and-enrollment-1.png)
 
-Figure 2. Effectiveness rejection probabilities and mean enrollment
+**Figure 2.** Effectiveness rejection probabilities and mean enrollment
 under the simplified design. Vertical intervals show 95% Monte Carlo
 uncertainty; the line at 0.025 is a reference level.
 

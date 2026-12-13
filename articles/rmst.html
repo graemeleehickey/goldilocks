@@ -74,11 +74,11 @@
 </h2>
 <p><code>method = "rmst"</code> compares the area under the treatment
 and control Kaplan-Meier curves through one prespecified restriction
-time, <code>rmst_tau</code>. The estimated effect is <strong>treatment
-minus control RMST</strong>, measured in the same time units as
-follow-up. For an adverse event, positive values mean additional
-event-free time on treatment. This unadjusted, two-arm Wald analysis
-does not assume proportional hazards.</p>
+time, <code>rmst_tau</code>. The estimated effect is treatment minus
+control RMST, measured in the same time units as follow-up. For an
+adverse event, positive values mean additional event-free time on
+treatment. This unadjusted, two-arm Wald analysis does not assume
+proportional hazards.</p>
 <p>The default restriction time is <code>end_of_study</code>. A shorter
 <code>rmst_tau</code> may be chosen in advance, but it must be positive
 and cannot exceed <code>end_of_study</code>. The same value is used for

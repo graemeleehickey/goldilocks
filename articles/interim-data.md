@@ -158,9 +158,9 @@ in either arm cannot already exceed its implied maximum.
 
 Suppose a sponsor wants external evidence to inform the prediction of
 future events, while the Bayesian survival success test uses a diffuse
-prior. Supply both `prior_surv` and `prior_surv_final`. **The latter is
+prior. Supply both `prior_surv` and `prior_surv_final`. The latter is
 used now, inside each interim predictive replicate, as well as at the
-actual final analysis.**
+actual final analysis.
 
 | Step in one interim predictive replicate | Prior used |
 |----|----|
@@ -218,7 +218,7 @@ knitr::kable(
     c("stage", "arm", "shape", "rate", "mean_hazard")
   ],
   digits = 3,
-  caption = "Gamma priors used in the two parts of this interim calculation."
+  caption = "**Table 1.** Gamma priors used in the two parts of this interim calculation."
 )
 ```
 
@@ -229,7 +229,8 @@ knitr::kable(
 | final   | control   |   0.1 |   0.1 |        1.00 |
 | final   | treatment |   0.1 |   0.1 |        1.00 |
 
-Gamma priors used in the two parts of this interim calculation. {.table}
+**Table 1.** Gamma priors used in the two parts of this interim
+calculation. {.table}
 
 ``` r
 
@@ -243,10 +244,10 @@ Here the rows labelled `final` describe the analysis prior already used
 to test the hypothetical completed datasets. `diagnostics$posterior`
 describes the predictive posterior based on the observed interim data.
 
-**Omitting `prior_surv_final` would also use `predictive_prior` in the
+Omitting `prior_surv_final` would also use `predictive_prior` in the
 success tests. The package does not automatically replace an informative
-predictive prior with a weak analysis prior.** The two priors need not
-be distinct; the default intentionally uses one prior for both roles.
+predictive prior with a weak analysis prior. The two priors need not be
+distinct; the default intentionally uses one prior for both roles.
 
 Use the same `prior_surv` and `prior_surv_final` in
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)

@@ -441,7 +441,7 @@ survival_adapt(
   the Bayesian survival success criterion. To use different priors for
   these roles, supply `prior_surv_final` explicitly; an informative
   predictive prior is otherwise also the default analysis prior. See
-  **Predictive and analysis priors** below.
+  Predictive and analysis priors below.
 
 - generation_cutpoints:
 
@@ -896,9 +896,9 @@ posterior. This affects at most one subject per interim look.
 
 ## Predictive and analysis priors
 
-For `method = "bayes-surv"`, `prior_surv_final` is used **during interim
-calculations as well as at the actual final analysis**. The two
-arguments specify different roles, not simply different calendar stages:
+For `method = "bayes-surv"`, `prior_surv_final` is used during interim
+calculations as well as at the actual final analysis. The two arguments
+specify different roles, not simply different calendar stages:
 
 |  |  |
 |----|----|
@@ -918,9 +918,9 @@ and `Fn`.
 
 To incorporate external evidence in prediction while using a weak
 analysis prior, explicitly supply an informative `prior_surv` and the
-chosen weak `prior_surv_final`. **Omitting `prior_surv_final` uses
+chosen weak `prior_surv_final`. Omitting `prior_surv_final` uses
 `prior_surv` for both roles; the package does not automatically weaken
-the analysis prior.** The predictive prior can still affect the selected
+the analysis prior. The predictive prior can still affect the selected
 sample size and stopping decision, so calibrate the design using both
 prespecified priors.
 

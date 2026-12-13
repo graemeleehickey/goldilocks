@@ -68,8 +68,8 @@ and row subsets.
 
 These intervals describe uncertainty from using a finite number of
 simulated trials under fixed design and data-generating assumptions.
-They are **not clinical confidence intervals**, treatment-effect
-intervals, or measures of model uncertainty.
+They are not clinical confidence intervals, treatment-effect intervals,
+or measures of model uncertainty.
 
 Results from
 [`apply_stopping_rules()`](https://graemeleehickey.github.io/goldilocks/reference/apply_stopping_rules.md)

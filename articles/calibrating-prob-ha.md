@@ -126,9 +126,9 @@ is the estimated type I error. Its `power_mc_lower` and `power_mc_upper`
 columns form a 95% Wilson Monte Carlo interval. We apply the following
 deliberately conservative screening rule:
 
-- **controlled**: the upper Monte Carlo bound is at or below the target;
-- **not controlled**: the lower bound is above the target; and
-- **inconclusive**: the interval overlaps the target.
+- controlled: the upper Monte Carlo bound is at or below the target;
+- not controlled: the lower bound is above the target; and
+- inconclusive: the interval overlaps the target.
 
 ``` r
 

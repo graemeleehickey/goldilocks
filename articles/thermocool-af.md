@@ -64,7 +64,7 @@ this is P\_{n,\ell}. The reported rules were:
 - Otherwise, stop accrual for expected success if P\_{n,\ell} \ge 0.90
   at n=150, or P\_{n,\ell} \ge 0.80 at n=175 or 200, and continue
   follow-up.
-- Stop for futility if **both** P\_{n,\ell}\<0.01 and
+- Stop for futility if both P\_{n,\ell}\<0.01 and
   P\_{n\_{\max},\ell}\<0.01.
 - Otherwise, continue accrual.
 
@@ -103,7 +103,8 @@ look because a predictive probability cannot be strictly greater than
 one. The package requires `Sn <= Qn` at every look; setting them equal
 removes the expected-success interval at that look.
 
-For the ThermoCool-inspired mapping, the threshold vectors are:
+We use the following thresholds to approximate the ThermoCool AF
+stopping rules.
 
 ``` r
 
@@ -171,7 +172,7 @@ probabilities.
 
 `goldilocks` represents this structure with `method = "bayes-bin"` and
 `binary_imputation = "event-time"`. The package is parameterized on
-event probability, so the code models chronic **failure** rather than
+event probability, so the code models chronic failure rather than
 chronic success:
 
 p\_{\text{failure}} = 1 - p\_{\text{chronic success}}.

@@ -180,15 +180,10 @@ intervals for pairwise differences.</p>
 a 95% Wilson Monte Carlo interval. We apply the following deliberately
 conservative screening rule:</p>
 <ul>
-<li>
-<strong>controlled</strong>: the upper Monte Carlo bound is at or
-below the target;</li>
-<li>
-<strong>not controlled</strong>: the lower bound is above the
-target; and</li>
-<li>
-<strong>inconclusive</strong>: the interval overlaps the
-target.</li>
+<li>controlled: the upper Monte Carlo bound is at or below the
+target;</li>
+<li>not controlled: the lower bound is above the target; and</li>
+<li>inconclusive: the interval overlaps the target.</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">classify_type1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">summary</span>, <span class="va">target</span><span class="op">)</span> <span class="op">{</span></span>

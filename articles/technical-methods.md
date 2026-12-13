@@ -7,9 +7,9 @@ design of Broglio, Connor, and Berry (2014) for time-to-event and
 fixed-time binary endpoints. This vignette outlines the technical
 details of the design, including notation, the continuous-time
 enrollment process, the piecewise-exponential event-time model, Gamma
-posterior updating, posterior **predictive probabilities**, interim
-decision rules, final analysis options, and simulation-based
-calibration. The package vignettes [Two-arm randomized
+posterior updating, posterior predictive probabilities, interim decision
+rules, final analysis options, and simulation-based calibration. The
+package vignettes [Two-arm randomized
 trials](https://graemeleehickey.github.io/goldilocks/articles/two-arm.md),
 [Bayesian piecewise-exponential
 designs](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.md),
@@ -275,8 +275,8 @@ form is what makes the Gamma posterior update available in closed form.
 ### 3.1 Independent dropout and administrative censoring
 
 For treatment arm z, let p_z be `prop_loss` and let \tau =
-\texttt{end\\of\\study} be the planned follow-up duration **per
-subject**, measured from enrollment. The simulator independently draws
+\texttt{end\\of\\study} be the planned follow-up duration per subject,
+measured from enrollment. The simulator independently draws
 
 D_i \mid Z_i=z \sim \operatorname{Exponential}(\eta_z), \qquad \eta_z =
 -\log(1-p_z)/\tau,
@@ -302,8 +302,8 @@ censoring; ties have probability zero under the continuous model. At an
 interim calendar cut, these observations are additionally limited to
 each enrolled subject’s available follow-up.
 
-**`prop_loss` describes the dropout distribution, not the observed
-fraction censored by dropout.** If S_z(t) is the underlying event-free
+`prop_loss` describes the dropout distribution, not the observed
+fraction censored by dropout. If S_z(t) is the underlying event-free
 survival curve, the probability of observed dropout by the full
 follow-up horizon is
 
@@ -359,8 +359,8 @@ two-row interval-specific matrix. Both arms must be specified, and no
 borrowing occurs between them. `prior_surv_final` accepts the same
 specifications and defaults to `prior_surv`; priors may therefore differ
 by analysis stage, arm, and interval. For `method = "bayes-surv"`,
-**`prior_surv_final` is used during interim calculations as well as at
-the actual final analysis**:
+`prior_surv_final` is used during interim calculations as well as at the
+actual final analysis:
 
 | Calculation | Prior used |
 |----|----|
@@ -370,10 +370,10 @@ the actual final analysis**:
 | Analyze the actual final data | `prior_surv_final` |
 
 An informative predictive prior can bring in external evidence while a
-separate weak analysis prior defines the success criterion. **Both must
-be specified explicitly for this separation: omitting `prior_surv_final`
+separate weak analysis prior defines the success criterion. Both must be
+specified explicitly for this separation: omitting `prior_surv_final`
 makes it equal to `prior_surv`, including when `prior_surv` is
-informative.** These roles also apply to
+informative. These roles also apply to
 [`evaluate_interim()`](https://graemeleehickey.github.io/goldilocks/reference/evaluate_interim.md),
 which performs the two interim calculations. See the [worked
 example](https://graemeleehickey.github.io/goldilocks/articles/interim-data.html#using-separate-predictive-and-analysis-priors).
@@ -1167,7 +1167,7 @@ averaged.
 
 The independent dropout mechanism in [Section
 3.1](#independent-dropout-and-administrative-censoring) supports
-right-censored survival inference within each arm. It does **not** imply
+right-censored survival inference within each arm. It does not imply
 unbiased complete-case binary inference: early events can be ascertained
 before dropout, while later endpoint outcomes can be missing. Excluding
 the latter can overestimate the fixed-time event probability and distort

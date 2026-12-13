@@ -95,7 +95,7 @@ particularly when rates are low or a rate change is not an integer time;</p></li
 <code>lambda_time = 0</code> to <code>lambda_time = NULL</code> for a constant rate, and change
 <code>lambda_time = c(0, t1, t2)</code> to <code>lambda_time = c(t1, t2)</code> for a piecewise
 rate.</p></li>
-</ul><p><code>enrollment()</code> treats time zero as <strong>first patient in</strong>, matching the time
+</ul><p><code>enrollment()</code> treats time zero as first patient in, matching the time
 origin used throughout <code>goldilocks</code>. The first returned enrollment time is
 therefore fixed at zero. The remaining <code>N_total - 1</code> arrivals form a
 continuous-time non-homogeneous Poisson process whose rate is constant

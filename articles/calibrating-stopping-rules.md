@@ -323,16 +323,14 @@ whether continuing to maximum N is futile. Dashed lines show the
 corresponding boundaries. No further interim decisions are made after
 stopping.
 
-![Interim decisions for three trials under rule_1 in the alternative
-scenario. Only reached looks are shown. Expected success requires the
-blue probability to exceed its boundary; futility requires the orange
-probability to fall below its
-boundary.](calibrating-stopping-rules_files/figure-html/audit-figure-1.png)
+![Predictive probabilities and stopping thresholds at successive interim
+analyses in three simulated
+trials.](calibrating-stopping-rules_files/figure-html/audit-figure-1.png)
 
-Interim decisions for three trials under rule_1 in the alternative
-scenario. Only reached looks are shown. Expected success requires the
-blue probability to exceed its boundary; futility requires the orange
-probability to fall below its boundary.
+**Figure 1.** Interim decisions for three trials under rule_1 in the
+alternative scenario. Only reached looks are shown. Expected success
+requires the blue probability to exceed its boundary; futility requires
+the orange probability to fall below its boundary.
 
 An expected-success stop is a decision to stop enrollment, rather than a
 declaration that the trial has succeeded. The final analysis must still

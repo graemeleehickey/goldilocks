@@ -310,10 +310,9 @@ but do not reproduce the ADVENT calibration.</p>
 <p>The SAP provides the exact default piecewise-exponential generators
 used in its operating-characteristic simulations. Because their hazards
 are expressed per patient-day and their Gamma prior rates use
-patient-day exposure, this vignette uses <strong>days as the single
-numeric time unit supplied to <code>goldilocks</code></strong>. The SAP
-also treats 30 days as one simulation month, so 12 months is represented
-as 360 days.</p>
+patient-day exposure, this vignette uses days as the single numeric time
+unit supplied to <code>goldilocks</code>. The SAP also treats 30 days as
+one simulation month, so 12 months is represented as 360 days.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">days_per_month</span> <span class="op">&lt;-</span> <span class="fl">30L</span></span>
 <span><span class="va">follow_up_months</span> <span class="op">&lt;-</span> <span class="fl">12L</span></span>
@@ -690,9 +689,8 @@ trial. Accrual speed remains worth sensitivity checking: faster accrual
 reduces the amount of observed endpoint information available at interim
 looks.</p>
 <p>The following <code><a href="../reference/sim_trial.html">sim_trial()</a></code> analysis simulates and
-evaluates the effectiveness endpoint for <strong>one trial
-replicate</strong>. It does not estimate operating characteristics over
-repeated trials.</p>
+evaluates the effectiveness endpoint for one trial replicate. It does
+not estimate operating characteristics over repeated trials.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4601</span><span class="op">)</span></span>
 <span></span>
@@ -765,8 +763,8 @@ threshold. Success in the code means:</p>
 0.08
 \mid \text{data}) &gt; 0.966.
 </span></p>
-<p>This <code><a href="../reference/sim_trial.html">sim_trial()</a></code> analysis likewise represents
-<strong>one trial replicate</strong> for the safety endpoint.</p>
+<p>This <code><a href="../reference/sim_trial.html">sim_trial()</a></code> analysis likewise represents one trial
+replicate for the safety endpoint.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4602</span><span class="op">)</span></span>
 <span></span>

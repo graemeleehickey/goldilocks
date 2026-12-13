@@ -229,9 +229,9 @@ enrollment in either arm cannot already exceed its implied maximum.</p>
 <p>Suppose a sponsor wants external evidence to inform the prediction of
 future events, while the Bayesian survival success test uses a diffuse
 prior. Supply both <code>prior_surv</code> and
-<code>prior_surv_final</code>. <strong>The latter is used now, inside
-each interim predictive replicate, as well as at the actual final
-analysis.</strong></p>
+<code>prior_surv_final</code>. The latter is used now, inside each
+interim predictive replicate, as well as at the actual final
+analysis.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -302,11 +302,12 @@ on Monte Carlo precision</a>.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stage"</span>, <span class="st">"arm"</span>, <span class="st">"shape"</span>, <span class="st">"rate"</span>, <span class="st">"mean_hazard"</span><span class="op">)</span></span>
 <span>  <span class="op">]</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  caption <span class="op">=</span> <span class="st">"Gamma priors used in the two parts of this interim calculation."</span></span>
+<span>  caption <span class="op">=</span> <span class="st">"**Table 1.** Gamma priors used in the two parts of this interim calculation."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Gamma priors used in the two parts of this interim
-calculation.</caption>
+<caption>
+<strong>Table 1.</strong> Gamma priors used in the two parts of
+this interim calculation.</caption>
 <thead><tr class="header">
 <th align="left">stage</th>
 <th align="left">arm</th>
@@ -354,11 +355,11 @@ calculation.</caption>
 already used to test the hypothetical completed datasets.
 <code>diagnostics$posterior</code> describes the predictive posterior
 based on the observed interim data.</p>
-<p><strong>Omitting <code>prior_surv_final</code> would also use
+<p>Omitting <code>prior_surv_final</code> would also use
 <code>predictive_prior</code> in the success tests. The package does not
 automatically replace an informative predictive prior with a weak
-analysis prior.</strong> The two priors need not be distinct; the
-default intentionally uses one prior for both roles.</p>
+analysis prior. The two priors need not be distinct; the default
+intentionally uses one prior for both roles.</p>
 <p>Use the same <code>prior_surv</code> and
 <code>prior_surv_final</code> in <code><a href="../reference/sim_trial.html">sim_trial()</a></code> or
 <code><a href="../reference/sim_trials.html">sim_trials()</a></code> when evaluating the design. At the final

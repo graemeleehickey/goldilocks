@@ -188,9 +188,9 @@ illustrate the analysis but do not reproduce the ADVENT calibration.
 The SAP provides the exact default piecewise-exponential generators used
 in its operating-characteristic simulations. Because their hazards are
 expressed per patient-day and their Gamma prior rates use patient-day
-exposure, this vignette uses **days as the single numeric time unit
-supplied to `goldilocks`**. The SAP also treats 30 days as one
-simulation month, so 12 months is represented as 360 days.
+exposure, this vignette uses days as the single numeric time unit
+supplied to `goldilocks`. The SAP also treats 30 days as one simulation
+month, so 12 months is represented as 360 days.
 
 ``` r
 
@@ -464,8 +464,8 @@ looks.
 
 The following
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-analysis simulates and evaluates the effectiveness endpoint for **one
-trial replicate**. It does not estimate operating characteristics over
+analysis simulates and evaluates the effectiveness endpoint for one
+trial replicate. It does not estimate operating characteristics over
 repeated trials.
 
 ``` r
@@ -536,7 +536,7 @@ threshold. Success in the code means:
 
 This
 [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
-analysis likewise represents **one trial replicate** for the safety
+analysis likewise represents one trial replicate for the safety
 endpoint.
 
 ``` r

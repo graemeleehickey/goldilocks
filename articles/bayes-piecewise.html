@@ -81,11 +81,11 @@ well-approximated by an exponential distribution. In practice, neither
 assumption always holds. This vignette shows how to set up a Goldilocks
 design with:</p>
 <ul>
-<li>a <strong>piecewise-exponential</strong> hazard, in which the
-constant hazard rate changes at one or more cut-points; and</li>
-<li>a <strong>Bayesian decision rule</strong>
-(<code>method = "bayes-surv"</code>) using a posterior probability
-threshold on the cumulative-failure-probability scale.</li>
+<li>a piecewise-exponential hazard, in which the constant hazard rate
+changes at one or more cut-points; and</li>
+<li>a Bayesian decision rule (<code>method = "bayes-surv"</code>) using
+a posterior probability threshold on the cumulative-failure-probability
+scale.</li>
 </ul>
 <p>We first use a small example to show the analysis of one adaptive
 trial, then outline the repeated simulations needed to evaluate
@@ -138,7 +138,7 @@ hazards.</p>
 <h2 id="setting-up-the-design">Setting up the design<a class="anchor" aria-label="anchor" href="#setting-up-the-design"></a>
 </h2>
 <p>Suppose the primary endpoint is overall survival at 24 months. Based
-on prior data, we expect the <strong>control</strong> arm to have:</p>
+on prior data, we expect the control arm to have:</p>
 <ul>
 <li>30% mortality by 6 months (an “early high-risk” window), and</li>
 <li>50% mortality by 24 months overall.</li>

@@ -63,8 +63,8 @@ survival, RMST, and Bayesian binary examples. For RMST use
 `h0` in the same time units as follow-up.
 
 For `method = "bayes-surv"`, `prior_surv` generates predictive outcomes,
-while `prior_surv_final` tests each hypothetical completed trial **at
-the interim look** and governs the actual final analysis. To incorporate
+while `prior_surv_final` tests each hypothetical completed trial at the
+interim look and governs the actual final analysis. To incorporate
 external evidence only in prediction, supply both priors explicitly.
 Omitting `prior_surv_final` uses `prior_surv` for both roles. Bayesian
 binary success tests instead use `prior_bin`. See the [worked example of

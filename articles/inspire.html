@@ -173,10 +173,11 @@ posterior Monte Carlo draws.</p>
 <span>  `Complete outcomes` <span class="op">=</span> <span class="va">sizes</span>,</span>
 <span>  `Minimum event-free participants` <span class="op">=</span> <span class="va">minimum_successes</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"Table 1. Exact final effectiveness thresholds in the simplified design."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"**Table 1.** Exact final effectiveness thresholds in the simplified design."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Table 1. Exact final effectiveness thresholds in the simplified
-design.</caption>
+<caption>
+<strong>Table 1.</strong> Exact final effectiveness thresholds
+in the simplified design.</caption>
 <thead><tr class="header">
 <th align="right">Complete outcomes</th>
 <th align="right">Minimum event-free participants</th>
@@ -216,9 +217,11 @@ SAP’s table.</p>
 <span>  `Post-blanking interval (weeks)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0-2"</span>, <span class="st">"2-8"</span>, <span class="st">"8-39"</span><span class="op">)</span>,</span>
 <span>  `Weekly hazard` <span class="op">=</span> <span class="va">hazards</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">6</span>, caption <span class="op">=</span> <span class="st">"Table 2. Generating hazards at 65% effectiveness."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">6</span>, caption <span class="op">=</span> <span class="st">"**Table 2.** Generating hazards at 65% effectiveness."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Table 2. Generating hazards at 65% effectiveness.</caption>
+<caption>
+<strong>Table 2.</strong> Generating hazards at 65%
+effectiveness.</caption>
 <thead><tr class="header">
 <th align="left">Post-blanking interval (weeks)</th>
 <th align="right">Weekly hazard</th>
@@ -298,9 +301,9 @@ participants needed to reach 330. Figure 1 shows the implemented
 decision sequence; equality crosses neither enrollment boundary.</p>
 <div id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:800px;" class="grViz html-widget"></div>
 <script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"diagram":"\ndigraph inspire_decisions {\n  graph [rankdir = TB, bgcolor = transparent, ranksep = 0.34, nodesep = 0.30]\n  node [shape = box, style = \"rounded,filled\", fillcolor = \"#F5F7F8\",\n        color = \"#52616B\", fontname = Helvetica, fontsize = 13,\n        margin = \"0.12,0.09\", penwidth = 1.1]\n  edge [color = \"#52616B\", fontname = Helvetica, fontsize = 11, arrowsize = 0.7]\n\n  look [label = \"Enrollment look\nn = 180 or 255\"]\n  promising [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n             label = \"PP(n) > 0.90?\"]\n  stop_promising [label = \"Stop enrollment\nPromising result\", fillcolor = \"#E8F2F5\"]\n  futile [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n          label = \"PP(330) < 0.025?\"]\n  stop_futile [label = \"Stop enrollment\nFutile result\", fillcolor = \"#FFF2DF\"]\n  continue [label = \"Continue enrollment\"]\n  maximum [label = \"Reach maximum\nn = 330\"]\n  followup [label = \"Keep the selected cohort\nComplete 52 weeks per participant\"]\n  final [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n         label = \"Final posterior\nPr(pE > 0.50 | data)\n> 0.9775?\"]\n  success [label = \"Effectiveness established\", fillcolor = \"#E5F2EA\"]\n  failure [label = \"Effectiveness not established\", fillcolor = \"#FFF2DF\"]\n\n  look -> promising\n  promising -> stop_promising [label = \"Yes\"]\n  promising -> futile [label = \"No\"]\n  futile -> stop_futile [label = \"Yes\"]\n  futile -> continue [label = \"No\"]\n  continue -> look [label = \"After n = 180:\nnext look at 255\", constraint = false]\n  continue -> maximum [label = \"After n = 255\"]\n  stop_promising -> followup\n  stop_futile -> followup\n  maximum -> followup\n  followup -> final\n  final -> success [label = \"Yes\"]\n  final -> failure [label = \"No\"]\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p class="caption">
-Figure 1. Decision flow for the simplified effectiveness-only inspIRE
-example. Both interim rules stop enrollment; all selected cohorts
-proceed to final inference after follow-up.
+<strong>Figure 1.</strong> Decision flow for the simplified
+effectiveness-only inspIRE example. Both interim rules stop enrollment;
+all selected cohorts proceed to final inference after follow-up.
 </p>
 <p>Final inference after a futile enrollment stop follows the SAP’s
 description of stopping enrollment [2]. It differs from
@@ -335,8 +338,9 @@ draws per analysis. The scenarios vary the true effectiveness
 probability, using the same design, no dropout, and the realistic
 accrual schedule.</p>
 <table class="table">
-<caption>Table 3. Simulated operating characteristics of the
-effectiveness-only example.</caption>
+<caption>
+<strong>Table 3.</strong> Simulated operating characteristics
+of the effectiveness-only example.</caption>
 <colgroup>
 <col width="23%">
 <col width="50%">
@@ -385,8 +389,9 @@ rates also depend on the predictive simulation and modeling assumptions.
 The final threshold is taken from the original design without
 recalibration.</p>
 <table class="table">
-<caption>Table 4. Enrollment probabilities and final success after a
-futile enrollment stop.</caption>
+<caption>
+<strong>Table 4.</strong> Enrollment probabilities and final
+success after a futile enrollment stop.</caption>
 <colgroup>
 <col width="25%">
 <col width="10%">
@@ -433,10 +438,10 @@ futile enrollment stop.</caption>
 </tbody>
 </table>
 <div class="figure">
-<img src="inspire_files/figure-html/power-and-enrollment-1.png" class="r-plt" alt="Figure 2. Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level." width="100%"><p class="caption">
-Figure 2. Effectiveness rejection probabilities and mean enrollment
-under the simplified design. Vertical intervals show 95% Monte Carlo
-uncertainty; the line at 0.025 is a reference level.
+<img src="inspire_files/figure-html/power-and-enrollment-1.png" class="r-plt" alt="Estimated rejection probability and mean enrollment by the assumed effectiveness rate." width="100%"><p class="caption">
+<strong>Figure 2.</strong> Effectiveness rejection probabilities and
+mean enrollment under the simplified design. Vertical intervals show 95%
+Monte Carlo uncertainty; the line at 0.025 is a reference level.
 </p>
 </div>
 </div>

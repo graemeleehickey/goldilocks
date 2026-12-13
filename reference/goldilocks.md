@@ -16,7 +16,7 @@ continuing accrual would be futile, or whether enrollment should
 continue. The algorithm explicitly accounts for completion of planned
 follow-up before the primary analysis. Broglio et al. (2014) refer to
 this as a Goldilocks trial design, as it is constantly asking the
-question, **“Is the sample size too big, too small, or just right?”**
+question, “Is the sample size too big, too small, or just right?”
 
 ## References
 
