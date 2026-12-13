@@ -44,11 +44,10 @@ failure probability (or, equivalently, 1 - h_0 is a target survival
 probability) drawn from external evidence such as a published rate,
 registry, or historical cohort. In clinical-trial terminology this
 benchmark may be referred to as a performance goal (PG) or objective
-performance criterion (OPC). With `alternative = "less"` and `prob_ha`,
-the trial declares success when
+performance criterion (OPC). With `alternative = "less"` and success
+threshold c specified by `prob_ha`, the trial declares success when
 
-\Pr(p\_{\text{treatment}} \< h_0 \mid \text{data}) \\\>\\
-\texttt{prob\\ha},
+\Pr(p\_{\text{treatment}} \< h_0 \mid \text{data}) \\\>\\ c,
 
 i.e. when the posterior assigns enough mass to “the experimental therapy
 has a lower failure rate than the benchmark”. Choosing
@@ -73,8 +72,8 @@ for a worked specification of the two prior roles.
 
 ## Setting up the design
 
-The examples use `N_mcmc = 2000` to keep them quick to run. A final
-survival analysis needs more draws, particularly near `prob_ha`; see the
+The examples use `N_mcmc = 2000` to keep them quick to run. For a final
+Bayesian survival analysis, assess precision near `prob_ha` using the
 [guidance on Monte Carlo
 precision](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
@@ -400,8 +399,9 @@ shows how sensitive the design is to this assumption.
 
 Kaplan EL, Meier P. Nonparametric estimation from incomplete
 observations. *Journal of the American Statistical Association*, 1958;
-**53**: 457-481. <doi:10.1080/01621459.1958.10501452>.
+**53**: 457-481.
+[doi:10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452).
 
 Klein JP, Moeschberger ML. *Survival Analysis: Techniques for Censored
 and Truncated Data*. 2nd ed. Springer, 2003. Sections 4.2-4.3.
-<doi:10.1007/b97377>.
+[doi:10.1007/b97377](https://doi.org/10.1007/b97377).

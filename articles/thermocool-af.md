@@ -846,9 +846,9 @@ with the reported trial results.
   drug therapy and radiofrequency catheter ablation in patients with
   paroxysmal atrial fibrillation: a randomized controlled
   trial](https://doi.org/10.1001/jama.2009.2029). *JAMA*.
-  2010;303(4):333-340. <doi:10.1001/jama.2009.2029>. The article reports
-  the analysis boundaries and observed Kaplan–Meier results, but not the
-  numerical simulation generator or accrual schedule.
+  2010;303(4):333-340. The article reports the analysis boundaries and
+  observed Kaplan–Meier results, but not the numerical simulation
+  generator or accrual schedule.
 
 - U.S. Food and Drug Administration. [Summary of Safety and
   Effectiveness Data, PMA

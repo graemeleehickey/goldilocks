@@ -309,7 +309,7 @@ terms of interval-specific event counts and exposure times. Define</p>
   \{ \min(T_i, s_j) - s_{j-1} \}_+ I(T_i &gt; s_{j-1}).</span></p>
 <p>Up to factors not involving <span class="math inline">\lambda_{zj}</span>, the likelihood contribution for
 treatment value <span class="math inline">z</span> is</p>
-<p><span class="math display">L_z(\boldsymbol{\lambda}_z; \mathcal{D})
+<p><span class="math display">L_z(\boldsymbol{\lambda}_z; \mathbf{D})
   \propto
   \prod_{j=1}^{J}
   \lambda_{zj}^{d_{zj}} \exp(-\lambda_{zj}y_{zj}),</span></p>
@@ -320,9 +320,9 @@ available in closed form.</p>
 <div class="section level3">
 <h3 id="independent-dropout-and-administrative-censoring">3.1 Independent dropout and administrative censoring<a class="anchor" aria-label="anchor" href="#independent-dropout-and-administrative-censoring"></a>
 </h3>
-<p>For treatment arm <span class="math inline">z</span>, let <span class="math inline">p_z</span> be <code>prop_loss</code> and let <span class="math inline">\tau = \texttt{end\_of\_study}</span> be the planned
-follow-up duration per subject, measured from enrollment. The simulator
-independently draws</p>
+<p>For treatment arm <span class="math inline">z</span>, let <span class="math inline">p_z</span> be <code>prop_loss</code> and let <span class="math inline">\tau</span> (<code>end_of_study</code>) be the
+planned follow-up duration per subject, measured from enrollment. The
+simulator independently draws</p>
 <p><span class="math display">D_i \mid Z_i=z \sim
 \operatorname{Exponential}(\eta_z), \qquad
 \eta_z = -\log(1-p_z)/\tau,</span></p>
@@ -452,7 +452,7 @@ frequentist completed-data tests have no analysis prior.</p>
 number of observed events for treatment value <span class="math inline">z</span>, interval <span class="math inline">j</span>, and let <span class="math inline">y_{zj}</span> be the total observed exposure time
 for that treatment value and interval. Gamma-exponential conjugacy
 gives</p>
-<p><span class="math display">\lambda_{zj} \mid \mathcal{D}
+<p><span class="math display">\lambda_{zj} \mid \mathbf{D}
   \sim \operatorname{Gamma}(\alpha_{0zj} + d_{zj}, \beta_{0zj} +
 y_{zj}).</span></p>
 <p>The package obtains <span class="math inline">(d_{zj}, y_{zj})</span>
@@ -480,7 +480,7 @@ sensitivity-check historical analyses.</li>
 treatment-arm interval has no exposed subjects.</li>
 </ul>
 <p>The posterior density factorizes as</p>
-<p><span class="math display">\pi(\boldsymbol{\lambda} \mid \mathcal{D})
+<p><span class="math display">\pi(\boldsymbol{\lambda} \mid \mathbf{D})
   =
   \prod_z \prod_{j=1}^{J}
   \pi(\lambda_{zj} \mid d_{zj}, y_{zj}),</span></p>
@@ -538,26 +538,27 @@ unconditional draws from the same piecewise-exponential model, as in
 calculation is <span class="math inline">N_{\max}-n_\ell</span>; their
 individual future enrollment times are not needed for this predictive
 calculation.</p>
-<p>Let <span class="math inline">\mathcal{D}_{\ell}^{\mathrm{obs}}</span> denote the
-data observed at look <span class="math inline">\ell</span>, and let
-<span class="math inline">\mathcal{D}^{\mathrm{mis}}</span> denote
-unobserved event times and future censoring indicators. The posterior
-predictive density is</p>
-<p><span class="math display">p(\mathcal{D}^{\mathrm{mis}} \mid
-\mathcal{D}_{\ell}^{\mathrm{obs}})
+<p>Let <span class="math inline">\mathbf{D}_{\ell}^{\mathrm{obs}}</span>
+denote the data observed at look <span class="math inline">\ell</span>,
+and let <span class="math inline">\mathbf{D}^{\mathrm{mis}}</span>
+denote unobserved event times and future censoring indicators. The
+posterior predictive density is</p>
+<p><span class="math display">p(\mathbf{D}^{\mathrm{mis}} \mid
+\mathbf{D}_{\ell}^{\mathrm{obs}})
   =
   \int
-  p(\mathcal{D}^{\mathrm{mis}} \mid \boldsymbol{\lambda})
-  \pi(\boldsymbol{\lambda} \mid \mathcal{D}_{\ell}^{\mathrm{obs}})
+  p(\mathbf{D}^{\mathrm{mis}} \mid \boldsymbol{\lambda})
+  \pi(\boldsymbol{\lambda} \mid \mathbf{D}_{\ell}^{\mathrm{obs}})
   d\boldsymbol{\lambda}.</span></p>
 <p>The package approximates this integral by Monte Carlo simulation.
 Each replicate draws <span class="math inline">\boldsymbol{\lambda}</span> from its interim
 posterior, completes the unobserved outcomes conditional on those
 hazards, and applies the prespecified analysis. Treatment assignments
-remain fixed. Bayesian survival, log-rank, Cox, and RMST analyses use
-completed follow-up and event outcomes; fixed-horizon binary analyses
-use completed event counts and denominators by arm, which are sufficient
-statistics for the risk-difference and beta-binomial methods.</p>
+remain fixed. Bayesian survival, log-rank, Cox, RMST, and Kaplan-Meier
+analyses use completed follow-up and event outcomes. Fixed-time binary
+analyses use completed event counts and denominators by arm, which are
+sufficient statistics for the risk-difference and beta-binomial
+methods.</p>
 </div>
 <div class="section level2">
 <h2 id="interim-decision-rule">6. Interim decision rule<a class="anchor" aria-label="anchor" href="#interim-decision-rule"></a>
@@ -566,14 +567,14 @@ statistics for the risk-difference and beta-binomial methods.</p>
 first estimates the posterior of the hazard parameters from the
 currently observable data. It then uses Monte Carlo integration to
 approximate <span class="math inline">P_{n_\ell}</span> and <span class="math inline">P_{\max,\ell}</span>.</p>
-<p>Let <span class="math inline">\psi(\mathcal{D})</span> be the final
+<p>Let <span class="math inline">\psi(\mathbf{D})</span> be the final
 success indicator for a completed analysis dataset:</p>
-<p><span class="math display">\psi(\mathcal{D}) =
-  I\{Q(\mathcal{D}) &gt; c\},</span></p>
-<p>where <span class="math inline">Q(\mathcal{D})</span> is the final
+<p><span class="math display">\psi(\mathbf{D}) =
+  I\{Q(\mathbf{D}) &gt; c\},</span></p>
+<p>where <span class="math inline">Q(\mathbf{D})</span> is the final
 analysis quantity and <span class="math inline">c</span> is the success
 threshold. In package notation, <span class="math inline">c</span> is
-set by <code>prob_ha</code>. The final analysis quantity <span class="math inline">Q(\mathcal{D})</span> depends on the analysis
+set by <code>prob_ha</code>. The final analysis quantity <span class="math inline">Q(\mathbf{D})</span> depends on the analysis
 method:</p>
 <table class="table">
 <colgroup>
@@ -585,7 +586,7 @@ method:</p>
 <thead><tr class="header">
 <th>Design setting</th>
 <th><code>method</code></th>
-<th><span class="math inline">Q(\mathcal{D})</span></th>
+<th><span class="math inline">Q(\mathbf{D})</span></th>
 <th>Supported alternatives</th>
 </tr></thead>
 <tbody>
@@ -593,7 +594,7 @@ method:</p>
 <td>Two-arm randomized trial</td>
 <td><code>logrank</code></td>
 <td>
-<span class="math inline">1-p(\mathcal{D})</span>, where <span class="math inline">p(\mathcal{D})</span> is the traditional log-rank
+<span class="math inline">1-p(\mathbf{D})</span>, where <span class="math inline">p(\mathbf{D})</span> is the traditional log-rank
 test P-value, with one-sided variants defined in <a href="#frequentist-final-tests">Section 7.1</a>
 </td>
 <td>
@@ -605,7 +606,7 @@ test P-value, with one-sided variants defined in <a href="#frequentist-final-tes
 <td>Two-arm randomized trial</td>
 <td><code>rmst</code></td>
 <td>
-<span class="math inline">1-p(\mathcal{D})</span> for a Wald test of
+<span class="math inline">1-p(\mathbf{D})</span> for a Wald test of
 the treatment-control RMST difference through <code>rmst_tau</code>
 </td>
 <td>
@@ -617,7 +618,7 @@ the treatment-control RMST difference through <code>rmst_tau</code>
 <td>Two-arm randomized trial</td>
 <td><code>cox</code></td>
 <td>
-<span class="math inline">1-p(\mathcal{D})</span>, where <span class="math inline">p(\mathcal{D})</span> is the traditional Wald-test
+<span class="math inline">1-p(\mathbf{D})</span>, where <span class="math inline">p(\mathbf{D})</span> is the traditional Wald-test
 P-value, with one-sided variants defined in <a href="#frequentist-final-tests">Section 7.1</a>
 </td>
 <td>
@@ -629,7 +630,7 @@ P-value, with one-sided variants defined in <a href="#frequentist-final-tests">S
 <td>Two-arm randomized trial</td>
 <td><code>riskdiff-wald</code></td>
 <td>
-<span class="math inline">1-p(\mathcal{D})</span>, where <span class="math inline">p(\mathcal{D})</span> is the Wald-test P-value for
+<span class="math inline">1-p(\mathbf{D})</span>, where <span class="math inline">p(\mathbf{D})</span> is the Wald-test P-value for
 the treatment-control event-risk difference</td>
 <td>
 <code>"less"</code>, <code>"greater"</code>,
@@ -640,7 +641,7 @@ the treatment-control event-risk difference</td>
 <td>Two-arm randomized trial</td>
 <td><code>riskdiff-fm</code></td>
 <td>
-<span class="math inline">1-p(\mathcal{D})</span>, where <span class="math inline">p(\mathcal{D})</span> is the Farrington-Manning
+<span class="math inline">1-p(\mathbf{D})</span>, where <span class="math inline">p(\mathbf{D})</span> is the Farrington-Manning
 score-test P-value for the treatment-control event-risk difference</td>
 <td>
 <code>"less"</code>, <code>"greater"</code>,
@@ -652,8 +653,8 @@ score-test P-value for the treatment-control event-risk difference</td>
 <td><code>bayes-surv</code></td>
 <td>
 <span class="math inline">\Pr(\Delta &lt; h_0 \mid
-\mathcal{D})</span> or <span class="math inline">\Pr(\Delta &gt; h_0
-\mid \mathcal{D})</span>
+\mathbf{D})</span> or <span class="math inline">\Pr(\Delta &gt; h_0 \mid
+\mathbf{D})</span>
 </td>
 <td>
 <code>"less"</code>, <code>"greater"</code>
@@ -663,7 +664,7 @@ score-test P-value for the treatment-control event-risk difference</td>
 <td>Single-arm trial</td>
 <td><code>km-wald</code></td>
 <td>
-<span class="math inline">1-p(\mathcal{D})</span> for an
+<span class="math inline">1-p(\mathbf{D})</span> for an
 untransformed Kaplan-Meier Wald test of event risk at the endpoint
 against fixed <span class="math inline">h_0</span>
 </td>
@@ -677,8 +678,8 @@ against fixed <span class="math inline">h_0</span>
 <td><code>bayes-surv</code></td>
 <td>
 <span class="math inline">\Pr(p_1(\tau) &lt; h_0 \mid
-\mathcal{D})</span> or <span class="math inline">\Pr(p_1(\tau) &gt; h_0
-\mid \mathcal{D})</span>
+\mathbf{D})</span> or <span class="math inline">\Pr(p_1(\tau) &gt; h_0
+\mid \mathbf{D})</span>
 </td>
 <td>
 <code>"less"</code>, <code>"greater"</code>
@@ -689,8 +690,8 @@ against fixed <span class="math inline">h_0</span>
 <td><code>bayes-bin</code></td>
 <td>
 <span class="math inline">\Pr(\Delta_{\mathrm{bin}} &lt; h_0 \mid
-\mathcal{D})</span> or <span class="math inline">\Pr(\Delta_{\mathrm{bin}} &gt; h_0 \mid
-\mathcal{D})</span>
+\mathbf{D})</span> or <span class="math inline">\Pr(\Delta_{\mathrm{bin}} &gt; h_0 \mid
+\mathbf{D})</span>
 </td>
 <td>
 <code>"less"</code>, <code>"greater"</code>
@@ -700,9 +701,9 @@ against fixed <span class="math inline">h_0</span>
 <td>Single-arm trial</td>
 <td><code>bayes-bin</code></td>
 <td>
-<span class="math inline">\Pr(\pi_1 &lt; h_0 \mid
-\mathcal{D})</span> or <span class="math inline">\Pr(\pi_1 &gt; h_0 \mid
-\mathcal{D})</span>
+<span class="math inline">\Pr(\pi_1 &lt; h_0 \mid \mathbf{D})</span>
+or <span class="math inline">\Pr(\pi_1 &gt; h_0 \mid
+\mathbf{D})</span>
 </td>
 <td>
 <code>"less"</code>, <code>"greater"</code>
@@ -740,10 +741,10 @@ the predictive target is</p>
 \operatorname{E}_{\mathrm{pred}}\left[
   I\left\{
     \Pr_{\mathrm{ana}}\left(\Delta &lt; h_0 \mid
-      \mathcal{D}^{\mathrm{obs}}_\ell,\mathcal{D}^{\mathrm{mis}}\right)
+      \mathbf{D}^{\mathrm{obs}}_\ell,\mathbf{D}^{\mathrm{mis}}\right)
 &gt; c
   \right\}
-  \mid \mathcal{D}^{\mathrm{obs}}_\ell
+  \mid \mathbf{D}^{\mathrm{obs}}_\ell
 \right].</span></p>
 <p>The outer expectation generates missing outcomes from the posterior
 predictive distribution under <span class="math inline">\pi_{\mathrm{pred}}</span>. The inner probability
@@ -756,20 +757,20 @@ the predictive prior differs.</p>
 <p><span class="math display">P_{n_\ell}
   =
   \operatorname{E}\{
-    \psi(\mathcal{D}_{n_\ell}^{\mathrm{comp}})
-    \mid \mathcal{D}_{\ell}^{\mathrm{obs}}
+    \psi(\mathbf{D}_{n_\ell}^{\mathrm{comp}})
+    \mid \mathbf{D}_{\ell}^{\mathrm{obs}}
   \},</span></p>
-<p>where <span class="math inline">\mathcal{D}_{n_\ell}^{\mathrm{comp}}</span> is the
+<p>where <span class="math inline">\mathbf{D}_{n_\ell}^{\mathrm{comp}}</span> is the
 completed dataset formed from the <span class="math inline">n_\ell</span> enrolled subjects after imputing their
 remaining follow-up. Equivalently,</p>
 <p><span class="math display">P_{n_\ell}
   =
   \int
-  \psi(\mathcal{D}_{n_\ell}^{\mathrm{obs}},
-       \mathcal{D}_{n_\ell}^{\mathrm{mis}})
-  p(\mathcal{D}_{n_\ell}^{\mathrm{mis}}
-    \mid \mathcal{D}_{\ell}^{\mathrm{obs}})
-  d\mathcal{D}_{n_\ell}^{\mathrm{mis}}.</span></p>
+  \psi(\mathbf{D}_{n_\ell}^{\mathrm{obs}},
+       \mathbf{D}_{n_\ell}^{\mathrm{mis}})
+  p(\mathbf{D}_{n_\ell}^{\mathrm{mis}}
+    \mid \mathbf{D}_{\ell}^{\mathrm{obs}})
+  d\mathbf{D}_{n_\ell}^{\mathrm{mis}}.</span></p>
 <p>Repeating the four-step procedure above for Monte Carlo replicate
 <span class="math inline">m = 1,\ldots,M</span>, where <span class="math inline">M</span> is set by <code>N_impute</code>, gives</p>
 <p><span class="math display">\widehat{P}_{n_\ell}
@@ -817,8 +818,8 @@ success is recorded:</p>
 <p><span class="math display">P_{\max,\ell}
   =
   \operatorname{E}\{
-    \psi(\mathcal{D}_{N_{\max}}^{\mathrm{comp}})
-    \mid \mathcal{D}_{\ell}^{\mathrm{obs}}
+    \psi(\mathbf{D}_{N_{\max}}^{\mathrm{comp}})
+    \mid \mathbf{D}_{\ell}^{\mathrm{obs}}
   \}.</span></p>
 <p><span class="math display">\widehat{P}_{\max,\ell}
   = \frac{1}{M}\sum_{m=1}^{M}
@@ -935,7 +936,7 @@ supplied as <code>h0 = log(margin)</code>. Here, lower treatment hazard
 corresponds to <span class="math inline">Z_{\mathrm{Cox}} &lt; 0</span>.
 Let <span class="math inline">p_{\mathrm{Cox}}</span> denote the
 two-sided Wald-test P-value relative to <code>h0</code>. The package
-uses the following method-specific definitions of <span class="math inline">Q(\mathcal{D})</span>:</p>
+uses the following method-specific definitions of <span class="math inline">Q(\mathbf{D})</span>:</p>
 <p>For <code>method = "rmst"</code>, let <span class="math inline">\tau_R</span> denote <code>rmst_tau</code>, a
 prespecified restriction time in <span class="math inline">(0,\tau]</span> that defaults to
 <code>end_of_study</code>. The effect is</p>
@@ -1001,7 +1002,7 @@ result rather than an error.</p>
 <thead><tr class="header">
 <th>Method</th>
 <th>Alternative</th>
-<th><span class="math inline">Q(\mathcal{D})</span></th>
+<th><span class="math inline">Q(\mathbf{D})</span></th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -1050,32 +1051,47 @@ result rather than an error.</p>
 <td><span class="math inline">1 - p_{\mathrm{Cox}}</span></td>
 </tr>
 <tr class="even">
+<td><code>km-wald</code></td>
+<td><code>"less"</code></td>
+<td><span class="math inline">1-\Phi(Z_{\mathrm{KM}})</span></td>
+</tr>
+<tr class="odd">
+<td><code>km-wald</code></td>
+<td><code>"greater"</code></td>
+<td><span class="math inline">\Phi(Z_{\mathrm{KM}})</span></td>
+</tr>
+<tr class="even">
+<td><code>km-wald</code></td>
+<td><code>"two.sided"</code></td>
+<td><span class="math inline">1-2\Phi(-|Z_{\mathrm{KM}}|)</span></td>
+</tr>
+<tr class="odd">
 <td><code>riskdiff-wald</code></td>
 <td><code>"less"</code></td>
 <td><span class="math inline">1 - \Phi(Z_{\mathrm{Wald}})</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>riskdiff-wald</code></td>
 <td><code>"greater"</code></td>
 <td><span class="math inline">\Phi(Z_{\mathrm{Wald}})</span></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>riskdiff-wald</code></td>
 <td><code>"two.sided"</code></td>
 <td><span class="math inline">1 -
 2\Phi(-|Z_{\mathrm{Wald}}|)</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>riskdiff-fm</code></td>
 <td><code>"less"</code></td>
 <td><span class="math inline">1 - \Phi(Z_{\mathrm{FM}})</span></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>riskdiff-fm</code></td>
 <td><code>"greater"</code></td>
 <td><span class="math inline">\Phi(Z_{\mathrm{FM}})</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>riskdiff-fm</code></td>
 <td><code>"two.sided"</code></td>
 <td><span class="math inline">1 - 2\Phi(-|Z_{\mathrm{FM}}|)</span></td>
@@ -1159,26 +1175,27 @@ horizon.</p>
 <p>The Monte Carlo estimate of the posterior probability for
 <code>alternative = "less"</code> is</p>
 <p><span class="math display">\widehat{\Pr}(\Delta &lt; h_0 \mid
-\mathcal{D})
+\mathbf{D})
   =
   \frac{1}{B}\sum_{b=1}^{B} I(\Delta^{(b)} &lt; h_0),</span></p>
 <p>where <span class="math inline">B</span> is set by
-<code>N_mcmc</code>.</p>
+<code>N_mcmc</code>. Let <span class="math inline">c</span> denote the
+success threshold <code>prob_ha</code>.</p>
 <p>With <code>alternative = "less"</code>, success is declared when</p>
-<p><span class="math display">\Pr(\Delta &lt; h_0 \mid \mathcal{D}) &gt;
-\texttt{prob\_ha}.</span></p>
+<p><span class="math display">\Pr(\Delta &lt; h_0 \mid \mathbf{D}) &gt;
+c.</span></p>
 <p>With <code>alternative = "greater"</code>, success is declared
 when</p>
-<p><span class="math display">\Pr(\Delta &gt; h_0 \mid \mathcal{D}) &gt;
-\texttt{prob\_ha}.</span></p>
+<p><span class="math display">\Pr(\Delta &gt; h_0 \mid \mathbf{D}) &gt;
+c.</span></p>
 <p>The Bayesian final test is one-sided in the package;
 <code>alternative = "two.sided"</code> is not supported.</p>
-<p>In a single-arm design there is no <span class="math inline">p_0(\tau)</span>. The estimand becomes <span class="math inline">p_1(\tau)</span>, and <span class="math inline">h_0</span> is an external benchmark event
-probability. In clinical-trial terminology this benchmark is often
-called a performance goal (PG) or objective performance criterion (OPC).
-Consequently, single-arm survival designs in <code>goldilocks</code>
-require <code>method = "bayes-surv"</code>; complete binary single-arm
-designs can use <code>method = "bayes-bin"</code>.</p>
+<p>In a single-arm design there is no <span class="math inline">p_0(\tau)</span>. The estimand is <span class="math inline">p_1(\tau)</span>, and <span class="math inline">h_0</span> is an external benchmark event
+probability, often called a performance goal (PG) or objective
+performance criterion (OPC). For time-to-event data, use
+<code>method = "bayes-surv"</code> for the Bayesian analysis or
+<code>method = "km-wald"</code> for the Kaplan-Meier Wald test in <a href="#frequentist-final-tests">Section 7.1</a>. For complete binary
+outcomes, use <code>method = "bayes-bin"</code>.</p>
 <p><strong>Numerical evaluation.</strong> When both event risks are very
 close to one, separately evaluating <span class="math inline">p_1(\tau)</span> and <span class="math inline">p_0(\tau)</span> can round both to one and
 incorrectly make their difference zero. The package therefore retains
@@ -1215,7 +1232,7 @@ or excluded before this final test is applied, as described below.</p>
 <span class="math inline">n_z</span> the number of subjects in treatment
 group <span class="math inline">z</span>. With
 <code>prior_bin = c(a, b)</code>, the event probability in arm <span class="math inline">z</span> has posterior distribution</p>
-<p><span class="math display">\pi_z \mid \mathcal{D} \sim
+<p><span class="math display">\pi_z \mid \mathbf{D} \sim
   \operatorname{Beta}(a + x_z, b + n_z - x_z).</span></p>
 <p>In a two-arm design, the binary treatment effect is</p>
 <p><span class="math display">\Delta_{\mathrm{bin}} = \pi_1 -
@@ -1224,18 +1241,18 @@ group <span class="math inline">z</span>. With
 probability. For an adverse binary event, benefit usually means <span class="math inline">\Delta_{\mathrm{bin}} &lt; 0</span>. With
 <code>alternative = "less"</code>, success is declared when</p>
 <p><span class="math display">\Pr(\Delta_{\mathrm{bin}} &lt; h_0 \mid
-\mathcal{D}) &gt;
-  \texttt{prob\_ha}.</span></p>
+\mathbf{D}) &gt;
+  c.</span></p>
 <p>With <code>alternative = "greater"</code>, success is declared
 when</p>
 <p><span class="math display">\Pr(\Delta_{\mathrm{bin}} &gt; h_0 \mid
-\mathcal{D}) &gt;
-  \texttt{prob\_ha}.</span></p>
+\mathbf{D}) &gt;
+  c.</span></p>
 <p>In a single-arm design, the estimand is <span class="math inline">\pi_1</span> and <code>h0</code> is the external
 benchmark event probability. Thus, <code>alternative = "less"</code>
 declares success when</p>
-<p><span class="math display">\Pr(\pi_1 &lt; h_0 \mid \mathcal{D}) &gt;
-\texttt{prob\_ha}.</span></p>
+<p><span class="math display">\Pr(\pi_1 &lt; h_0 \mid \mathbf{D}) &gt;
+c.</span></p>
 <p>The posterior probability can be computed in three ways. With
 <code>bin_method = "mc"</code>, the package draws from the beta
 posterior directly. With <code>bin_method = "normal"</code>, it
@@ -1269,14 +1286,14 @@ each two-arm quadrature calculation. When <code>h0 = 0</code> and the
 arms have identical Beta posteriors, the probability in either direction
 must be 0.5. For the second check, define <span class="math inline">D =
 \pi_1 - \pi_0 - h_0</span>, with posterior mean <span class="math inline">m</span> and variance <span class="math inline">v =
-\operatorname{Var}(\pi_1 \mid \mathcal{D}) + \operatorname{Var}(\pi_0
-\mid \mathcal{D})</span>. Independence of the two Beta posteriors gives
+\operatorname{Var}(\pi_1 \mid \mathbf{D}) + \operatorname{Var}(\pi_0
+\mid \mathbf{D})</span>. Independence of the two Beta posteriors gives
 this variance. Cantelli’s inequality implies</p>
 <p><span class="math display">
 \begin{aligned}
-\Pr(D &lt; 0 \mid \mathcal{D}) &amp;\geq \frac{m^2}{v + m^2}, &amp;&amp;
+\Pr(D &lt; 0 \mid \mathbf{D}) &amp;\geq \frac{m^2}{v + m^2}, &amp;&amp;
 m &lt; 0, \\
-\Pr(D &lt; 0 \mid \mathcal{D}) &amp;\leq \frac{v}{v + m^2}, &amp;&amp; m
+\Pr(D &lt; 0 \mid \mathbf{D}) &amp;\leq \frac{v}{v + m^2}, &amp;&amp; m
 &gt; 0.
 \end{aligned}
 </span></p>
@@ -1363,7 +1380,7 @@ recommended draw count. Despite the argument name, the Gamma posterior
 draws are independent, so no Markov-chain effective sample size
 adjustment is needed. Conditional on the observed data, an estimated
 posterior probability <span class="math inline">\widehat q</span> based
-on <span class="math inline">B=\texttt{N\_mcmc}</span> draws has
+on <span class="math inline">B</span> draws (<code>N_mcmc</code>) has
 estimated Monte Carlo standard error</p>
 <p><span class="math display">
 \widehat{\operatorname{MCSE}}(\widehat q)
@@ -1382,12 +1399,11 @@ argument. Example counts are illustrative. Assess operating
 characteristics using the intended analysis settings; increasing
 <code>N_trials</code> improves their estimation but does not remove
 Monte Carlo error within each trial’s decisions.</p>
-<p>Interim prediction remains a different calculation: it averages <span class="math inline">I\{\Pr(\Delta&lt;h_0\mid
-D,M)&gt;\texttt{prob\_ha}\}</span>, rather than the posterior
-probability itself. The nonlinear success threshold prevents the above
-simplification, even if the predictive and analysis priors agree.
-<code>N_impute</code> continues to control the number of interim
-predictive completions.</p>
+<p>Interim prediction remains a different calculation: it averages <span class="math inline">I\{\Pr(\Delta&lt;h_0\mid D,M)&gt;c\}</span>, rather
+than the posterior probability itself. The nonlinear success threshold
+prevents the above simplification, even if the predictive and analysis
+priors agree. <code>N_impute</code> continues to control the number of
+interim predictive completions.</p>
 <p><strong>Other final analyses.</strong> If no final outcomes require
 imputation, the selected complete-data test is used directly with either
 flag. When imputation is required and <code>imputed_final = TRUE</code>,
@@ -1435,7 +1451,7 @@ repeated simulation over clinically relevant scenarios.</p>
 trials and <code><a href="../reference/summarise_sims.html">summarise_sims()</a></code> estimates:</p>
 <ul>
 <li>power, or type I error under a null scenario;</li>
-<li>probability of declaring immediate success;</li>
+<li>probability of declaring immediate success, when enabled;</li>
 <li>probability of stopping for expected success;</li>
 <li>probability of stopping for futility;</li>
 <li>probability of reaching <span class="math inline">N_{\max}</span>;</li>
@@ -1691,11 +1707,11 @@ pending.</p>
 <p>Broglio KR, Connor JT, Berry SM. Not too big, not too small: a
 Goldilocks approach to sample size selection. <em>Journal of
 Biopharmaceutical Statistics</em>, 2014; <strong>24(3)</strong>:
-685-705. <a href="doi:10.1080/10543406.2014.888569" class="uri">doi:10.1080/10543406.2014.888569</a>.</p>
+685-705. <a href="https://doi.org/10.1080/10543406.2014.888569" class="external-link">doi:10.1080/10543406.2014.888569</a>.</p>
 <p>Farrington CP, Manning G. Test statistics and sample size formulae
 for comparative binomial trials with null hypothesis of non-zero risk
 difference or non-unity relative risk. <em>Statistics in Medicine</em>,
-1990; <strong>9</strong>: 1447-1454. <a href="doi:10.1002/sim.4780091208" class="uri">doi:10.1002/sim.4780091208</a>.</p>
+1990; <strong>9</strong>: 1447-1454. <a href="https://doi.org/10.1002/sim.4780091208" class="external-link">doi:10.1002/sim.4780091208</a>.</p>
 <p>U.S. Food and Drug Administration. <em>Adaptive Design Clinical
 Trials for Drugs and Biologics Guidance for Industry</em>. December
 2019. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adaptive-design-clinical-trials-drugs-and-biologics-guidance-industry" class="external-link uri">https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adaptive-design-clinical-trials-drugs-and-biologics-guidance-industry</a>.</p>
@@ -1704,10 +1720,10 @@ Bayesian Statistics in Medical Device Clinical Trials</em>. February 5,
 2010. <a href="https://www.fda.gov/media/71512/download" class="external-link uri">https://www.fda.gov/media/71512/download</a>.</p>
 <p>Kaplan EL, Meier P. Nonparametric estimation from incomplete
 observations. <em>Journal of the American Statistical Association</em>,
-1958; <strong>53</strong>: 457-481. <a href="doi:10.1080/01621459.1958.10501452" class="uri">doi:10.1080/01621459.1958.10501452</a>.</p>
+1958; <strong>53</strong>: 457-481. <a href="https://doi.org/10.1080/01621459.1958.10501452" class="external-link">doi:10.1080/01621459.1958.10501452</a>.</p>
 <p>Klein JP, Moeschberger ML. <em>Survival Analysis: Techniques for
 Censored and Truncated Data</em>. 2nd ed. Springer, 2003. Sections
-4.2-4.3. <a href="doi:10.1007/b97377" class="uri">doi:10.1007/b97377</a>.</p>
+4.2-4.3. <a href="https://doi.org/10.1007/b97377" class="external-link">doi:10.1007/b97377</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

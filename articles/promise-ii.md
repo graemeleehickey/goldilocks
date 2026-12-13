@@ -405,8 +405,8 @@ follow-up, dropout, predictive stopping, and final multiple imputation.
 2.  PROMISE II investigators. *Study protocol and statistical analysis
     plan supplement* to Shishehbor et al. (2023). Protocol Revision 2,
     Tables 6-7; SAP Revision 5, Sections 6.2-6.7, Tables 3 and 5, and
-    Appendix 2. [Published protocol and SAP
-    supplement](https://www.nejm.org/doi/suppl/10.1056/NEJMoa2212754/suppl_file/nejmoa2212754_protocol.pdf).
+    Appendix 2. See “Protocol” under Supplementary Material in the
+    [published article](https://doi.org/10.1056/NEJMoa2212754).
 3.  Broglio KR, Connor JT, Berry SM. Not too big, not too small: a
     Goldilocks approach to sample size selection. *J Biopharm Stat*.
     2014;24:685-705.

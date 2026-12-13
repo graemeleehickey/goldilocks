@@ -9,14 +9,15 @@ Final analyses may retain the time-to-event outcome
 endpoint time (`method = "riskdiff-wald"`, `"riskdiff-fm"`, or
 `"bayes-bin"`).
 
-The method can be used for a confirmatory trial to select a sample size
-based on accumulating data. During accrual, predictive probabilities are
-used to determine whether the current sample size is sufficient, whether
-continuing accrual would be futile, or whether enrollment should
-continue. The algorithm explicitly accounts for completion of planned
-follow-up before the primary analysis. Broglio et al. (2014) refer to
-this as a Goldilocks trial design, as it is constantly asking the
-question, “Is the sample size too big, too small, or just right?”
+At each interim look, predictive probabilities determine whether to
+continue enrollment, stop for futility, stop enrollment for expected
+success, or declare immediate success if the design allows it. After
+stopping enrollment for expected success, the enrolled cohort completes
+planned follow-up before the final analysis. Immediate success and
+binding futility settle the trial outcome at the interim look. Broglio
+et al. (2014) refer to this as a Goldilocks trial design, as it is
+constantly asking the question, “Is the sample size too big, too small,
+or just right?”
 
 ## References
 

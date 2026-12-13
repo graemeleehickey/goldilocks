@@ -138,11 +138,12 @@ The decision rule is one-sided. The treatment effect is defined as
 i.e. the difference in failure (not survival) probabilities at
 `end_of_study`. On the survival scale this is equivalent to
 S\_{\text{control}} - S\_{\text{treatment}}, with a negative \Delta
-corresponding to the treatment having higher survival. With
-`alternative = "less"` and a margin `h0` (default `0`), the trial
-declares success at the final analysis when
+corresponding to the treatment having higher survival. Let c denote the
+success threshold `prob_ha`. With `alternative = "less"` and a margin
+`h0` (default `0`), the trial declares success at the final analysis
+when
 
-\Pr(\Delta \< h_0 \mid \text{data}) \\\>\\ \texttt{prob\\ha}.
+\Pr(\Delta \< h_0 \mid \text{data}) \\\>\\ c.
 
 Because a beneficial treatment has a *lower* failure probability,
 `alternative = "less"` is the appropriate choice here.
@@ -226,10 +227,9 @@ gives the Monte Carlo standard error calculation.
 
 Interim predictive calculations remain unchanged. They estimate the
 probability that a future completed dataset will pass the final success
-threshold, averaging indicators of \Pr(\Delta\<h_0\mid
-D,M)\>\texttt{prob\\ha}. That thresholded quantity cannot be replaced by
-the observed-data posterior probability. See [Loss to follow-up at the
-final
+threshold, averaging indicators of \Pr(\Delta\<h_0\mid D,M)\>c. That
+thresholded quantity cannot be replaced by the observed-data posterior
+probability. See [Loss to follow-up at the final
 analysis](https://graemeleehickey.github.io/goldilocks/articles/technical-methods.html#loss-to-follow-up-at-the-final-analysis)
 for the general identity and its scope.
 

@@ -197,11 +197,13 @@ p_{\text{control}},</span></p>
 <code>end_of_study</code>. On the survival scale this is equivalent to
 <span class="math inline">S_{\text{control}} -
 S_{\text{treatment}}</span>, with a negative <span class="math inline">\Delta</span> corresponding to the treatment having
-higher survival. With <code>alternative = "less"</code> and a margin
-<code>h0</code> (default <code>0</code>), the trial declares success at
-the final analysis when</p>
+higher survival. Let <span class="math inline">c</span> denote the
+success threshold <code>prob_ha</code>. With
+<code>alternative = "less"</code> and a margin <code>h0</code> (default
+<code>0</code>), the trial declares success at the final analysis
+when</p>
 <p><span class="math inline">\Pr(\Delta &lt; h_0 \mid \text{data})
-\;&gt;\; \texttt{prob\_ha}.</span></p>
+\;&gt;\; c.</span></p>
 <p>Because a beneficial treatment has a <em>lower</em> failure
 probability, <code>alternative = "less"</code> is the appropriate choice
 here. (<code>method = "bayes-surv"</code> does not allow
@@ -280,9 +282,9 @@ methods vignette</a> gives the Monte Carlo standard error
 calculation.</p>
 <p>Interim predictive calculations remain unchanged. They estimate the
 probability that a future completed dataset will pass the final success
-threshold, averaging indicators of <span class="math inline">\Pr(\Delta&lt;h_0\mid
-D,M)&gt;\texttt{prob\_ha}</span>. That thresholded quantity cannot be
-replaced by the observed-data posterior probability. See <a href="technical-methods.html#loss-to-follow-up-at-the-final-analysis">Loss
+threshold, averaging indicators of <span class="math inline">\Pr(\Delta&lt;h_0\mid D,M)&gt;c</span>. That
+thresholded quantity cannot be replaced by the observed-data posterior
+probability. See <a href="technical-methods.html#loss-to-follow-up-at-the-final-analysis">Loss
 to follow-up at the final analysis</a> for the general identity and its
 scope.</p>
 </div>

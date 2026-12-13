@@ -57,12 +57,12 @@ priors for the piecewise-exponential hazards. Posterior-predictive
 simulation then estimates
 
 P\_{n\_\ell} = \Pr(\text{final success after follow-up of the current
-cohort} \mid \mathcal{D}^{\mathrm{obs}}\_\ell)
+cohort} \mid \mathbf{D}^{\mathrm{obs}}\_\ell)
 
 and
 
 P\_{\max,\ell} = \Pr(\text{final success after enrollment to } N\_{\max}
-\mid \mathcal{D}^{\mathrm{obs}}\_\ell).
+\mid \mathbf{D}^{\mathrm{obs}}\_\ell).
 
 Each predictive replicate completes pending outcomes under a posterior
 draw of the event-time hazards and applies the prespecified
@@ -103,7 +103,7 @@ in arm a and interval j. With the independent prior
 
 Gamma-exponential conjugacy gives
 
-\lambda\_{aj} \mid \mathcal{D}^{\mathrm{obs}}\_\ell \sim
+\lambda\_{aj} \mid \mathbf{D}^{\mathrm{obs}}\_\ell \sim
 \operatorname{Gamma}( \alpha\_{0aj}+d\_{aj}, \beta\_{0aj}+y\_{aj} ).
 
 For analysis cut-points 0\<c_1\<\cdots\<c\_{J-1}\<\tau, define interval

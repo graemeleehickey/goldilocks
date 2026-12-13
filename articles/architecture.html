@@ -133,11 +133,11 @@ piecewise-exponential hazards. Posterior-predictive simulation then
 estimates</p>
 <p><span class="math display">P_{n_\ell}
   = \Pr(\text{final success after follow-up of the current cohort}
-    \mid \mathcal{D}^{\mathrm{obs}}_\ell)</span></p>
+    \mid \mathbf{D}^{\mathrm{obs}}_\ell)</span></p>
 <p>and</p>
 <p><span class="math display">P_{\max,\ell}
   = \Pr(\text{final success after enrollment to } N_{\max}
-    \mid \mathcal{D}^{\mathrm{obs}}_\ell).</span></p>
+    \mid \mathbf{D}^{\mathrm{obs}}_\ell).</span></p>
 <p>Each predictive replicate completes pending outcomes under a
 posterior draw of the event-time hazards and applies the prespecified
 completed-data analysis. The proportions of successful replicates
@@ -182,7 +182,7 @@ person-time in arm <span class="math inline">a</span> and interval <span class="
   \operatorname{Gamma}(\alpha_{0aj},\beta_{0aj}),</span></p>
 <p>Gamma-exponential conjugacy gives</p>
 <p><span class="math display">\lambda_{aj} \mid
-\mathcal{D}^{\mathrm{obs}}_\ell
+\mathbf{D}^{\mathrm{obs}}_\ell
   \sim \operatorname{Gamma}(
     \alpha_{0aj}+d_{aj},
     \beta_{0aj}+y_{aj}

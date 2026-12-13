@@ -128,4 +128,5 @@ its event-time model for binary designs with dropout.
 Farrington CP, Manning G. Test statistics and sample size formulae for
 comparative binomial trials with null hypothesis of non-zero risk
 difference or non-unity relative risk. *Statistics in Medicine*. 1990;
-**9**:1447-1454. <doi:10.1002/sim.4780091208>.
+**9**:1447-1454.
+[doi:10.1002/sim.4780091208](https://doi.org/10.1002/sim.4780091208).

@@ -265,7 +265,7 @@ s\_{j-1}).
 Up to factors not involving \lambda\_{zj}, the likelihood contribution
 for treatment value z is
 
-L_z(\boldsymbol{\lambda}\_z; \mathcal{D}) \propto \prod\_{j=1}^{J}
+L_z(\boldsymbol{\lambda}\_z; \mathbf{D}) \propto \prod\_{j=1}^{J}
 \lambda\_{zj}^{d\_{zj}} \exp(-\lambda\_{zj}y\_{zj}),
 
 where \boldsymbol{\lambda}\_z =
@@ -274,9 +274,9 @@ form is what makes the Gamma posterior update available in closed form.
 
 ### 3.1 Independent dropout and administrative censoring
 
-For treatment arm z, let p_z be `prop_loss` and let \tau =
-\texttt{end\\of\\study} be the planned follow-up duration per subject,
-measured from enrollment. The simulator independently draws
+For treatment arm z, let p_z be `prop_loss` and let \tau
+(`end_of_study`) be the planned follow-up duration per subject, measured
+from enrollment. The simulator independently draws
 
 D_i \mid Z_i=z \sim \operatorname{Exponential}(\eta_z), \qquad \eta_z =
 -\log(1-p_z)/\tau,
@@ -389,7 +389,7 @@ treatment value z, interval j, and let y\_{zj} be the total observed
 exposure time for that treatment value and interval. Gamma-exponential
 conjugacy gives
 
-\lambda\_{zj} \mid \mathcal{D} \sim \operatorname{Gamma}(\alpha\_{0zj} +
+\lambda\_{zj} \mid \mathbf{D} \sim \operatorname{Gamma}(\alpha\_{0zj} +
 d\_{zj}, \beta\_{0zj} + y\_{zj}).
 
 The package obtains (d\_{zj}, y\_{zj}) by splitting each subject’s
@@ -414,7 +414,7 @@ interim analyses, later piecewise intervals may have no exposure. The
 
 The posterior density factorizes as
 
-\pi(\boldsymbol{\lambda} \mid \mathcal{D}) = \prod_z \prod\_{j=1}^{J}
+\pi(\boldsymbol{\lambda} \mid \mathbf{D}) = \prod_z \prod\_{j=1}^{J}
 \pi(\lambda\_{zj} \mid d\_{zj}, y\_{zj}),
 
 where each marginal factor is the Gamma distribution above. Posterior
@@ -478,21 +478,21 @@ Their number in the maximum-sample-size calculation is
 N\_{\max}-n\_\ell; their individual future enrollment times are not
 needed for this predictive calculation.
 
-Let \mathcal{D}\_{\ell}^{\mathrm{obs}} denote the data observed at look
-\ell, and let \mathcal{D}^{\mathrm{mis}} denote unobserved event times
+Let \mathbf{D}\_{\ell}^{\mathrm{obs}} denote the data observed at look
+\ell, and let \mathbf{D}^{\mathrm{mis}} denote unobserved event times
 and future censoring indicators. The posterior predictive density is
 
-p(\mathcal{D}^{\mathrm{mis}} \mid \mathcal{D}\_{\ell}^{\mathrm{obs}}) =
-\int p(\mathcal{D}^{\mathrm{mis}} \mid \boldsymbol{\lambda})
-\pi(\boldsymbol{\lambda} \mid \mathcal{D}\_{\ell}^{\mathrm{obs}})
+p(\mathbf{D}^{\mathrm{mis}} \mid \mathbf{D}\_{\ell}^{\mathrm{obs}}) =
+\int p(\mathbf{D}^{\mathrm{mis}} \mid \boldsymbol{\lambda})
+\pi(\boldsymbol{\lambda} \mid \mathbf{D}\_{\ell}^{\mathrm{obs}})
 d\boldsymbol{\lambda}.
 
 The package approximates this integral by Monte Carlo simulation. Each
 replicate draws \boldsymbol{\lambda} from its interim posterior,
 completes the unobserved outcomes conditional on those hazards, and
 applies the prespecified analysis. Treatment assignments remain fixed.
-Bayesian survival, log-rank, Cox, and RMST analyses use completed
-follow-up and event outcomes; fixed-horizon binary analyses use
+Bayesian survival, log-rank, Cox, RMST, and Kaplan-Meier analyses use
+completed follow-up and event outcomes. Fixed-time binary analyses use
 completed event counts and denominators by arm, which are sufficient
 statistics for the risk-difference and beta-binomial methods.
 
@@ -502,27 +502,27 @@ At interim look \ell, the package first estimates the posterior of the
 hazard parameters from the currently observable data. It then uses Monte
 Carlo integration to approximate P\_{n\_\ell} and P\_{\max,\ell}.
 
-Let \psi(\mathcal{D}) be the final success indicator for a completed
+Let \psi(\mathbf{D}) be the final success indicator for a completed
 analysis dataset:
 
-\psi(\mathcal{D}) = I\\Q(\mathcal{D}) \> c\\,
+\psi(\mathbf{D}) = I\\Q(\mathbf{D}) \> c\\,
 
-where Q(\mathcal{D}) is the final analysis quantity and c is the success
+where Q(\mathbf{D}) is the final analysis quantity and c is the success
 threshold. In package notation, c is set by `prob_ha`. The final
-analysis quantity Q(\mathcal{D}) depends on the analysis method:
+analysis quantity Q(\mathbf{D}) depends on the analysis method:
 
-| Design setting | `method` | Q(\mathcal{D}) | Supported alternatives |
+| Design setting | `method` | Q(\mathbf{D}) | Supported alternatives |
 |----|----|----|----|
-| Two-arm randomized trial | `logrank` | 1-p(\mathcal{D}), where p(\mathcal{D}) is the traditional log-rank test P-value, with one-sided variants defined in [Section 7.1](#frequentist-final-tests) | `"less"`, `"greater"`, `"two.sided"` |
-| Two-arm randomized trial | `rmst` | 1-p(\mathcal{D}) for a Wald test of the treatment-control RMST difference through `rmst_tau` | `"less"`, `"greater"`, `"two.sided"` |
-| Two-arm randomized trial | `cox` | 1-p(\mathcal{D}), where p(\mathcal{D}) is the traditional Wald-test P-value, with one-sided variants defined in [Section 7.1](#frequentist-final-tests) | `"less"`, `"greater"`, `"two.sided"` |
-| Two-arm randomized trial | `riskdiff-wald` | 1-p(\mathcal{D}), where p(\mathcal{D}) is the Wald-test P-value for the treatment-control event-risk difference | `"less"`, `"greater"`, `"two.sided"` |
-| Two-arm randomized trial | `riskdiff-fm` | 1-p(\mathcal{D}), where p(\mathcal{D}) is the Farrington-Manning score-test P-value for the treatment-control event-risk difference | `"less"`, `"greater"`, `"two.sided"` |
-| Two-arm randomized trial | `bayes-surv` | \Pr(\Delta \< h_0 \mid \mathcal{D}) or \Pr(\Delta \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
-| Single-arm trial | `km-wald` | 1-p(\mathcal{D}) for an untransformed Kaplan-Meier Wald test of event risk at the endpoint against fixed h_0 | `"less"`, `"greater"`, `"two.sided"` |
-| Single-arm trial | `bayes-surv` | \Pr(p_1(\tau) \< h_0 \mid \mathcal{D}) or \Pr(p_1(\tau) \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
-| Two-arm randomized trial | `bayes-bin` | \Pr(\Delta\_{\mathrm{bin}} \< h_0 \mid \mathcal{D}) or \Pr(\Delta\_{\mathrm{bin}} \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
-| Single-arm trial | `bayes-bin` | \Pr(\pi_1 \< h_0 \mid \mathcal{D}) or \Pr(\pi_1 \> h_0 \mid \mathcal{D}) | `"less"`, `"greater"` |
+| Two-arm randomized trial | `logrank` | 1-p(\mathbf{D}), where p(\mathbf{D}) is the traditional log-rank test P-value, with one-sided variants defined in [Section 7.1](#frequentist-final-tests) | `"less"`, `"greater"`, `"two.sided"` |
+| Two-arm randomized trial | `rmst` | 1-p(\mathbf{D}) for a Wald test of the treatment-control RMST difference through `rmst_tau` | `"less"`, `"greater"`, `"two.sided"` |
+| Two-arm randomized trial | `cox` | 1-p(\mathbf{D}), where p(\mathbf{D}) is the traditional Wald-test P-value, with one-sided variants defined in [Section 7.1](#frequentist-final-tests) | `"less"`, `"greater"`, `"two.sided"` |
+| Two-arm randomized trial | `riskdiff-wald` | 1-p(\mathbf{D}), where p(\mathbf{D}) is the Wald-test P-value for the treatment-control event-risk difference | `"less"`, `"greater"`, `"two.sided"` |
+| Two-arm randomized trial | `riskdiff-fm` | 1-p(\mathbf{D}), where p(\mathbf{D}) is the Farrington-Manning score-test P-value for the treatment-control event-risk difference | `"less"`, `"greater"`, `"two.sided"` |
+| Two-arm randomized trial | `bayes-surv` | \Pr(\Delta \< h_0 \mid \mathbf{D}) or \Pr(\Delta \> h_0 \mid \mathbf{D}) | `"less"`, `"greater"` |
+| Single-arm trial | `km-wald` | 1-p(\mathbf{D}) for an untransformed Kaplan-Meier Wald test of event risk at the endpoint against fixed h_0 | `"less"`, `"greater"`, `"two.sided"` |
+| Single-arm trial | `bayes-surv` | \Pr(p_1(\tau) \< h_0 \mid \mathbf{D}) or \Pr(p_1(\tau) \> h_0 \mid \mathbf{D}) | `"less"`, `"greater"` |
+| Two-arm randomized trial | `bayes-bin` | \Pr(\Delta\_{\mathrm{bin}} \< h_0 \mid \mathbf{D}) or \Pr(\Delta\_{\mathrm{bin}} \> h_0 \mid \mathbf{D}) | `"less"`, `"greater"` |
+| Single-arm trial | `bayes-bin` | \Pr(\pi_1 \< h_0 \mid \mathbf{D}) or \Pr(\pi_1 \> h_0 \mid \mathbf{D}) | `"less"`, `"greater"` |
 
 For frequentist analyses, `prob_ha` is therefore a transformed P-value
 threshold. For example, `prob_ha = 0.975` corresponds to a one-sided
@@ -553,8 +553,8 @@ the predictive target is
 
 P\_{n\_\ell} = \operatorname{E}\_{\mathrm{pred}}\left\[ I\left\\
 \Pr\_{\mathrm{ana}}\left(\Delta \< h_0 \mid
-\mathcal{D}^{\mathrm{obs}}\_\ell,\mathcal{D}^{\mathrm{mis}}\right) \> c
-\right\\ \mid \mathcal{D}^{\mathrm{obs}}\_\ell \right\].
+\mathbf{D}^{\mathrm{obs}}\_\ell,\mathbf{D}^{\mathrm{mis}}\right) \> c
+\right\\ \mid \mathbf{D}^{\mathrm{obs}}\_\ell \right\].
 
 The outer expectation generates missing outcomes from the posterior
 predictive distribution under \pi\_{\mathrm{pred}}. The inner
@@ -567,18 +567,18 @@ the predictive prior differs.
 Formally,
 
 P\_{n\_\ell} = \operatorname{E}\\
-\psi(\mathcal{D}\_{n\_\ell}^{\mathrm{comp}}) \mid
-\mathcal{D}\_{\ell}^{\mathrm{obs}} \\,
+\psi(\mathbf{D}\_{n\_\ell}^{\mathrm{comp}}) \mid
+\mathbf{D}\_{\ell}^{\mathrm{obs}} \\,
 
-where \mathcal{D}\_{n\_\ell}^{\mathrm{comp}} is the completed dataset
+where \mathbf{D}\_{n\_\ell}^{\mathrm{comp}} is the completed dataset
 formed from the n\_\ell enrolled subjects after imputing their remaining
 follow-up. Equivalently,
 
-P\_{n\_\ell} = \int \psi(\mathcal{D}\_{n\_\ell}^{\mathrm{obs}},
-\mathcal{D}\_{n\_\ell}^{\mathrm{mis}})
-p(\mathcal{D}\_{n\_\ell}^{\mathrm{mis}} \mid
-\mathcal{D}\_{\ell}^{\mathrm{obs}})
-d\mathcal{D}\_{n\_\ell}^{\mathrm{mis}}.
+P\_{n\_\ell} = \int \psi(\mathbf{D}\_{n\_\ell}^{\mathrm{obs}},
+\mathbf{D}\_{n\_\ell}^{\mathrm{mis}})
+p(\mathbf{D}\_{n\_\ell}^{\mathrm{mis}} \mid
+\mathbf{D}\_{\ell}^{\mathrm{obs}})
+d\mathbf{D}\_{n\_\ell}^{\mathrm{mis}}.
 
 Repeating the four-step procedure above for Monte Carlo replicate m =
 1,\ldots,M, where M is set by `N_impute`, gives
@@ -629,8 +629,8 @@ N\_{\max}. For each replicate, event times are imputed for the future
 subjects, the completed dataset is analyzed, and success is recorded:
 
 P\_{\max,\ell} = \operatorname{E}\\
-\psi(\mathcal{D}\_{N\_{\max}}^{\mathrm{comp}}) \mid
-\mathcal{D}\_{\ell}^{\mathrm{obs}} \\.
+\psi(\mathbf{D}\_{N\_{\max}}^{\mathrm{comp}}) \mid
+\mathbf{D}\_{\ell}^{\mathrm{obs}} \\.
 
 \widehat{P}\_{\max,\ell} = \frac{1}{M}\sum\_{m=1}^{M} I\\\text{success
 at } N\_{\max} \text{ in replicate } m\\.
@@ -742,7 +742,7 @@ non-inferiority margin specified as a hazard ratio can be supplied as
 `h0 = log(margin)`. Here, lower treatment hazard corresponds to
 Z\_{\mathrm{Cox}} \< 0. Let p\_{\mathrm{Cox}} denote the two-sided
 Wald-test P-value relative to `h0`. The package uses the following
-method-specific definitions of Q(\mathcal{D}):
+method-specific definitions of Q(\mathbf{D}):
 
 For `method = "rmst"`, let \tau_R denote `rmst_tau`, a prespecified
 restriction time in (0,\tau\] that defaults to `end_of_study`. The
@@ -812,7 +812,7 @@ infinity when \widehat\Delta\>h_0, and negative infinity otherwise.
 Consequently, equal-arm all-zero and all-one tables under h_0=0 give a
 neutral one-sided result rather than an error.
 
-| Method          | Alternative   | Q(\mathcal{D})                     |
+| Method          | Alternative   | Q(\mathbf{D})                      |
 |-----------------|---------------|------------------------------------|
 | `logrank`       | `"less"`      | \Phi(Z\_{\mathrm{LR}})             |
 | `logrank`       | `"greater"`   | 1 - \Phi(Z\_{\mathrm{LR}})         |
@@ -823,6 +823,9 @@ neutral one-sided result rather than an error.
 | `cox`           | `"less"`      | 1 - \Phi(Z\_{\mathrm{Cox}})        |
 | `cox`           | `"greater"`   | \Phi(Z\_{\mathrm{Cox}})            |
 | `cox`           | `"two.sided"` | 1 - p\_{\mathrm{Cox}}              |
+| `km-wald`       | `"less"`      | 1-\Phi(Z\_{\mathrm{KM}})           |
+| `km-wald`       | `"greater"`   | \Phi(Z\_{\mathrm{KM}})             |
+| `km-wald`       | `"two.sided"` | 1-2\Phi(-\|Z\_{\mathrm{KM}}\|)     |
 | `riskdiff-wald` | `"less"`      | 1 - \Phi(Z\_{\mathrm{Wald}})       |
 | `riskdiff-wald` | `"greater"`   | \Phi(Z\_{\mathrm{Wald}})           |
 | `riskdiff-wald` | `"two.sided"` | 1 - 2\Phi(-\|Z\_{\mathrm{Wald}}\|) |
@@ -907,29 +910,30 @@ endpoint horizon.
 The Monte Carlo estimate of the posterior probability for
 `alternative = "less"` is
 
-\widehat{\Pr}(\Delta \< h_0 \mid \mathcal{D}) =
+\widehat{\Pr}(\Delta \< h_0 \mid \mathbf{D}) =
 \frac{1}{B}\sum\_{b=1}^{B} I(\Delta^{(b)} \< h_0),
 
-where B is set by `N_mcmc`.
+where B is set by `N_mcmc`. Let c denote the success threshold
+`prob_ha`.
 
 With `alternative = "less"`, success is declared when
 
-\Pr(\Delta \< h_0 \mid \mathcal{D}) \> \texttt{prob\\ha}.
+\Pr(\Delta \< h_0 \mid \mathbf{D}) \> c.
 
 With `alternative = "greater"`, success is declared when
 
-\Pr(\Delta \> h_0 \mid \mathcal{D}) \> \texttt{prob\\ha}.
+\Pr(\Delta \> h_0 \mid \mathbf{D}) \> c.
 
 The Bayesian final test is one-sided in the package;
 `alternative = "two.sided"` is not supported.
 
-In a single-arm design there is no p_0(\tau). The estimand becomes
-p_1(\tau), and h_0 is an external benchmark event probability. In
-clinical-trial terminology this benchmark is often called a performance
-goal (PG) or objective performance criterion (OPC). Consequently,
-single-arm survival designs in `goldilocks` require
-`method = "bayes-surv"`; complete binary single-arm designs can use
-`method = "bayes-bin"`.
+In a single-arm design there is no p_0(\tau). The estimand is p_1(\tau),
+and h_0 is an external benchmark event probability, often called a
+performance goal (PG) or objective performance criterion (OPC). For
+time-to-event data, use `method = "bayes-surv"` for the Bayesian
+analysis or `method = "km-wald"` for the Kaplan-Meier Wald test in
+[Section 7.1](#frequentist-final-tests). For complete binary outcomes,
+use `method = "bayes-bin"`.
 
 **Numerical evaluation.** When both event risks are very close to one,
 separately evaluating p_1(\tau) and p_0(\tau) can round both to one and
@@ -965,7 +969,7 @@ Let x_z be the number of events and n_z the number of subjects in
 treatment group z. With `prior_bin = c(a, b)`, the event probability in
 arm z has posterior distribution
 
-\pi_z \mid \mathcal{D} \sim \operatorname{Beta}(a + x_z, b + n_z - x_z).
+\pi_z \mid \mathbf{D} \sim \operatorname{Beta}(a + x_z, b + n_z - x_z).
 
 In a two-arm design, the binary treatment effect is
 
@@ -976,19 +980,17 @@ probability. For an adverse binary event, benefit usually means
 \Delta\_{\mathrm{bin}} \< 0. With `alternative = "less"`, success is
 declared when
 
-\Pr(\Delta\_{\mathrm{bin}} \< h_0 \mid \mathcal{D}) \>
-\texttt{prob\\ha}.
+\Pr(\Delta\_{\mathrm{bin}} \< h_0 \mid \mathbf{D}) \> c.
 
 With `alternative = "greater"`, success is declared when
 
-\Pr(\Delta\_{\mathrm{bin}} \> h_0 \mid \mathcal{D}) \>
-\texttt{prob\\ha}.
+\Pr(\Delta\_{\mathrm{bin}} \> h_0 \mid \mathbf{D}) \> c.
 
 In a single-arm design, the estimand is \pi_1 and `h0` is the external
 benchmark event probability. Thus, `alternative = "less"` declares
 success when
 
-\Pr(\pi_1 \< h_0 \mid \mathcal{D}) \> \texttt{prob\\ha}.
+\Pr(\pi_1 \< h_0 \mid \mathbf{D}) \> c.
 
 The posterior probability can be computed in three ways. With
 `bin_method = "mc"`, the package draws from the beta posterior directly.
@@ -1022,12 +1024,12 @@ each two-arm quadrature calculation. When `h0 = 0` and the arms have
 identical Beta posteriors, the probability in either direction must be
 0.5. For the second check, define D = \pi_1 - \pi_0 - h_0, with
 posterior mean m and variance v = \operatorname{Var}(\pi_1 \mid
-\mathcal{D}) + \operatorname{Var}(\pi_0 \mid \mathcal{D}). Independence
-of the two Beta posteriors gives this variance. Cantelli’s inequality
+\mathbf{D}) + \operatorname{Var}(\pi_0 \mid \mathbf{D}). Independence of
+the two Beta posteriors gives this variance. Cantelli’s inequality
 implies
 
-\begin{aligned} \Pr(D \< 0 \mid \mathcal{D}) &\geq \frac{m^2}{v + m^2},
-&& m \< 0, \\ \Pr(D \< 0 \mid \mathcal{D}) &\leq \frac{v}{v + m^2}, && m
+\begin{aligned} \Pr(D \< 0 \mid \mathbf{D}) &\geq \frac{m^2}{v + m^2},
+&& m \< 0, \\ \Pr(D \< 0 \mid \mathbf{D}) &\leq \frac{v}{v + m^2}, && m
 \> 0. \end{aligned}
 
 At m = 0, the moment bound is uninformative. For
@@ -1114,8 +1116,7 @@ for the intended design; there is no generally recommended draw count.
 Despite the argument name, the Gamma posterior draws are independent, so
 no Markov-chain effective sample size adjustment is needed. Conditional
 on the observed data, an estimated posterior probability \widehat q
-based on B=\texttt{N\\mcmc} draws has estimated Monte Carlo standard
-error
+based on B draws (`N_mcmc`) has estimated Monte Carlo standard error
 
 \widehat{\operatorname{MCSE}}(\widehat q) =\sqrt{\frac{\widehat
 q(1-\widehat q)}{B}}.
@@ -1136,10 +1137,10 @@ estimation but does not remove Monte Carlo error within each trial’s
 decisions.
 
 Interim prediction remains a different calculation: it averages
-I\\\Pr(\Delta\<h_0\mid D,M)\>\texttt{prob\\ha}\\, rather than the
-posterior probability itself. The nonlinear success threshold prevents
-the above simplification, even if the predictive and analysis priors
-agree. `N_impute` continues to control the number of interim predictive
+I\\\Pr(\Delta\<h_0\mid D,M)\>c\\, rather than the posterior probability
+itself. The nonlinear success threshold prevents the above
+simplification, even if the predictive and analysis priors agree.
+`N_impute` continues to control the number of interim predictive
 completions.
 
 **Other final analyses.** If no final outcomes require imputation, the
@@ -1189,7 +1190,7 @@ generates repeated trials and
 estimates:
 
 - power, or type I error under a null scenario;
-- probability of declaring immediate success;
+- probability of declaring immediate success, when enabled;
 - probability of stopping for expected success;
 - probability of stopping for futility;
 - probability of reaching N\_{\max};
@@ -1429,12 +1430,13 @@ priors can affect predictive decisions when outcomes are pending.
 Broglio KR, Connor JT, Berry SM. Not too big, not too small: a
 Goldilocks approach to sample size selection. *Journal of
 Biopharmaceutical Statistics*, 2014; **24(3)**: 685-705.
-<doi:10.1080/10543406.2014.888569>.
+[doi:10.1080/10543406.2014.888569](https://doi.org/10.1080/10543406.2014.888569).
 
 Farrington CP, Manning G. Test statistics and sample size formulae for
 comparative binomial trials with null hypothesis of non-zero risk
 difference or non-unity relative risk. *Statistics in Medicine*, 1990;
-**9**: 1447-1454. <doi:10.1002/sim.4780091208>.
+**9**: 1447-1454.
+[doi:10.1002/sim.4780091208](https://doi.org/10.1002/sim.4780091208).
 
 U.S. Food and Drug Administration. *Adaptive Design Clinical Trials for
 Drugs and Biologics Guidance for Industry*. December 2019.
@@ -1446,8 +1448,9 @@ Statistics in Medical Device Clinical Trials*. February 5, 2010.
 
 Kaplan EL, Meier P. Nonparametric estimation from incomplete
 observations. *Journal of the American Statistical Association*, 1958;
-**53**: 457-481. <doi:10.1080/01621459.1958.10501452>.
+**53**: 457-481.
+[doi:10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452).
 
 Klein JP, Moeschberger ML. *Survival Analysis: Techniques for Censored
 and Truncated Data*. 2nd ed. Springer, 2003. Sections 4.2-4.3.
-<doi:10.1007/b97377>.
+[doi:10.1007/b97377](https://doi.org/10.1007/b97377).

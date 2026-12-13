@@ -245,9 +245,10 @@ Both respect the interim calendar date.
   characteristics, posterior diagnostics, and endpoint-specific margins.
   A scenario with early benefit but equal final risks illustrates which
   successes count as false positives.
-- Tests compare constant-horizon evidence and all stopping outcomes with
-  the fixed-horizon procedure across all seven analysis methods, and
-  verify Gamma updates when an endpoint falls inside an interval.
+- Tests compare constant-horizon results with the fixed-horizon
+  procedure for all seven two-arm methods and check that single-arm
+  Kaplan-Meier analyses use the specified performance goal at each
+  horizon.
 - Vignettes write probability-to-hazard formulas explicitly as
   `-log(1 - p)` and use hyperlinks for cross-references.
 
