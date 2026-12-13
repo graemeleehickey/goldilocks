@@ -93,6 +93,10 @@ Both respect the interim calendar date.
 
 ### Scope and compatibility
 
+- Building the package no longer requests OpenMP, BLAS, LAPACK, or
+  Fortran libraries for the C++ log-rank test. The package requires
+  `dplyr` 1.0.0 or later, and running its tests requires `testthat`
+  3.2.0 or later.
 - [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
   now retains the original trial number in `sims$trial`, matching
   `traces$trial` and `failures$trial`. Successful trials keep their

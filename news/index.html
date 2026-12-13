@@ -66,7 +66,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="scope-and-compatibility-1-1-0">Scope and compatibility<a class="anchor" aria-label="anchor" href="#scope-and-compatibility-1-1-0"></a></h3>
-<ul><li>
+<ul><li>Building the package no longer requests OpenMP, BLAS, LAPACK, or Fortran libraries for the C++ log-rank test. The package requires <code>dplyr</code> 1.0.0 or later, and running its tests requires <code>testthat</code> 3.2.0 or later.</li>
+<li>
 <code><a href="../reference/sim_trials.html">sim_trials()</a></code> now retains the original trial number in <code>sims$trial</code>, matching <code>traces$trial</code> and <code>failures$trial</code>. Successful trials keep their original numbers when other trials fail, with or without decision traces.</li>
 <li>Adding trial identifiers preserves the design information attached to <code>sims</code>, including whether immediate-success stopping is enabled. The saved endpoint-horizon example also includes its direct three-trial illustration, so routine builds compare results calculated together rather than requiring exact agreement with a new simulation on another system.</li>
 <li>Binary analysis methods (<code>"bayes-bin"</code>, <code>"riskdiff-wald"</code>, and <code>"riskdiff-fm"</code>) now default to direct Bernoulli endpoint imputation when <code>binary_imputation</code> is omitted or <code>NULL</code>. This is recommended because the completed-data analysis discards event times. Explicit <code>"event-time"</code> remains available, and both horizon simulation functions now expose the same choice. Survival methods continue to use event-time imputation. The predictive model and endpoint distribution are unchanged, but results from a particular random seed can change; select <code>"event-time"</code> explicitly to reproduce earlier simulations. Previously saved paths retain their original calculations and imputation settings.</li>
