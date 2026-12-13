@@ -181,10 +181,10 @@ Both respect the interim calendar date.
 
 ### Documentation and verification
 
-- The stopping-rule calibration, endpoint-horizon, and reMARQable
-  vignettes use saved results for their larger simulations. Package
-  builds regenerate tables and figures from those results. The vignettes
-  retain the simulation settings and seeds.
+- The stopping-rule calibration, endpoint-horizon, inspIRE, and
+  reMARQable vignettes use saved results for their larger simulations.
+  Package builds regenerate tables and figures from those results. The
+  vignettes retain the simulation settings and seeds.
   `data-raw/vignette-results.R` refreshes the results and records the
   source and software versions. ADVENT, ANTHEM-HFrEF, and ThermoCool AF
   recompute their evaluated simulations on one core during each build.
@@ -196,11 +196,14 @@ Both respect the interim calendar date.
   alone. It explains how the simulation differs from the planned joint
   efficacy and safety analysis and compares two thresholds at 300
   patients, two failure-time patterns, and two enrollment rates.
-- Added an effectiveness-only inspIRE vignette with no dropout or
-  separate early-success analysis. It retains the post-blanking event
-  model and predictive enrollment rules, explicitly documents the
-  simplifications, and includes reproducible simulations and numerical
-  checks.
+- The inspIRE vignette uses
+  [`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
+  and
+  [`sim_trials()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trials.md)
+  to illustrate sample size selection for effectiveness alone. It
+  explains how to approximate a 13-week blanking period, applies binding
+  futility, and distinguishes stopping enrollment for expected success
+  from passing the final Bayesian test.
 - Improved the wording and clarified the examples in the vignettes.
 - Help pages and vignettes explain how to choose posterior draw counts
   using Monte Carlo precision and computing cost, without recommending a

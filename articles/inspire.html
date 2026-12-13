@@ -71,379 +71,329 @@ Hickey</h4>
 
     
     
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://graemeleehickey.github.io/goldilocks/">goldilocks</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"inspire.R"</span>, package <span class="op">=</span> <span class="st">"goldilocks"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu">inspire_design</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>The inspIRE trial evaluated pulsed field ablation for
-drug-refractory, symptomatic paroxysmal atrial fibrillation [1]. Its
-pivotal Wave II used Bayesian prediction to select the sample size. This
-vignette adapts the effectiveness component to illustrate stopping
-enrollment while participants are still completing follow-up.</p>
-<p>The example considers effectiveness alone, assumes no dropout, and
-omits the separate analysis for an early claim of success. The actual
-trial required both safety and effectiveness, so its reported overall
-power and type I error are not directly comparable with the results
-below [2,3].</p>
 <div class="section level2">
 <h2 id="scope-of-the-example">Scope of the example<a class="anchor" aria-label="anchor" href="#scope-of-the-example"></a>
 </h2>
+<p>The single-arm inspIRE trial evaluated pulsed field ablation in
+patients with drug-refractory, symptomatic paroxysmal atrial
+fibrillation [1]. Wave II included an interim analysis after 180
+patients enrolled. Would those patients provide enough evidence of
+effectiveness once they completed follow-up, or should enrollment
+continue?</p>
+<p>The design assumptions come from the Wave II statistical analysis
+plan (SAP) [2]. The effectiveness endpoint included acute procedural
+failure and documented recurrence of atrial fibrillation, atrial
+tachycardia, or atrial flutter after the blanking period. Trial success
+required both safety and effectiveness [2,3]. Since
+<code>goldilocks</code> analyzes one endpoint at a time, we illustrate
+sample size selection for effectiveness alone.</p>
 <table class="table">
 <colgroup>
-<col width="50%">
-<col width="50%">
+<col width="20%">
+<col width="80%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Feature</th>
-<th align="left">Treatment in this example</th>
+<th align="left">Handling</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Endpoints</td>
-<td align="left">Effectiveness only; safety and joint trial success are
-not simulated.</td>
-</tr>
-<tr class="even">
 <td align="left">Population</td>
-<td align="left">One fully evaluable cohort. Wave I, roll-ins, and
-differences between the actual mITT and per-protocol populations are
-omitted.</td>
-</tr>
-<tr class="odd">
-<td align="left">Effectiveness failures</td>
-<td align="left">A post-blanking time-to-first-failure model; acute
-procedural failures and individual clinical failure components are not
-generated separately.</td>
+<td align="left">One fully evaluable Wave II cohort, excluding roll-in
+patients.</td>
 </tr>
 <tr class="even">
-<td align="left">Follow-up</td>
-<td align="left">A 13-week blanking period followed by 39 weeks of
-effectiveness observation; no dropout or missing final outcomes.</td>
+<td align="left">Endpoint</td>
+<td align="left">Freedom from recurrence during the 39 weeks after a
+13-week blanking period. We omit acute procedural failures and assume no
+loss to follow-up.</td>
 </tr>
 <tr class="odd">
-<td align="left">Enrollment decisions</td>
-<td align="left">Predictive analyses at 180 and 255 participants, with a
-maximum of 330.</td>
+<td align="left">Enrollment</td>
+<td align="left">Assess whether to stop at 180 and 255 patients. Enroll
+at most 330.</td>
 </tr>
 <tr class="even">
-<td align="left">Early claim</td>
-<td align="left">Omitted. A promising interim decision stops enrollment;
-it does not establish effectiveness.</td>
+<td align="left">Futility</td>
+<td align="left">A stop for futility ends the trial without establishing
+effectiveness.</td>
 </tr>
 <tr class="odd">
-<td align="left">Final inference</td>
-<td align="left">The completed binary endpoint is analyzed after
-follow-up, including after enrollment stops for futility.</td>
+<td align="left">Early success</td>
+<td align="left">Omit the separate early-success analysis. Stopping
+enrollment for expected success still requires a final test.</td>
+</tr>
+<tr class="even">
+<td align="left">Final test</td>
+<td align="left">Use a one-sided Bayesian beta-binomial test. Declare
+effectiveness if the posterior probability that the 12-month
+failure-free rate exceeds 50% is greater than 0.9775.</td>
 </tr>
 </tbody>
 </table>
-<p>The retained numerical settings come from the Wave II SAP, version
-1.0, dated 20 January 2022, especially Appendix I [2]. The combined PDF
-begins with a different SAP for Wave I; the relevant Wave II appendix is
-on PDF pages 42–49.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://graemeleehickey.github.io/goldilocks/">goldilocks</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="endpoint-and-final-analysis">Endpoint and final analysis<a class="anchor" aria-label="anchor" href="#endpoint-and-final-analysis"></a>
+<h2 id="final-test-of-effectiveness">Final test of effectiveness<a class="anchor" aria-label="anchor" href="#final-test-of-effectiveness"></a>
 </h2>
-<p>Let <span class="math inline">p_E</span> be the probability of
-remaining free from effectiveness failure through the 39-week
-post-blanking evaluation period. The hypothesis is</p>
+<p>Let <span class="math inline">p_E</span> denote the probability of
+remaining recurrence-free from the end of blanking through 12 months. We
+test</p>
 <p><span class="math display">
-H_0: p_E \le 0.50, \qquad H_1: p_E &gt; 0.50.
+H_0: p_E \le 0.50 \qquad \text{versus} \qquad H_1: p_E &gt; 0.50.
 </span></p>
-<p>For <span class="math inline">s</span> event-free participants among
-<span class="math inline">n</span> with complete outcomes, the Beta(1,1)
-prior gives</p>
+<p>If <span class="math inline">x</span> of the <span class="math inline">n</span> patients are failure-free, a <span class="math inline">\operatorname{Beta}(1,1)</span> prior gives <span class="math inline">p_E \mid x,n \sim
+\operatorname{Beta}(1+x,1+n-x)</span>. Once all outcomes are known, we
+reject <span class="math inline">H_0</span> if</p>
 <p><span class="math display">
-p_E\mid s,n\sim\operatorname{Beta}(1+s,1+n-s).
+\Pr(p_E &gt; 0.50 \mid x,n) &gt; 0.9775.
 </span></p>
-<p>The final effectiveness criterion is <span class="math inline">\Pr(p_E&gt;0.50\mid s,n)&gt;0.9775</span>. The
-package codes failures, so the corresponding settings are
-<code>method = "bayes-bin"</code>, <code>alternative = "less"</code>,
-<code>h0 = 0.50</code>, and <code>prior_bin = c(1, 1)</code>. A Beta
-distribution function evaluates this probability directly, without
-posterior Monte Carlo draws.</p>
+<p>For example, at <span class="math inline">n=180</span>, at least 104
+patients must be failure-free. <code>goldilocks</code> models the
+probability of failure, <span class="math inline">1-p_E</span>, so we
+specify <code>alternative = "less"</code> and <code>h0 = 0.50</code>.
+For a single arm, <code>method = "bayes-bin"</code> with
+<code>bin_method = "quadrature"</code> evaluates the posterior
+probability directly from the Beta distribution.</p>
+</div>
+<div class="section level2">
+<h2 id="enrollment-and-follow-up">Enrollment and follow-up<a class="anchor" aria-label="anchor" href="#enrollment-and-follow-up"></a>
+</h2>
+<p>We use the SAP’s realistic monthly enrollment schedule [2]. We assume
+enrollment and ablation coincide. The first patient enrolls at week
+zero, and subsequent enrollments follow a Poisson process with a
+constant rate within each month. We use <span class="math inline">52/12
+= 4.333\ldots</span> weeks per month and continue the last rate until
+enrollment closes.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">interim_look</span>, <span class="va">design</span><span class="op">$</span><span class="va">N_total</span><span class="op">)</span></span>
-<span><span class="va">minimum_successes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">sizes</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">failures</span> <span class="op">&lt;-</span> <span class="fl">0</span><span class="op">:</span><span class="va">n</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="va">failures</span><span class="op">)</span><span class="op">[</span><span class="fu">inspire_score</span><span class="op">(</span><span class="va">failures</span>, <span class="va">n</span>, <span class="va">design</span><span class="op">)</span> <span class="op">&gt;</span> <span class="va">design</span><span class="op">$</span><span class="va">prob_ha</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  `Complete outcomes` <span class="op">=</span> <span class="va">sizes</span>,</span>
-<span>  `Minimum event-free participants` <span class="op">=</span> <span class="va">minimum_successes</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"**Table 1.** Exact final effectiveness thresholds in the simplified design."</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">monthly</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7.5</span>, <span class="fl">10.5</span>, <span class="fl">13.5</span>, <span class="fl">7.5</span>, <span class="fl">15</span>, <span class="fl">18</span>, <span class="fl">24</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">7</span><span class="op">)</span>, <span class="fl">24</span><span class="op">)</span></span>
+<span><span class="va">weeks_per_month</span> <span class="op">&lt;-</span> <span class="fl">52</span> <span class="op">/</span> <span class="fl">12</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="blanking-period">Blanking period<a class="anchor" aria-label="anchor" href="#blanking-period"></a>
+</h3>
+<p>A patient enrolled 10 weeks ago counts toward the sample size but
+contributes no follow-up to the effectiveness analysis. A patient who
+remains failure-free 18 weeks after enrollment contributes 5 weeks.
+Setting <code>end_of_study = 39</code> would start counting those weeks
+at enrollment.</p>
+<p>Since <code>goldilocks</code> has no explicit blanking period, we use
+52 weeks from enrollment and set the failure hazard to zero for the
+first 13 weeks. The SAP divides the next 39 weeks into intervals of 2,
+6, and 31 weeks, with relative hazards of <span class="math inline">38.06:1.71:1</span> [2]. We scale the hazards so
+that the cumulative hazard at week 52 equals <span class="math inline">-\log(p_E)</span>. For example, we can check the
+failure-free probability at 60% effectiveness using
+<code><a href="../reference/ppwe.html">ppwe()</a></code>.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cutpoints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">13</span>, <span class="fl">15</span>, <span class="fl">21</span><span class="op">)</span></span>
+<span><span class="va">relative</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">38.06</span>, <span class="fl">1.71</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">pattern</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">relative</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">relative</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">31</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">hazard</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.60</span><span class="op">)</span> <span class="op">*</span> <span class="va">pattern</span></span>
+<span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="../reference/ppwe.html">ppwe</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">hazard</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, end_of_study <span class="op">=</span> <span class="fl">52</span>, cutpoints <span class="op">=</span> <span class="va">cutpoints</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.6</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="predicting-pending-outcomes">Predicting pending outcomes<a class="anchor" aria-label="anchor" href="#predicting-pending-outcomes"></a>
+</h3>
+<p>For prediction, <code>goldilocks</code> requires positive Gamma shape
+and rate parameters in every interval. As in the <a href="remarqable.html">reMARQable example</a>, we approximate a zero
+hazard during blanking with a prior mean of <span class="math inline">10^{-12}</span> per week. The other three columns
+give the independent <span class="math inline">\operatorname{Gamma}(0.1,0.1)</span> priors
+specified for sample size selection [2].</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,    <span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
+<span>  rate  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e12</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>At each interim analysis, the package updates each hazard using the
+observed failures and patient-weeks in that interval. For each
+imputation, it draws one set of hazards and predicts the remaining
+binary outcomes conditional on each patient’s follow-up. It also
+predicts outcomes for the additional patients needed to reach 330. The
+proportion of completed datasets that pass the final test estimates the
+predictive probability of success for each sample size.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="when-to-stop-enrollment">When to stop enrollment<a class="anchor" aria-label="anchor" href="#when-to-stop-enrollment"></a>
+</h2>
+<p>At <span class="math inline">n=180</span> and <span class="math inline">n=255</span>, <span class="math inline">\mathrm{PP}_n</span> is the predictive probability
+of success with the current patients, and <span class="math inline">\mathrm{PP}_{330}</span> is the corresponding
+probability with 330 patients. Figure 1 shows the order in which
+<code><a href="../reference/sim_trial.html">sim_trial()</a></code> applies the rules.</p>
+<ol style="list-style-type: decimal">
+<li>If <span class="math inline">\mathrm{PP}_n &gt; 0.90</span>, stop
+enrollment for expected success and complete follow-up.</li>
+<li>Otherwise, if <span class="math inline">\mathrm{PP}_{330} &lt;
+0.025</span>, stop for futility. The SAP describes stopping enrollment
+[2]. We adopt the package’s binding futility rule, so the trial cannot
+subsequently declare success.</li>
+<li>Otherwise, enroll another 75 patients. At 330 patients, close
+enrollment and complete follow-up.</li>
+</ol>
+<div id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:620px;" class="grViz html-widget"></div>
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"diagram":"\ndigraph enrollment {\n  graph [rankdir = TB, bgcolor = transparent, ranksep = 0.32, nodesep = 0.28]\n  node [shape = box, style = \"rounded,filled\", fillcolor = \"#F5F7F8\",\n        color = \"#52616B\", fontname = Helvetica, fontsize = 14,\n        margin = \"0.12,0.09\", penwidth = 1.1]\n  edge [color = \"#52616B\", fontname = Helvetica, fontsize = 12, arrowsize = 0.7]\n  look [label = \"Interim analysis at n = 180 or 255\"]\n  enough [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n          label = \"PPₙ > 0.90?\"]\n  stop [label = \"Stop enrollment\\nfor expected success\", fillcolor = \"#E8F2F5\"]\n  unlikely [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n            label = \"PP₃₃₀ < 0.025?\"]\n  futile [label = \"Stop for futility\", fillcolor = \"#FFF2DF\"]\n  more [label = \"Enroll 75 more patients\"]\n  followup [label = \"Complete follow-up\"]\n  final [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n         label = <Pr(p<SUB><FONT POINT-SIZE=\"11\">E<\/FONT><\/SUB> &gt; 0.50 | x, n) &gt; 0.9775?>]\n  success [label = \"Effectiveness established\", fillcolor = \"#E5F2EA\"]\n  failure [label = \"Effectiveness not established\", fillcolor = \"#FFF2DF\"]\n  look -> enough\n  enough -> stop [label = \"Yes\"]\n  enough -> unlikely [label = \"No\"]\n  unlikely -> futile [label = \"Yes\"]\n  unlikely -> more [label = \"No\"]\n  more -> look [label = \"At 255\", constraint = false]\n  more -> followup [label = \"At 330\"]\n  stop -> followup\n  followup -> final\n  final -> success [label = \"Yes\"]\n  final -> failure [label = \"No\"]\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>Figure 1.</strong> Enrollment decisions and the final test of
+effectiveness. Only trials that stop for expected success or reach 330
+patients proceed to the final test.</p>
+</div>
+<div class="section level2">
+<h2 id="a-worked-trial">A worked trial<a class="anchor" aria-label="anchor" href="#a-worked-trial"></a>
+</h2>
+<p>We use 1,000 imputations per interim analysis as in the SAP [2]. The
+design has one arm, so we omit <code>hazard_control</code>. Setting
+<code>Qn = 1</code> disables immediate success at both enrollment
+looks.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  N_total <span class="op">=</span> <span class="fl">330</span>, interim_look <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">180</span>, <span class="fl">255</span><span class="op">)</span>, end_of_study <span class="op">=</span> <span class="fl">52</span>,</span>
+<span>  lambda <span class="op">=</span> <span class="va">monthly</span> <span class="op">/</span> <span class="va">weeks_per_month</span>, lambda_time <span class="op">=</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">14</span><span class="op">)</span> <span class="op">*</span> <span class="va">weeks_per_month</span>,</span>
+<span>  cutpoints <span class="op">=</span> <span class="va">cutpoints</span>, prior_surv <span class="op">=</span> <span class="va">prior</span>, prop_loss <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"bayes-bin"</span>, alternative <span class="op">=</span> <span class="st">"less"</span>, h0 <span class="op">=</span> <span class="fl">0.50</span>,</span>
+<span>  prior_bin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, bin_method <span class="op">=</span> <span class="st">"quadrature"</span>, prob_ha <span class="op">=</span> <span class="fl">0.9775</span>,</span>
+<span>  binary_imputation <span class="op">=</span> <span class="st">"bernoulli"</span>, N_impute <span class="op">=</span> <span class="fl">1000</span>, Sn <span class="op">=</span> <span class="fl">0.90</span>, Fn <span class="op">=</span> <span class="fl">0.025</span>, Qn <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>We first simulate one trial at 60% effectiveness. Setting
+<code>return_trace = TRUE</code> records the predictions and decisions
+at each look (Table 1).</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">62</span><span class="op">)</span></span>
+<span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trial</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">design</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  hazard_treatment <span class="op">=</span> <span class="va">hazard</span>, return_trace <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-<strong>Table 1.</strong> Exact final effectiveness thresholds
-in the simplified design.</caption>
+<strong>Table 1.</strong> Interim results for one simulated
+trial at 60% effectiveness.</caption>
+<colgroup>
+<col width="10%">
+<col width="5%">
+<col width="9%">
+<col width="19%">
+<col width="23%">
+<col width="30%">
+</colgroup>
 <thead><tr class="header">
-<th align="right">Complete outcomes</th>
-<th align="right">Minimum event-free participants</th>
+<th align="right">Enrolled</th>
+<th align="right">Week</th>
+<th align="right">Pending</th>
+<th align="right"><span class="math inline">\mathrm{PP}_n</span></th>
+<th align="right"><span class="math inline">\mathrm{PP}_{330}</span></th>
+<th align="left">Decision</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="right">180</td>
-<td align="right">104</td>
+<td align="right">42.8</td>
+<td align="right">152</td>
+<td align="right">0.817</td>
+<td align="right">0.872</td>
+<td align="left">Continue enrollment</td>
 </tr>
 <tr class="even">
 <td align="right">255</td>
-<td align="right">144</td>
-</tr>
-<tr class="odd">
-<td align="right">330</td>
-<td align="right">184</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level2">
-<h2 id="event-times-and-calendar-time">Event times and calendar time<a class="anchor" aria-label="anchor" href="#event-times-and-calendar-time"></a>
-</h2>
-<p>The generating hazards have relative magnitudes <span class="math inline">38.06:1.71:1</span> in post-blanking intervals <span class="math inline">(0,2]</span>, <span class="math inline">(2,8]</span>, and <span class="math inline">(8,39]</span> weeks [2]. For a specified true
-effectiveness probability <span class="math inline">p_E</span>, the
-helper calculates</p>
-<p><span class="math display">
-h_3=\frac{-\log(p_E)}{2(38.06)+6(1.71)+31},\qquad
-h_1=38.06h_3,\qquad h_2=1.71h_3.
-</span></p>
-<p>Thus <span class="math inline">\exp\{-(2h_1+6h_2+31h_3)\}=p_E</span>
-exactly. Recalculating these rates avoids using rounded hazards from the
-SAP’s table.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">hazards</span> <span class="op">&lt;-</span> <span class="fu">inspire_hazard</span><span class="op">(</span><span class="fl">0.65</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  `Post-blanking interval (weeks)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0-2"</span>, <span class="st">"2-8"</span>, <span class="st">"8-39"</span><span class="op">)</span>,</span>
-<span>  `Weekly hazard` <span class="op">=</span> <span class="va">hazards</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">6</span>, caption <span class="op">=</span> <span class="st">"**Table 2.** Generating hazards at 65% effectiveness."</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<caption>
-<strong>Table 2.</strong> Generating hazards at 65%
-effectiveness.</caption>
-<thead><tr class="header">
-<th align="left">Post-blanking interval (weeks)</th>
-<th align="right">Weekly hazard</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">0-2</td>
-<td align="right">0.139680</td>
-</tr>
-<tr class="even">
-<td align="left">2-8</td>
-<td align="right">0.006276</td>
-</tr>
-<tr class="odd">
-<td align="left">8-39</td>
-<td align="right">0.003670</td>
+<td align="right">51.7</td>
+<td align="right">210</td>
+<td align="right">0.986</td>
+<td align="right">0.985</td>
+<td align="left">Stop for expected success</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="../reference/ppwe.html">ppwe</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">hazards</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, end_of_study <span class="op">=</span> <span class="fl">39</span>,</span>
-<span>         cutpoints <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.65</span></span></code></pre></div>
-<p>The primary accrual schedule uses the SAP’s realistic monthly
-expectations [2]:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">design</span><span class="op">$</span><span class="va">accrual</span></span>
-<span><span class="co">#&gt;  [1]  7.5 10.5 13.5  7.5 15.0 18.0 24.0 30.0 30.0 30.0 30.0 30.0 30.0 30.0 24.0</span></span></code></pre></div>
-<p>The example assumes a piecewise-constant Poisson enrollment process
-using <code><a href="../reference/enrollment.html">enrollment()</a></code>, with the first participant at week
-zero. One month is defined as <span class="math inline">52/12</span>
-weeks. The last monthly rate continues if needed to reach 330
-participants. The SAP supplies monthly expectations but does not specify
-the mechanism for individual arrival times; these are explicit choices
-for this example.</p>
-<p>If participant <span class="math inline">i</span> enrolls at calendar
-week <span class="math inline">a_i</span>, the look at <span class="math inline">n</span> participants occurs at <span class="math inline">a_n</span>. Their available post-blanking exposure
-is</p>
-<p><span class="math display">
-u_i=\min\{39,\max(0,a_n-a_i-13)\}.
-</span></p>
-<p>The helper uses the minimum of <span class="math inline">u_i</span>
-and the generated post-blanking event time. Participants still within
-blanking contribute zero events and zero exposure, but remain in the
-enrolled cohort and require prediction of their outcomes. Event-free
-participants who complete the evaluation period have known binary
-outcomes. There are no simulated acute failures during blanking.</p>
-<p>The blanking period cannot be omitted merely by setting a 39-week
-endpoint in <code><a href="../reference/sim_trial.html">sim_trial()</a></code>: doing so would give recent
-enrollees effectiveness exposure that is not yet available. The supplied
-helper retains both clocks, uses <code><a href="../reference/pwe_sim.html">pwe_sim()</a></code> for event times,
-and stops enrollment according to the calculations below. Final analysis
-occurs at <span class="math inline">a_n+52</span>, when the last
-enrolled participant has completed follow-up.</p>
+<p>At 180 patients, neither stopping criterion was met. At 255 patients,
+<span class="math inline">\mathrm{PP}_{255}</span> rose to 0.986.
+Enrollment stopped with 210 outcomes still pending.</p>
+<p>At the final analysis, 158 of 255 patients were failure-free. The
+posterior probability that <span class="math inline">p_E</span> exceeded
+0.50 was 0.99994. The trial therefore met the 0.9775 threshold for
+effectiveness.</p>
 </div>
 <div class="section level2">
-<h2 id="predictive-enrollment-decisions">Predictive enrollment decisions<a class="anchor" aria-label="anchor" href="#predictive-enrollment-decisions"></a>
+<h2 id="operating-characteristics">Operating characteristics<a class="anchor" aria-label="anchor" href="#operating-characteristics"></a>
 </h2>
-<p>For interval <span class="math inline">j</span>, let <span class="math inline">D_j</span> and <span class="math inline">Y_j</span>
-denote observed failures and post-blanking person-weeks. Independent
-Gamma priors, in shape-rate form, yield</p>
-<p><span class="math display">
-h_j\mid D_j,Y_j\sim\operatorname{Gamma}(0.1+D_j,0.1+Y_j).
-</span></p>
-<p>For each predictive draw, one hazard vector is shared across all
-participants. Conditional on that draw, a participant event-free through
-<span class="math inline">q</span> weeks has remaining failure
-probability <span class="math inline">1-\exp\{-[H(39)-H(q)]\}</span>.
-The helper samples the missing binary outcomes directly. Participants
-within blanking and future participants have <span class="math inline">q=0</span>. This Bernoulli calculation has the same
-completed-binary-outcome distribution as simulating conditional event
-times; no dropout times are generated.</p>
-<p>Let <span class="math inline">PP_n</span> be the proportion of
-predictive completed datasets that meet the final effectiveness
-criterion with the current cohort. Let <span class="math inline">PP_{330}</span> use that cohort plus the additional
-participants needed to reach 330. Figure 1 shows the implemented
-decision sequence; equality crosses neither enrollment boundary.</p>
-<div id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:800px;" class="grViz html-widget"></div>
-<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"diagram":"\ndigraph inspire_decisions {\n  graph [rankdir = TB, bgcolor = transparent, ranksep = 0.34, nodesep = 0.30]\n  node [shape = box, style = \"rounded,filled\", fillcolor = \"#F5F7F8\",\n        color = \"#52616B\", fontname = Helvetica, fontsize = 13,\n        margin = \"0.12,0.09\", penwidth = 1.1]\n  edge [color = \"#52616B\", fontname = Helvetica, fontsize = 11, arrowsize = 0.7]\n\n  look [label = \"Enrollment look\nn = 180 or 255\"]\n  promising [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n             label = \"PP(n) > 0.90?\"]\n  stop_promising [label = \"Stop enrollment\nPromising result\", fillcolor = \"#E8F2F5\"]\n  futile [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n          label = \"PP(330) < 0.025?\"]\n  stop_futile [label = \"Stop enrollment\nFutile result\", fillcolor = \"#FFF2DF\"]\n  continue [label = \"Continue enrollment\"]\n  maximum [label = \"Reach maximum\nn = 330\"]\n  followup [label = \"Keep the selected cohort\nComplete 52 weeks per participant\"]\n  final [shape = diamond, style = filled, fillcolor = \"#E8F2F5\",\n         label = \"Final posterior\nPr(pE > 0.50 | data)\n> 0.9775?\"]\n  success [label = \"Effectiveness established\", fillcolor = \"#E5F2EA\"]\n  failure [label = \"Effectiveness not established\", fillcolor = \"#FFF2DF\"]\n\n  look -> promising\n  promising -> stop_promising [label = \"Yes\"]\n  promising -> futile [label = \"No\"]\n  futile -> stop_futile [label = \"Yes\"]\n  futile -> continue [label = \"No\"]\n  continue -> look [label = \"After n = 180:\nnext look at 255\", constraint = false]\n  continue -> maximum [label = \"After n = 255\"]\n  stop_promising -> followup\n  stop_futile -> followup\n  maximum -> followup\n  followup -> final\n  final -> success [label = \"Yes\"]\n  final -> failure [label = \"No\"]\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p class="caption">
-<strong>Figure 1.</strong> Decision flow for the simplified
-effectiveness-only inspIRE example. Both interim rules stop enrollment;
-all selected cohorts proceed to final inference after follow-up.
-</p>
-<p>Final inference after a futile enrollment stop follows the SAP’s
-description of stopping enrollment [2]. It differs from
-<code><a href="../reference/sim_trial.html">sim_trial()</a></code>’s binding futility rule, which counts that stop
-as final failure. There is no immediate-success decision
-(<code>Qn = 1</code>); the actual trial’s separate early-success
-analysis is omitted [2,3].</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">62</span><span class="op">)</span></span>
-<span><span class="va">trial_data</span> <span class="op">&lt;-</span> <span class="fu">inspire_generate</span><span class="op">(</span>effectiveness <span class="op">=</span> <span class="fl">0.60</span><span class="op">)</span></span>
-<span><span class="va">interim_data</span> <span class="op">&lt;-</span> <span class="fu">inspire_cut</span><span class="op">(</span><span class="va">trial_data</span>, n <span class="op">=</span> <span class="fl">180</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">72</span><span class="op">)</span></span>
-<span><span class="va">probabilities</span> <span class="op">&lt;-</span> <span class="fu">inspire_predict</span><span class="op">(</span><span class="va">interim_data</span>, N_impute <span class="op">=</span> <span class="fl">5000</span><span class="op">)</span></span>
-<span><span class="va">probabilities</span></span>
-<span><span class="co">#&gt; current maximum </span></span>
-<span><span class="co">#&gt;  0.8276  0.8718</span></span>
-<span><span class="fu">inspire_decision</span><span class="op">(</span><span class="va">probabilities</span>, look <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "continue"</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="operating-characteristics-of-the-simplified-design">Operating characteristics of the simplified design<a class="anchor" aria-label="anchor" href="#operating-characteristics-of-the-simplified-design"></a>
-</h2>
-<p>A small simulation can be run directly in R:</p>
+<p>We simulate 10,000 trials at each of four effectiveness rates,
+keeping the enrollment schedule and stopping rules fixed. To reproduce
+the simulations in R, run the code in order, starting with
+<code><a href="https://graemeleehickey.github.io/goldilocks/">library(goldilocks)</a></code>. The code below stores the results for
+each scenario in <code>oc</code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">simulation</span> <span class="op">&lt;-</span> <span class="fu">inspire_simulate</span><span class="op">(</span></span>
-<span>  effectiveness <span class="op">=</span> <span class="fl">0.65</span>, N_trials <span class="op">=</span> <span class="fl">100</span>, N_impute <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">20261208</span>, ncores <span class="op">=</span> <span class="fl">1</span>, design <span class="op">=</span> <span class="fu">inspire_design</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  effectiveness <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.60</span>, <span class="fl">0.65</span>, <span class="fl">0.70</span><span class="op">)</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20261206</span>, <span class="fl">20261207</span>, <span class="fl">20261208</span>, <span class="fl">20261209</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">inspire_summary</span><span class="op">(</span><span class="va">simulation</span><span class="op">)</span></span></code></pre></div>
-<p>The results below use 10,000 trials per scenario and 5,000 predictive
-draws per analysis. The scenarios vary the true effectiveness
-probability, using the same design, no dropout, and the realistic
-accrual schedule.</p>
+<span><span class="va">N_trials</span> <span class="op">&lt;-</span> <span class="fl">10000</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">simulations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span><span class="st">"list"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">simulations</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sim_trials</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">design</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    hazard_treatment <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">$</span><span class="va">effectiveness</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">pattern</span>,</span>
+<span>    N_trials <span class="op">=</span> <span class="va">N_trials</span>, seed <span class="op">=</span> <span class="va">scenarios</span><span class="op">$</span><span class="va">seed</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, ncores <span class="op">=</span> <span class="fl">8L</span></span>
+<span>  <span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarise_sims.html">summarise_sims</a></span><span class="op">(</span><span class="va">simulations</span><span class="op">)</span></span></code></pre></div>
+<p>Table 2 gives the estimated one-sided type I error at <span class="math inline">p_E=0.50</span> and power at the higher rates. The
+95% Monte Carlo intervals from <code><a href="../reference/summarise_sims.html">summarise_sims()</a></code> quantify
+uncertainty due to the finite number of trials.</p>
 <table class="table">
 <caption>
-<strong>Table 3.</strong> Simulated operating characteristics
-of the effectiveness-only example.</caption>
+<strong>Table 2.</strong> Operating characteristics of the
+effectiveness-only design.</caption>
 <colgroup>
-<col width="23%">
-<col width="50%">
-<col width="8%">
-<col width="17%">
+<col width="19%">
+<col width="40%">
+<col width="25%">
+<col width="14%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">True effectiveness</th>
-<th align="left">Rejection probability (95% MC interval)</th>
-<th align="right">Mean N</th>
+<th align="right">Rejection probability (95% MC interval)</th>
+<th align="right">Mean N (95% MC interval)</th>
 <th align="right">Futility stop</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="right">0.50</td>
-<td align="left">0.0218 (0.0190, 0.0249)</td>
-<td align="right">289.3</td>
-<td align="right">0.3199</td>
+<td align="right">50%</td>
+<td align="right">0.0213 (0.0186, 0.0243)</td>
+<td align="right">289.4 (288.3, 290.6)</td>
+<td align="right">0.3188</td>
 </tr>
 <tr class="even">
-<td align="right">0.60</td>
-<td align="left">0.9186 (0.9131, 0.9239)</td>
-<td align="right">274.3</td>
-<td align="right">0.0091</td>
+<td align="right">60%</td>
+<td align="right">0.9159 (0.9103, 0.9212)</td>
+<td align="right">274.5 (273.3, 275.8)</td>
+<td align="right">0.0080</td>
 </tr>
 <tr class="odd">
-<td align="right">0.65</td>
-<td align="left">0.9978 (0.9967, 0.9986)</td>
-<td align="right">235.8</td>
-<td align="right">0.0009</td>
+<td align="right">65%</td>
+<td align="right">0.9970 (0.9957, 0.9979)</td>
+<td align="right">235.9 (234.8, 237.1)</td>
+<td align="right">0.0010</td>
 </tr>
 <tr class="even">
-<td align="right">0.70</td>
-<td align="left">1.0000 (0.9996, 1.0000)</td>
-<td align="right">207.2</td>
+<td align="right">70%</td>
+<td align="right">1.0000 (0.9996, 1.0000)</td>
+<td align="right">207.3 (206.5, 208.2)</td>
 <td align="right">0.0000</td>
 </tr>
 </tbody>
 </table>
-<p>At <span class="math inline">p_E=0.50</span>, rejection is a
-false-positive result at the null boundary. At larger values, it is
-power for the effectiveness component. These estimates concern
-effectiveness alone. The exact binomial 95% Monte Carlo intervals
-describe uncertainty from the finite number of simulated trials; error
-rates also depend on the predictive simulation and modeling assumptions.
-The final threshold is taken from the original design without
-recalibration.</p>
-<table class="table">
-<caption>
-<strong>Table 4.</strong> Enrollment probabilities and final
-success after a futile enrollment stop.</caption>
-<colgroup>
-<col width="25%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="42%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">True effectiveness</th>
-<th align="right">N = 180</th>
-<th align="right">N = 255</th>
-<th align="right">N = 330</th>
-<th align="right">Futility stop and final success</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">0.50</td>
-<td align="right">0.1749</td>
-<td align="right">0.1928</td>
-<td align="right">0.6323</td>
-<td align="right">0.0006</td>
-</tr>
-<tr class="even">
-<td align="right">0.60</td>
-<td align="right">0.2739</td>
-<td align="right">0.1946</td>
-<td align="right">0.5315</td>
-<td align="right">0.0031</td>
-</tr>
-<tr class="odd">
-<td align="right">0.65</td>
-<td align="right">0.4815</td>
-<td align="right">0.2927</td>
-<td align="right">0.2258</td>
-<td align="right">0.0008</td>
-</tr>
-<tr class="even">
-<td align="right">0.70</td>
-<td align="right">0.6906</td>
-<td align="right">0.2561</td>
-<td align="right">0.0533</td>
-<td align="right">0.0000</td>
-</tr>
-</tbody>
-</table>
+<p>At the 50% performance goal, 213 of 10,000 trials met the final
+effectiveness criterion. Figure 2 uses
+<code>plot_sim_stopping(simulations[[1]])</code> to show why enrollment
+ended. At both interim analyses, more trials stopped for futility than
+for expected success.</p>
 <div class="figure">
-<img src="inspire_files/figure-html/power-and-enrollment-1.png" class="r-plt" alt="Estimated rejection probability and mean enrollment by the assumed effectiveness rate." width="100%"><p class="caption">
-<strong>Figure 2.</strong> Effectiveness rejection probabilities and
-mean enrollment under the simplified design. Vertical intervals show 95%
-Monte Carlo uncertainty; the line at 0.025 is a reference level.
+<img src="inspire_files/figure-html/stopping-1.png" class="r-plt" alt="Stacked bars distinguish expected success and futility at 180 and 255 patients from trials reaching 330 patients." width="100%"><p class="caption">
+<strong>Figure 2.</strong> Final sample size and reason for stopping
+enrollment at 50% effectiveness. Each percentage uses all 10,000
+simulated trials as the denominator.
 </p>
 </div>
+<p>At 65% effectiveness, estimated power was 99.70% and mean enrollment
+was 235.9 patients. These estimates apply to the simplified design. The
+SAP simulations assumed 15% dropout for effectiveness, allowed a
+separate early-success analysis, and also required success on safety
+[2]. We retained the SAP’s final threshold without recalibrating it for
+this example.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -456,7 +406,7 @@ outcomes of the multicenter inspIRE study. <em>Circ Arrhythm
 Electrophysiol</em>. 2023;16:e011780. <a href="https://doi.org/10.1161/CIRCEP.122.011780" class="external-link">doi:10.1161/CIRCEP.122.011780</a>.</li>
 <li>Biosense Webster, Inc. <em>Statistical Analysis Plan: inspIRE (Wave
 II)</em>. Protocol BWI_2019_08. Version 1.0; 20 January 2022. Sections 6
-and 7.4; Appendix I. <a href="https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/SAP_001.pdf" class="external-link">Public
+and 7.4; Appendix I. <a href="https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/SAP_001.pdf#page=42" class="external-link">Public
 SAP</a>.</li>
 <li>Biosense Webster, Inc. <em>inspIRE clinical study protocol</em>.
 BWI_2019_08. Version 1.0; 13 March 2020. Section 20.4.4. <a href="https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/Prot_000.pdf" class="external-link">Public

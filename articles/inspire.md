@@ -1,259 +1,252 @@
 # inspIRE
 
+## Scope of the example
+
+The single-arm inspIRE trial evaluated pulsed field ablation in patients
+with drug-refractory, symptomatic paroxysmal atrial fibrillation \[1\].
+Wave II included an interim analysis after 180 patients enrolled. Would
+those patients provide enough evidence of effectiveness once they
+completed follow-up, or should enrollment continue?
+
+The design assumptions come from the Wave II statistical analysis plan
+(SAP) \[2\]. The effectiveness endpoint included acute procedural
+failure and documented recurrence of atrial fibrillation, atrial
+tachycardia, or atrial flutter after the blanking period. Trial success
+required both safety and effectiveness \[2,3\]. Since `goldilocks`
+analyzes one endpoint at a time, we illustrate sample size selection for
+effectiveness alone.
+
+| Feature | Handling |
+|:---|:---|
+| Population | One fully evaluable Wave II cohort, excluding roll-in patients. |
+| Endpoint | Freedom from recurrence during the 39 weeks after a 13-week blanking period. We omit acute procedural failures and assume no loss to follow-up. |
+| Enrollment | Assess whether to stop at 180 and 255 patients. Enroll at most 330. |
+| Futility | A stop for futility ends the trial without establishing effectiveness. |
+| Early success | Omit the separate early-success analysis. Stopping enrollment for expected success still requires a final test. |
+| Final test | Use a one-sided Bayesian beta-binomial test. Declare effectiveness if the posterior probability that the 12-month failure-free rate exceeds 50% is greater than 0.9775. |
+
 ``` r
 
 library(goldilocks)
-source(system.file("examples", "inspire.R", package = "goldilocks"))
-design <- inspire_design()
 ```
 
-The inspIRE trial evaluated pulsed field ablation for drug-refractory,
-symptomatic paroxysmal atrial fibrillation \[1\]. Its pivotal Wave II
-used Bayesian prediction to select the sample size. This vignette adapts
-the effectiveness component to illustrate stopping enrollment while
-participants are still completing follow-up.
+## Final test of effectiveness
 
-The example considers effectiveness alone, assumes no dropout, and omits
-the separate analysis for an early claim of success. The actual trial
-required both safety and effectiveness, so its reported overall power
-and type I error are not directly comparable with the results below
-\[2,3\].
+Let p_E denote the probability of remaining recurrence-free from the end
+of blanking through 12 months. We test
 
-## Scope of the example
+H_0: p_E \le 0.50 \qquad \text{versus} \qquad H_1: p_E \> 0.50.
 
-| Feature | Treatment in this example |
-|:---|:---|
-| Endpoints | Effectiveness only; safety and joint trial success are not simulated. |
-| Population | One fully evaluable cohort. Wave I, roll-ins, and differences between the actual mITT and per-protocol populations are omitted. |
-| Effectiveness failures | A post-blanking time-to-first-failure model; acute procedural failures and individual clinical failure components are not generated separately. |
-| Follow-up | A 13-week blanking period followed by 39 weeks of effectiveness observation; no dropout or missing final outcomes. |
-| Enrollment decisions | Predictive analyses at 180 and 255 participants, with a maximum of 330. |
-| Early claim | Omitted. A promising interim decision stops enrollment; it does not establish effectiveness. |
-| Final inference | The completed binary endpoint is analyzed after follow-up, including after enrollment stops for futility. |
+If x of the n patients are failure-free, a \operatorname{Beta}(1,1)
+prior gives p_E \mid x,n \sim \operatorname{Beta}(1+x,1+n-x). Once all
+outcomes are known, we reject H_0 if
 
-The retained numerical settings come from the Wave II SAP, version 1.0,
-dated 20 January 2022, especially Appendix I \[2\]. The combined PDF
-begins with a different SAP for Wave I; the relevant Wave II appendix is
-on PDF pages 42–49.
+\Pr(p_E \> 0.50 \mid x,n) \> 0.9775.
 
-## Endpoint and final analysis
+For example, at n=180, at least 104 patients must be failure-free.
+`goldilocks` models the probability of failure, 1-p_E, so we specify
+`alternative = "less"` and `h0 = 0.50`. For a single arm,
+`method = "bayes-bin"` with `bin_method = "quadrature"` evaluates the
+posterior probability directly from the Beta distribution.
 
-Let p_E be the probability of remaining free from effectiveness failure
-through the 39-week post-blanking evaluation period. The hypothesis is
+## Enrollment and follow-up
 
-H_0: p_E \le 0.50, \qquad H_1: p_E \> 0.50.
-
-For s event-free participants among n with complete outcomes, the
-Beta(1,1) prior gives
-
-p_E\mid s,n\sim\operatorname{Beta}(1+s,1+n-s).
-
-The final effectiveness criterion is \Pr(p_E\>0.50\mid s,n)\>0.9775. The
-package codes failures, so the corresponding settings are
-`method = "bayes-bin"`, `alternative = "less"`, `h0 = 0.50`, and
-`prior_bin = c(1, 1)`. A Beta distribution function evaluates this
-probability directly, without posterior Monte Carlo draws.
+We use the SAP’s realistic monthly enrollment schedule \[2\]. We assume
+enrollment and ablation coincide. The first patient enrolls at week
+zero, and subsequent enrollments follow a Poisson process with a
+constant rate within each month. We use 52/12 = 4.333\ldots weeks per
+month and continue the last rate until enrollment closes.
 
 ``` r
 
-sizes <- c(design$interim_look, design$N_total)
-minimum_successes <- vapply(sizes, function(n) {
-  failures <- 0:n
-  min((n - failures)[inspire_score(failures, n, design) > design$prob_ha])
-}, numeric(1))
-knitr::kable(data.frame(
-  `Complete outcomes` = sizes,
-  `Minimum event-free participants` = minimum_successes,
-  check.names = FALSE
-), caption = "**Table 1.** Exact final effectiveness thresholds in the simplified design.")
+monthly <- c(7.5, 10.5, 13.5, 7.5, 15, 18, 24, rep(30, 7), 24)
+weeks_per_month <- 52 / 12
 ```
 
-| Complete outcomes | Minimum event-free participants |
-|------------------:|--------------------------------:|
-|               180 |                             104 |
-|               255 |                             144 |
-|               330 |                             184 |
+### Blanking period
 
-**Table 1.** Exact final effectiveness thresholds in the simplified
-design. {.table}
+A patient enrolled 10 weeks ago counts toward the sample size but
+contributes no follow-up to the effectiveness analysis. A patient who
+remains failure-free 18 weeks after enrollment contributes 5 weeks.
+Setting `end_of_study = 39` would start counting those weeks at
+enrollment.
 
-## Event times and calendar time
-
-The generating hazards have relative magnitudes 38.06:1.71:1 in
-post-blanking intervals (0,2\], (2,8\], and (8,39\] weeks \[2\]. For a
-specified true effectiveness probability p_E, the helper calculates
-
-h_3=\frac{-\log(p_E)}{2(38.06)+6(1.71)+31},\qquad h_1=38.06h_3,\qquad
-h_2=1.71h_3.
-
-Thus \exp\\-(2h_1+6h_2+31h_3)\\=p_E exactly. Recalculating these rates
-avoids using rounded hazards from the SAP’s table.
+Since `goldilocks` has no explicit blanking period, we use 52 weeks from
+enrollment and set the failure hazard to zero for the first 13 weeks.
+The SAP divides the next 39 weeks into intervals of 2, 6, and 31 weeks,
+with relative hazards of 38.06:1.71:1 \[2\]. We scale the hazards so
+that the cumulative hazard at week 52 equals -\log(p_E). For example, we
+can check the failure-free probability at 60% effectiveness using
+[`ppwe()`](https://graemeleehickey.github.io/goldilocks/reference/ppwe.md).
 
 ``` r
 
-hazards <- inspire_hazard(0.65)
-knitr::kable(data.frame(
-  `Post-blanking interval (weeks)` = c("0-2", "2-8", "8-39"),
-  `Weekly hazard` = hazards,
-  check.names = FALSE
-), digits = 6, caption = "**Table 2.** Generating hazards at 65% effectiveness.")
+cutpoints <- c(13, 15, 21)
+relative <- c(38.06, 1.71, 1)
+pattern <- c(0, relative / sum(relative * c(2, 6, 31)))
+hazard <- -log(0.60) * pattern
+1 - ppwe(matrix(hazard, nrow = 1), end_of_study = 52, cutpoints = cutpoints)
+#> [1] 0.6
 ```
 
-| Post-blanking interval (weeks) | Weekly hazard |
-|:-------------------------------|--------------:|
-| 0-2                            |      0.139680 |
-| 2-8                            |      0.006276 |
-| 8-39                           |      0.003670 |
+### Predicting pending outcomes
 
-**Table 2.** Generating hazards at 65% effectiveness. {.table}
+For prediction, `goldilocks` requires positive Gamma shape and rate
+parameters in every interval. As in the [reMARQable
+example](https://graemeleehickey.github.io/goldilocks/articles/remarqable.md),
+we approximate a zero hazard during blanking with a prior mean of
+10^{-12} per week. The other three columns give the independent
+\operatorname{Gamma}(0.1,0.1) priors specified for sample size selection
+\[2\].
 
 ``` r
 
-1 - ppwe(matrix(hazards, nrow = 1), end_of_study = 39,
-         cutpoints = c(2, 8))
-#> [1] 0.65
+prior <- rbind(
+  shape = c(1,    0.1, 0.1, 0.1),
+  rate  = c(1e12, 0.1, 0.1, 0.1)
+)
 ```
 
-The primary accrual schedule uses the SAP’s realistic monthly
-expectations \[2\]:
+At each interim analysis, the package updates each hazard using the
+observed failures and patient-weeks in that interval. For each
+imputation, it draws one set of hazards and predicts the remaining
+binary outcomes conditional on each patient’s follow-up. It also
+predicts outcomes for the additional patients needed to reach 330. The
+proportion of completed datasets that pass the final test estimates the
+predictive probability of success for each sample size.
+
+## When to stop enrollment
+
+At n=180 and n=255, \mathrm{PP}\_n is the predictive probability of
+success with the current patients, and \mathrm{PP}\_{330} is the
+corresponding probability with 330 patients. Figure 1 shows the order in
+which
+[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)
+applies the rules.
+
+1.  If \mathrm{PP}\_n \> 0.90, stop enrollment for expected success and
+    complete follow-up.
+2.  Otherwise, if \mathrm{PP}\_{330} \< 0.025, stop for futility. The
+    SAP describes stopping enrollment \[2\]. We adopt the package’s
+    binding futility rule, so the trial cannot subsequently declare
+    success.
+3.  Otherwise, enroll another 75 patients. At 330 patients, close
+    enrollment and complete follow-up.
+
+**Figure 1.** Enrollment decisions and the final test of effectiveness.
+Only trials that stop for expected success or reach 330 patients proceed
+to the final test.
+
+## A worked trial
+
+We use 1,000 imputations per interim analysis as in the SAP \[2\]. The
+design has one arm, so we omit `hazard_control`. Setting `Qn = 1`
+disables immediate success at both enrollment looks.
 
 ``` r
 
-design$accrual
-#>  [1]  7.5 10.5 13.5  7.5 15.0 18.0 24.0 30.0 30.0 30.0 30.0 30.0 30.0 30.0 24.0
+design <- list(
+  N_total = 330, interim_look = c(180, 255), end_of_study = 52,
+  lambda = monthly / weeks_per_month, lambda_time = (1:14) * weeks_per_month,
+  cutpoints = cutpoints, prior_surv = prior, prop_loss = 0,
+  method = "bayes-bin", alternative = "less", h0 = 0.50,
+  prior_bin = c(1, 1), bin_method = "quadrature", prob_ha = 0.9775,
+  binary_imputation = "bernoulli", N_impute = 1000, Sn = 0.90, Fn = 0.025, Qn = 1
+)
 ```
 
-The example assumes a piecewise-constant Poisson enrollment process
-using
-[`enrollment()`](https://graemeleehickey.github.io/goldilocks/reference/enrollment.md),
-with the first participant at week zero. One month is defined as 52/12
-weeks. The last monthly rate continues if needed to reach 330
-participants. The SAP supplies monthly expectations but does not specify
-the mechanism for individual arrival times; these are explicit choices
-for this example.
-
-If participant i enrolls at calendar week a_i, the look at n
-participants occurs at a_n. Their available post-blanking exposure is
-
-u_i=\min\\39,\max(0,a_n-a_i-13)\\.
-
-The helper uses the minimum of u_i and the generated post-blanking event
-time. Participants still within blanking contribute zero events and zero
-exposure, but remain in the enrolled cohort and require prediction of
-their outcomes. Event-free participants who complete the evaluation
-period have known binary outcomes. There are no simulated acute failures
-during blanking.
-
-The blanking period cannot be omitted merely by setting a 39-week
-endpoint in
-[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md):
-doing so would give recent enrollees effectiveness exposure that is not
-yet available. The supplied helper retains both clocks, uses
-[`pwe_sim()`](https://graemeleehickey.github.io/goldilocks/reference/pwe_sim.md)
-for event times, and stops enrollment according to the calculations
-below. Final analysis occurs at a_n+52, when the last enrolled
-participant has completed follow-up.
-
-## Predictive enrollment decisions
-
-For interval j, let D_j and Y_j denote observed failures and
-post-blanking person-weeks. Independent Gamma priors, in shape-rate
-form, yield
-
-h_j\mid D_j,Y_j\sim\operatorname{Gamma}(0.1+D_j,0.1+Y_j).
-
-For each predictive draw, one hazard vector is shared across all
-participants. Conditional on that draw, a participant event-free through
-q weeks has remaining failure probability 1-\exp\\-\[H(39)-H(q)\]\\. The
-helper samples the missing binary outcomes directly. Participants within
-blanking and future participants have q=0. This Bernoulli calculation
-has the same completed-binary-outcome distribution as simulating
-conditional event times; no dropout times are generated.
-
-Let PP_n be the proportion of predictive completed datasets that meet
-the final effectiveness criterion with the current cohort. Let PP\_{330}
-use that cohort plus the additional participants needed to reach 330.
-Figure 1 shows the implemented decision sequence; equality crosses
-neither enrollment boundary.
-
-**Figure 1.** Decision flow for the simplified effectiveness-only
-inspIRE example. Both interim rules stop enrollment; all selected
-cohorts proceed to final inference after follow-up.
-
-Final inference after a futile enrollment stop follows the SAP’s
-description of stopping enrollment \[2\]. It differs from
-[`sim_trial()`](https://graemeleehickey.github.io/goldilocks/reference/sim_trial.md)’s
-binding futility rule, which counts that stop as final failure. There is
-no immediate-success decision (`Qn = 1`); the actual trial’s separate
-early-success analysis is omitted \[2,3\].
+We first simulate one trial at 60% effectiveness. Setting
+`return_trace = TRUE` records the predictions and decisions at each look
+(Table 1).
 
 ``` r
 
 set.seed(62)
-trial_data <- inspire_generate(effectiveness = 0.60)
-interim_data <- inspire_cut(trial_data, n = 180)
-set.seed(72)
-probabilities <- inspire_predict(interim_data, N_impute = 5000)
-probabilities
-#> current maximum 
-#>  0.8276  0.8718
-inspire_decision(probabilities, look = 1)
-#> [1] "continue"
+trial <- do.call(sim_trial, c(design, list(
+  hazard_treatment = hazard, return_trace = TRUE
+)))
 ```
 
-## Operating characteristics of the simplified design
+| Enrolled | Week | Pending | \mathrm{PP}\_n | \mathrm{PP}\_{330} | Decision |
+|---:|---:|---:|---:|---:|:---|
+| 180 | 42.8 | 152 | 0.817 | 0.872 | Continue enrollment |
+| 255 | 51.7 | 210 | 0.986 | 0.985 | Stop for expected success |
 
-A small simulation can be run directly in R:
+**Table 1.** Interim results for one simulated trial at 60%
+effectiveness. {.table}
+
+At 180 patients, neither stopping criterion was met. At 255 patients,
+\mathrm{PP}\_{255} rose to 0.986. Enrollment stopped with 210 outcomes
+still pending.
+
+At the final analysis, 158 of 255 patients were failure-free. The
+posterior probability that p_E exceeded 0.50 was 0.99994. The trial
+therefore met the 0.9775 threshold for effectiveness.
+
+## Operating characteristics
+
+We simulate 10,000 trials at each of four effectiveness rates, keeping
+the enrollment schedule and stopping rules fixed. To reproduce the
+simulations in R, run the code in order, starting with
+[`library(goldilocks)`](https://graemeleehickey.github.io/goldilocks/).
+The code below stores the results for each scenario in `oc`.
 
 ``` r
 
-simulation <- inspire_simulate(
-  effectiveness = 0.65, N_trials = 100, N_impute = 1000,
-  seed = 20261208, ncores = 1, design = inspire_design()
+scenarios <- data.frame(
+  effectiveness = c(0.50, 0.60, 0.65, 0.70),
+  seed = c(20261206, 20261207, 20261208, 20261209)
 )
-inspire_summary(simulation)
+N_trials <- 10000
 ```
 
-The results below use 10,000 trials per scenario and 5,000 predictive
-draws per analysis. The scenarios vary the true effectiveness
-probability, using the same design, no dropout, and the realistic
-accrual schedule.
+``` r
 
-| True effectiveness | Rejection probability (95% MC interval) | Mean N | Futility stop |
-|---:|:---|---:|---:|
-| 0.50 | 0.0218 (0.0190, 0.0249) | 289.3 | 0.3199 |
-| 0.60 | 0.9186 (0.9131, 0.9239) | 274.3 | 0.0091 |
-| 0.65 | 0.9978 (0.9967, 0.9986) | 235.8 | 0.0009 |
-| 0.70 | 1.0000 (0.9996, 1.0000) | 207.2 | 0.0000 |
+simulations <- vector("list", nrow(scenarios))
+for (i in seq_len(nrow(scenarios))) {
+  simulations[[i]] <- do.call(sim_trials, c(design, list(
+    hazard_treatment = -log(scenarios$effectiveness[i]) * pattern,
+    N_trials = N_trials, seed = scenarios$seed[i], ncores = 8L
+  )))
+}
+oc <- summarise_sims(simulations)
+```
 
-**Table 3.** Simulated operating characteristics of the
-effectiveness-only example. {.table}
+Table 2 gives the estimated one-sided type I error at p_E=0.50 and power
+at the higher rates. The 95% Monte Carlo intervals from
+[`summarise_sims()`](https://graemeleehickey.github.io/goldilocks/reference/summarise_sims.md)
+quantify uncertainty due to the finite number of trials.
 
-At p_E=0.50, rejection is a false-positive result at the null boundary.
-At larger values, it is power for the effectiveness component. These
-estimates concern effectiveness alone. The exact binomial 95% Monte
-Carlo intervals describe uncertainty from the finite number of simulated
-trials; error rates also depend on the predictive simulation and
-modeling assumptions. The final threshold is taken from the original
-design without recalibration.
+| True effectiveness | Rejection probability (95% MC interval) | Mean N (95% MC interval) | Futility stop |
+|---:|---:|---:|---:|
+| 50% | 0.0213 (0.0186, 0.0243) | 289.4 (288.3, 290.6) | 0.3188 |
+| 60% | 0.9159 (0.9103, 0.9212) | 274.5 (273.3, 275.8) | 0.0080 |
+| 65% | 0.9970 (0.9957, 0.9979) | 235.9 (234.8, 237.1) | 0.0010 |
+| 70% | 1.0000 (0.9996, 1.0000) | 207.3 (206.5, 208.2) | 0.0000 |
 
-| True effectiveness | N = 180 | N = 255 | N = 330 | Futility stop and final success |
-|-------------------:|--------:|--------:|--------:|--------------------------------:|
-|               0.50 |  0.1749 |  0.1928 |  0.6323 |                          0.0006 |
-|               0.60 |  0.2739 |  0.1946 |  0.5315 |                          0.0031 |
-|               0.65 |  0.4815 |  0.2927 |  0.2258 |                          0.0008 |
-|               0.70 |  0.6906 |  0.2561 |  0.0533 |                          0.0000 |
+**Table 2.** Operating characteristics of the effectiveness-only design.
+{.table}
 
-**Table 4.** Enrollment probabilities and final success after a futile
-enrollment stop. {.table}
+At the 50% performance goal, 213 of 10,000 trials met the final
+effectiveness criterion. Figure 2 uses
+`plot_sim_stopping(simulations[[1]])` to show why enrollment ended. At
+both interim analyses, more trials stopped for futility than for
+expected success.
 
-![Estimated rejection probability and mean enrollment by the assumed
-effectiveness
-rate.](inspire_files/figure-html/power-and-enrollment-1.png)
+![Stacked bars distinguish expected success and futility at 180 and 255
+patients from trials reaching 330
+patients.](inspire_files/figure-html/stopping-1.png)
 
-**Figure 2.** Effectiveness rejection probabilities and mean enrollment
-under the simplified design. Vertical intervals show 95% Monte Carlo
-uncertainty; the line at 0.025 is a reference level.
+**Figure 2.** Final sample size and reason for stopping enrollment at
+50% effectiveness. Each percentage uses all 10,000 simulated trials as
+the denominator.
+
+At 65% effectiveness, estimated power was 99.70% and mean enrollment was
+235.9 patients. These estimates apply to the simplified design. The SAP
+simulations assumed 15% dropout for effectiveness, allowed a separate
+early-success analysis, and also required success on safety \[2\]. We
+retained the SAP’s final threshold without recalibrating it for this
+example.
 
 ## References
 
@@ -266,7 +259,7 @@ uncertainty; the line at 0.025 is a reference level.
 2.  Biosense Webster, Inc. *Statistical Analysis Plan: inspIRE (Wave
     II)*. Protocol BWI_2019_08. Version 1.0; 20 January 2022. Sections 6
     and 7.4; Appendix I. [Public
-    SAP](https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/SAP_001.pdf).
+    SAP](https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/SAP_001.pdf#page=42).
 3.  Biosense Webster, Inc. *inspIRE clinical study protocol*.
     BWI_2019_08. Version 1.0; 13 March 2020. Section 20.4.4. [Public
     protocol](https://cdn.clinicaltrials.gov/large-docs/64/NCT04524364/Prot_000.pdf).
