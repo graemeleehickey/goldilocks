@@ -305,23 +305,26 @@ the subject-level input.
 }
 \section{Predictive and analysis priors}{
 
-For \code{method = "bayes-surv"}, \code{prior_surv_final} is used during interim
-calculations as well as at the actual final analysis. The two arguments
-specify different roles, not simply different calendar stages:\tabular{ll}{
-   Calculation \tab Gamma prior used \cr
-   At interim, generate outstanding outcomes for enrolled and future participants \tab \code{prior_surv} \cr
-   At interim, test each hypothetical completed trial at the current or maximum sample size \tab \code{prior_surv_final} \cr
-   At final analysis, impute missing outcomes if \code{imputed_final = TRUE} and \code{empty_interval != "prior"} \tab \code{prior_surv_final} \cr
-   Analyze the actual final trial data \tab \code{prior_surv_final} \cr
+For \code{method = "bayes-surv"}, the choice of Gamma prior depends on the
+calculation. Both priors are used at interim.\tabular{lll}{
+   Stage \tab Calculation \tab Gamma prior \cr
+   Interim \tab Predict outstanding and future outcomes \tab \code{prior_surv} \cr
+   Interim \tab Test each hypothetical completed trial \tab \code{prior_surv_final} \cr
+   Final \tab Impute missing outcomes, if required \tab \code{prior_surv_final} \cr
+   Final \tab Analyze the trial data \tab \code{prior_surv_final} \cr
 }
 
 
-Within one interim predictive replicate, first update \code{prior_surv} with the
-observed events and exposure, draw hazards, and generate outstanding
+In each predictive replicate at the current or maximum sample size,
+update \code{prior_surv} with the observed events and exposure, draw hazards,
+and generate outstanding
 outcomes. Then start a fresh analysis posterior using \code{prior_surv_final}
 and the completed dataset's events and exposure. Compare its posterior
 probability of the alternative with \code{prob_ha}. The proportion of replicates
 that pass is the predictive probability used by \code{Qn}, \code{Sn}, and \code{Fn}.
+
+At final analysis, missing outcomes are imputed only when
+\code{imputed_final = TRUE} and \code{empty_interval != "prior"}.
 
 To incorporate external evidence in prediction while using a weak analysis
 prior, explicitly supply an informative \code{prior_surv} and the chosen weak
