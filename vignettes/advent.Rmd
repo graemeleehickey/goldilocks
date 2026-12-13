@@ -224,7 +224,7 @@ The SAP reports $M = 5000$ completed data sets for its predictive-probability an
 
 ## SAP event-time models and time units
 
-The SAP provides the exact default piecewise-exponential generators used in its operating-characteristic simulations. Because their hazards are expressed per patient-day and their Gamma prior rates use patient-day exposure, this vignette uses **days as the single numeric time unit supplied to `goldilocks`**. The SAP also treats 30 days as one simulation month, so 12 months is represented as 360 days.
+The SAP provides the exact default piecewise-exponential generators used in its operating-characteristic simulations. Because their hazards are expressed per patient-day and their Gamma prior rates use patient-day exposure, this vignette uses days as the single numeric time unit supplied to `goldilocks`. The SAP also treats 30 days as one simulation month, so 12 months is represented as 360 days.
 
 ```{r hazards}
 days_per_month <- 30L
@@ -414,7 +414,7 @@ knitr::kable(enrollment_schedule, digits = 4)
 
 Thus, for example, trial-calendar day 210 is the beginning of month 8 and the 33-subject/month rate. It is unrelated to the effectiveness endpoint's subject-relative cut-point at follow-up day 210. The 360-day follow-up horizon is also per subject, not the total duration of the trial. Accrual speed remains worth sensitivity checking: faster accrual reduces the amount of observed endpoint information available at interim looks.
 
-The following `sim_trial()` analysis simulates and evaluates the effectiveness endpoint for **one trial replicate**. It does not estimate operating characteristics over repeated trials.
+The following `sim_trial()` analysis simulates and evaluates the effectiveness endpoint for one trial replicate. It does not estimate operating characteristics over repeated trials.
 
 ```{r effectiveness-fit}
 set.seed(4601)
@@ -467,7 +467,7 @@ $$
 \mid \text{data}) > 0.966.
 $$
 
-This `sim_trial()` analysis likewise represents **one trial replicate** for the safety endpoint.
+This `sim_trial()` analysis likewise represents one trial replicate for the safety endpoint.
 
 ```{r safety-fit}
 set.seed(4602)

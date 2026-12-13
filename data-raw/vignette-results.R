@@ -1,12 +1,11 @@
 # Reproduce saved simulations using the code and seeds in the vignettes.
 # Run from the repository root: Rscript data-raw/vignette-results.R
 # To refresh one example, append its name: calibrating-stopping-rules
-# Only these two examples use this saved-results workflow. Ordinary package
-# builds read their saved results and redraw the tables and figures.
+# Ordinary package builds read the saved results and redraw the tables and figures.
 
 main <- function() {
   root <- normalizePath(".")
-  examples <- c("calibrating-stopping-rules", "endpoint-horizons-example")
+  examples <- c("calibrating-stopping-rules", "endpoint-horizons-example", "remarqable")
   requested <- commandArgs(trailingOnly = TRUE)
   if (length(requested)) {
     stopifnot(all(requested %in% examples))

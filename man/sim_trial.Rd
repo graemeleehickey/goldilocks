@@ -327,7 +327,7 @@ the same shared or arm-specific forms as \code{prior_surv} and defaults to
 outcomes while a weak \code{prior_surv_final} defines the Bayesian survival
 success criterion. To use different priors for these roles, supply
 \code{prior_surv_final} explicitly; an informative predictive prior is otherwise
-also the default analysis prior. See \strong{Predictive and analysis priors}
+also the default analysis prior. See Predictive and analysis priors
 below.}
 
 \item{generation_cutpoints}{\code{NULL}, or a numeric vector of finite, positive,
@@ -684,8 +684,8 @@ This affects at most one subject per interim look.
 }
 \section{Predictive and analysis priors}{
 
-For \code{method = "bayes-surv"}, \code{prior_surv_final} is used \strong{during interim
-calculations as well as at the actual final analysis}. The two arguments
+For \code{method = "bayes-surv"}, \code{prior_surv_final} is used during interim
+calculations as well as at the actual final analysis. The two arguments
 specify different roles, not simply different calendar stages:\tabular{ll}{
    Calculation \tab Gamma prior used \cr
    At interim, generate outstanding outcomes for enrolled and future participants \tab \code{prior_surv} \cr
@@ -704,8 +704,8 @@ that pass is the predictive probability used by \code{Qn}, \code{Sn}, and \code{
 
 To incorporate external evidence in prediction while using a weak analysis
 prior, explicitly supply an informative \code{prior_surv} and the chosen weak
-\code{prior_surv_final}. \strong{Omitting \code{prior_surv_final} uses \code{prior_surv} for
-both roles; the package does not automatically weaken the analysis prior.}
+\code{prior_surv_final}. Omitting \code{prior_surv_final} uses \code{prior_surv} for
+both roles; the package does not automatically weaken the analysis prior.
 The predictive prior can still affect the selected sample size and stopping
 decision, so calibrate the design using both prespecified priors.
 

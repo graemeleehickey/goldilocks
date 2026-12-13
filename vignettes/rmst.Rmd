@@ -14,7 +14,7 @@ library(goldilocks)
 
 ## Effect and hypothesis
 
-`method = "rmst"` compares the area under the treatment and control Kaplan-Meier curves through one prespecified restriction time, `rmst_tau`. The estimated effect is **treatment minus control RMST**, measured in the same time units as follow-up. For an adverse event, positive values mean additional event-free time on treatment. This unadjusted, two-arm Wald analysis does not assume proportional hazards.
+`method = "rmst"` compares the area under the treatment and control Kaplan-Meier curves through one prespecified restriction time, `rmst_tau`. The estimated effect is treatment minus control RMST, measured in the same time units as follow-up. For an adverse event, positive values mean additional event-free time on treatment. This unadjusted, two-arm Wald analysis does not assume proportional hazards.
 
 The default restriction time is `end_of_study`. A shorter `rmst_tau` may be chosen in advance, but it must be positive and cannot exceed `end_of_study`. The same value is used for every arm, look, imputation, and simulated trial. The planned follow-up and imputation horizon remain `end_of_study`.
 

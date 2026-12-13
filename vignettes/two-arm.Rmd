@@ -165,7 +165,7 @@ knitr::kable(
     "Scenario", "Requested", "Used", "Failed runs", "Power",
     "Expected success stop", "Futility stop", "Maximum N", "Mean N"
   ),
-  caption = "Operating characteristics with a two-sided log-rank test at the 0.05 level. Scenario 1 is the alternative (treatment OS 50%); scenario 2 is the null (treatment OS 30%)."
+  caption = "**Table 1.** Operating characteristics with a two-sided log-rank test at the 0.05 level. Scenario 1 is the alternative (treatment OS 50%); scenario 2 is the null (treatment OS 30%)."
 )
 ```
 
@@ -250,11 +250,11 @@ knitr::kable(
     "Maximum N [95% MC CI]",
     "Mean N [95% MC CI]"
   ),
-  caption = "Operating characteristics with the more stringent P < 0.04 threshold (`prob_ha = 0.96`)."
+  caption = "**Table 2.** Operating characteristics with the more stringent P < 0.04 threshold (`prob_ha = 0.96`)."
 )
 ```
 
-Here, "95% MC CI" means a Monte Carlo confidence interval: it describes how precisely this finite batch estimates the operating characteristic under the fixed simulation assumptions. It is **not a clinical confidence interval for the treatment effect** and does not represent uncertainty in the assumed event, accrual, or loss-to-follow-up models. Probability intervals use the Wilson method, while mean sample size uses a t interval based on its Monte Carlo standard error. The optional `max_mcse` argument warns when a named precision target is not met; it does not change the simulations or estimates.
+Here, "95% MC CI" means a Monte Carlo confidence interval: it describes how precisely this finite batch estimates the operating characteristic under the fixed simulation assumptions. It is not a clinical confidence interval for the treatment effect and does not represent uncertainty in the assumed event, accrual, or loss-to-follow-up models. Probability intervals use the Wilson method, while mean sample size uses a t interval based on its Monte Carlo standard error. The optional `max_mcse` argument warns when a named precision target is not met; it does not change the simulations or estimates.
 
 In this illustrative `r target_oc$n_used`-trial simulation, assuming a 50% 12-month OS probability in the treatment arm, `r sprintf("%.1f%%", 100 * target_oc$stop_success)` of trials stopped accrual for expected success, `r sprintf("%.1f%%", 100 * target_oc$stop_futility)` stopped for futility, and the mean sample size was `r sprintf("%.1f", target_oc$mean_N)`. Estimated power was `r sprintf("%.1f%%", 100 * target_oc$power)`. Under the null scenario, in which treatment and control had the same 12-month OS probability, `r sprintf("%.1f%%", 100 * null_oc$stop_futility)` stopped for futility. Larger simulation studies are appropriate when the displayed Monte Carlo precision is insufficient for a final design decision.
 
@@ -302,7 +302,7 @@ knitr::kable(
     "Mean person-months",
     "Mean peak under follow-up"
   ),
-  caption = "Calendar-time duration and follow-up burden under the treatment-effect scenario."
+  caption = "**Table 3.** Calendar-time duration and follow-up burden under the treatment-effect scenario."
 )
 ```
 
@@ -342,7 +342,7 @@ knitr::kable(
     "Calendar month, median [P10-P90]",
     "Active follow-up, median [P10-P90]"
   ),
-  caption = "Calendar timing and concurrent follow-up at each interim look."
+  caption = "**Table 4.** Calendar timing and concurrent follow-up at each interim look."
 )
 ```
 

@@ -68,7 +68,7 @@ knitr::kable(data.frame(
   `Complete outcomes` = sizes,
   `Minimum event-free participants` = minimum_successes,
   check.names = FALSE
-), caption = "Table 1. Exact final effectiveness thresholds in the simplified design.")
+), caption = "**Table 1.** Exact final effectiveness thresholds in the simplified design.")
 ```
 
 ## Event times and calendar time
@@ -88,7 +88,7 @@ knitr::kable(data.frame(
   `Post-blanking interval (weeks)` = c("0-2", "2-8", "8-39"),
   `Weekly hazard` = hazards,
   check.names = FALSE
-), digits = 6, caption = "Table 2. Generating hazards at 65% effectiveness.")
+), digits = 6, caption = "**Table 2.** Generating hazards at 65% effectiveness.")
 1 - ppwe(matrix(hazards, nrow = 1), end_of_study = 39,
          cutpoints = c(2, 8))
 ```
@@ -164,7 +164,7 @@ digraph inspire_decisions {
 ", width = "100%", height = "800px")
 ```
 
-<p class="caption">Figure 1. Decision flow for the simplified effectiveness-only inspIRE example. Both interim rules stop enrollment; all selected cohorts proceed to final inference after follow-up.</p>
+<p class="caption"><strong>Figure 1.</strong> Decision flow for the simplified effectiveness-only inspIRE example. Both interim rules stop enrollment; all selected cohorts proceed to final inference after follow-up.</p>
 
 Final inference after a futile enrollment stop follows the SAP's description of stopping enrollment [2]. It differs from `sim_trial()`'s binding futility rule, which counts that stop as final failure. There is no immediate-success decision (`Qn = 1`); the actual trial's separate early-success analysis is omitted [2,3].
 
@@ -208,7 +208,7 @@ knitr::kable(data.frame(
   `Futility stop` = summary$stop_futile,
   check.names = FALSE
 ), digits = c(2, 0, 1, 4),
-caption = "Table 3. Simulated operating characteristics of the effectiveness-only example.")
+caption = "**Table 3.** Simulated operating characteristics of the effectiveness-only example.")
 ```
 
 At $p_E=0.50$, rejection is a false-positive result at the null boundary. At larger values, it is power for the effectiveness component. These estimates concern effectiveness alone. The exact binomial 95% Monte Carlo intervals describe uncertainty from the finite number of simulated trials; error rates also depend on the predictive simulation and modeling assumptions. The final threshold is taken from the original design without recalibration.
@@ -219,23 +219,23 @@ knitr::kable(data.frame(
   `N = 180` = summary$n180, `N = 255` = summary$n255, `N = 330` = summary$n330,
   `Futility stop and final success` = summary$futile_then_success,
   check.names = FALSE
-), digits = 4, caption = "Table 4. Enrollment probabilities and final success after a futile enrollment stop.")
+), digits = 4, caption = "**Table 4.** Enrollment probabilities and final success after a futile enrollment stop.")
 ```
 
-```{r power-and-enrollment, echo = FALSE, fig.cap = "Figure 2. Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level."}
-old <- par(mfrow = c(1, 2), mar = c(4.3, 4.4, 1, 1), mgp = c(2.6, .7, 0))
+```{r power-and-enrollment, echo = FALSE, fig.alt = "Estimated rejection probability and mean enrollment by the assumed effectiveness rate.", fig.cap = "**Figure 2.** Effectiveness rejection probabilities and mean enrollment under the simplified design. Vertical intervals show 95% Monte Carlo uncertainty; the line at 0.025 is a reference level."}
+old <- par(mfrow = c(1, 2), mar = c(4.3, 4.4, 1, 1), mgp = c(2.6, 0.7, 0))
 plot(summary$effectiveness, summary$rejection, type = "b", pch = 19,
      col = "#176B82", ylim = c(0, 1), xlab = "True effectiveness",
      ylab = "Rejection probability")
 arrows(summary$effectiveness, summary$lower, summary$effectiveness, summary$upper,
-       angle = 90, code = 3, length = .035, col = "#176B82")
-abline(h = .025, lty = 3, col = "#777777")
+       angle = 90, code = 3, length = 0.035, col = "#176B82")
+abline(h = 0.025, lty = 3, col = "#777777")
 plot(summary$effectiveness, summary$mean_n, type = "b", pch = 19,
      col = "#176B82", ylim = c(180, 330), xlab = "True effectiveness",
      ylab = "Mean sample size")
 arrows(summary$effectiveness, summary$mean_n - 1.96 * summary$mean_n_mcse,
        summary$effectiveness, summary$mean_n + 1.96 * summary$mean_n_mcse,
-       angle = 90, code = 3, length = .035, col = "#176B82")
+       angle = 90, code = 3, length = 0.035, col = "#176B82")
 par(old)
 ```
 

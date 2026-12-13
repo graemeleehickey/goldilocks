@@ -50,7 +50,7 @@ At a planned interim analysis, the trial calculated the predictive probability t
 
 -   If $P_{n,\ell} \ge 0.99$, stop and make an early claim of success.
 -   Otherwise, stop accrual for expected success if $P_{n,\ell} \ge 0.90$ at $n=150$, or $P_{n,\ell} \ge 0.80$ at $n=175$ or $200$, and continue follow-up.
--   Stop for futility if **both** $P_{n,\ell}<0.01$ and $P_{n_{\max},\ell}<0.01$.
+-   Stop for futility if both $P_{n,\ell}<0.01$ and $P_{n_{\max},\ell}<0.01$.
 -   Otherwise, continue accrual.
 
 The JAMA methods summarize the 0.99 rule as an immediate claim at an interim analysis. The FDA advisory materials provide an operational detail: after accrual stopped, the early-claim analysis was performed once either 4.5 months had elapsed or at least 50% of enrolled patients had complete effectiveness outcomes, whichever came first. The public record reports that this information condition was satisfied when the first analysis was performed.
@@ -104,7 +104,7 @@ digraph thermocool_rule {
 
 Decision order matters. An immediate-success crossing is terminal even if a futility boundary also appears crossed. Equality with `Qn` does not declare immediate success, and equality with `Sn` does not stop accrual for expected success. `Qn = 1` disables immediate-success stopping at a look because a predictive probability cannot be strictly greater than one. The package requires `Sn <= Qn` at every look; setting them equal removes the expected-success interval at that look.
 
-For the ThermoCool-inspired mapping, the threshold vectors are:
+We use the following thresholds to approximate the ThermoCool AF stopping rules.
 
 ```{r stopping-thresholds}
 N_total <- 230
@@ -225,7 +225,7 @@ knitr::kable(input_audit, format = "pipe")
 
 The completed endpoint is binary, but its status is learned over time. The trial predicted unknown nine-month outcomes with an arm-specific piecewise-exponential time-to-failure model. The three intervals were 0--0.5 months, 0.5--2 months, and 2--9 months. After imputation, a patient's failure time was reduced to a binary chronic-failure indicator, and the completed-data analysis compared arm-specific success probabilities.
 
-`goldilocks` represents this structure with `method = "bayes-bin"` and `binary_imputation = "event-time"`. The package is parameterized on event probability, so the code models chronic **failure** rather than chronic success:
+`goldilocks` represents this structure with `method = "bayes-bin"` and `binary_imputation = "event-time"`. The package is parameterized on event probability, so the code models chronic failure rather than chronic success:
 
 $$
 p_{\text{failure}} = 1 - p_{\text{chronic success}}.

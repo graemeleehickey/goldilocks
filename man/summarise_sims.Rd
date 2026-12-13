@@ -39,7 +39,7 @@ Presentation uses the effective thresholds retained with the result, including t
 
 These intervals describe uncertainty from using a finite number of
 simulated trials under fixed design and data-generating assumptions. They
-are \strong{not clinical confidence intervals}, treatment-effect intervals, or
+are not clinical confidence intervals, treatment-effect intervals, or
 measures of model uncertainty.
 
 Results from \code{\link[=apply_stopping_rules]{apply_stopping_rules()}} additionally report

@@ -79,7 +79,7 @@ digraph prediction {
 ", width = "100%", height = 540)
 ```
 
-**Figure 1. Separate success and futility predictions.** When the current and final horizons are equal, the data cuts coincide and the predictions share one fitted hazard model. When they differ, fitting one model to the longer data cut and changing only the endpoint of the completed-data analysis would allow late follow-up to inform early success; the implementation therefore fits each data cut separately.
+**Figure 1.** Separate success and futility predictions. When the current and final horizons are equal, the data cuts coincide and the predictions share one fitted hazard model. When they differ, fitting one model to the longer data cut and changing only the endpoint of the completed-data analysis would allow late follow-up to inform early success; the implementation therefore fits each data cut separately.
 
 ## Predictive hazard models and completed-data analyses
 
@@ -174,7 +174,7 @@ digraph decisions {
 ", width = "100%", height = 760)
 ```
 
-**Figure 2. The stopping sequence for a prespecified schedule.** Futility is evaluated only when enabled and neither success rule applies. The diagram describes the decisions reconstructed by `apply_horizon_rules()` as well as direct simulation. Complete-path simulation evaluates all planned looks regardless of these hypothetical decisions.
+**Figure 2.** The stopping sequence for a prespecified schedule. Futility is evaluated only when enabled and neither success rule applies. The diagram describes the decisions reconstructed by `apply_horizon_rules()` as well as direct simulation. Complete-path simulation evaluates all planned looks regardless of these hypothetical decisions.
 
 The endpoint remains fixed after an expected-success stop. The futility probability concerns the final analysis at $N_{\max}$ and $H_F$; it is not the probability of declaring success at any remaining interim under the entire adaptive policy.
 

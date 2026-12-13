@@ -194,7 +194,7 @@ knitr::kable(audit, digits = 2, row.names = FALSE, col.names = c(
 
 We take the first trial with each of three outcomes: a futility stop, an expected-success stop, and continuation to maximum $N$. The figure shows the two predictive probabilities at each reached look. The blue probability is compared with `Sn` to decide whether to stop accrual for expected success. The orange probability is compared with `Fn` to decide whether continuing to maximum $N$ is futile. Dashed lines show the corresponding boundaries. No further interim decisions are made after stopping.
 
-```{r audit-figure, echo = FALSE, fig.width = 7, fig.height = 8, fig.cap = "Interim decisions for three trials under rule_1 in the alternative scenario. Only reached looks are shown. Expected success requires the blue probability to exceed its boundary; futility requires the orange probability to fall below its boundary."}
+```{r audit-figure, echo = FALSE, fig.width = 7, fig.height = 8, fig.alt = "Predictive probabilities and stopping thresholds at successive interim analyses in three simulated trials.", fig.cap = "**Figure 1.** Interim decisions for three trials under rule_1 in the alternative scenario. Only reached looks are shown. Expected success requires the blue probability to exceed its boundary; futility requires the orange probability to fall below its boundary."}
 local({
   old_par <- par(mfrow = c(3, 1), mar = c(4.2, 4.2, 2.2, 1), oma = c(3, 0, 0, 0))
   on.exit(par(old_par))

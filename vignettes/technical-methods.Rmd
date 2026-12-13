@@ -20,7 +20,7 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-The `goldilocks` package implements the Goldilocks adaptive sample-size design of Broglio, Connor, and Berry (2014) for time-to-event and fixed-time binary endpoints. This vignette outlines the technical details of the design, including notation, the continuous-time enrollment process, the piecewise-exponential event-time model, Gamma posterior updating, posterior **predictive probabilities**, interim decision rules, final analysis options, and simulation-based calibration. The package vignettes [Two-arm randomized trials](two-arm.html), [Bayesian piecewise-exponential designs](bayes-piecewise.html), [Bayesian binary outcome designs](bayesian-binary.html), and [Single-arm designs with a performance goal](single-arm.html) provide more application-focused examples in R.
+The `goldilocks` package implements the Goldilocks adaptive sample-size design of Broglio, Connor, and Berry (2014) for time-to-event and fixed-time binary endpoints. This vignette outlines the technical details of the design, including notation, the continuous-time enrollment process, the piecewise-exponential event-time model, Gamma posterior updating, posterior predictive probabilities, interim decision rules, final analysis options, and simulation-based calibration. The package vignettes [Two-arm randomized trials](two-arm.html), [Bayesian piecewise-exponential designs](bayes-piecewise.html), [Bayesian binary outcome designs](bayesian-binary.html), and [Single-arm designs with a performance goal](single-arm.html) provide more application-focused examples in R.
 
 ## 1. Design and notation
 
@@ -172,7 +172,7 @@ where $\boldsymbol{\lambda}_z = (\lambda_{z1},\ldots,\lambda_{zJ})^\top$. This s
 
 ### 3.1 Independent dropout and administrative censoring
 
-For treatment arm $z$, let $p_z$ be `prop_loss` and let $\tau = \texttt{end\_of\_study}$ be the planned follow-up duration **per subject**, measured from enrollment. The simulator independently draws
+For treatment arm $z$, let $p_z$ be `prop_loss` and let $\tau = \texttt{end\_of\_study}$ be the planned follow-up duration per subject, measured from enrollment. The simulator independently draws
 
 $$D_i \mid Z_i=z \sim \operatorname{Exponential}(\eta_z), \qquad
 \eta_z = -\log(1-p_z)/\tau,$$
@@ -187,7 +187,7 @@ T_i=\min(T_i^*,D_i,\tau), \qquad
 
 The `loss_to_fu` flag is true only if $D_i<\min(T_i^*,\tau)$. Events before dropout remain observed. Administrative censoring is not counted as dropout, and dropout after an observed event does not make that endpoint missing. Exact ties retain the event or administrative censoring; ties have probability zero under the continuous model. At an interim calendar cut, these observations are additionally limited to each enrolled subject's available follow-up.
 
-**`prop_loss` describes the dropout distribution, not the observed fraction censored by dropout.** If $S_z(t)$ is the underlying event-free survival curve, the probability of observed dropout by the full follow-up horizon is
+`prop_loss` describes the dropout distribution, not the observed fraction censored by dropout. If $S_z(t)$ is the underlying event-free survival curve, the probability of observed dropout by the full follow-up horizon is
 
 $$q_z=\Pr(D_i<T_i^*,D_i<\tau\mid Z_i=z)
      =\int_0^\tau S_z(t)\eta_z e^{-\eta_z t}\,dt \leq p_z.$$
@@ -209,7 +209,7 @@ For each treatment value $z$ and interval $j$, `goldilocks` assumes an independe
 
 $$\lambda_{zj} \sim \operatorname{Gamma}(\alpha_{0zj}, \beta_{0zj}),$$
 
-where $\alpha_{0zj}$ is the shape and $\beta_{0zj}$ is the rate for arm $z$ and interval $j$. This follows the `stats::rgamma()` shape-rate parameterization. The specification `prior_surv = c(alpha0, beta0)` applies one shape-rate pair to every arm and interval. Alternatively, a two-row matrix specifies interval-specific shapes in row 1 and rates in row 2, with intervals in chronological order, and applies them to both arms. Independent arm-specific priors are supplied as a list named `control` and `treatment`; each element may be a length-two vector or a two-row interval-specific matrix. Both arms must be specified, and no borrowing occurs between them. `prior_surv_final` accepts the same specifications and defaults to `prior_surv`; priors may therefore differ by analysis stage, arm, and interval. For `method = "bayes-surv"`, **`prior_surv_final` is used during interim calculations as well as at the actual final analysis**:
+where $\alpha_{0zj}$ is the shape and $\beta_{0zj}$ is the rate for arm $z$ and interval $j$. This follows the `stats::rgamma()` shape-rate parameterization. The specification `prior_surv = c(alpha0, beta0)` applies one shape-rate pair to every arm and interval. Alternatively, a two-row matrix specifies interval-specific shapes in row 1 and rates in row 2, with intervals in chronological order, and applies them to both arms. Independent arm-specific priors are supplied as a list named `control` and `treatment`; each element may be a length-two vector or a two-row interval-specific matrix. Both arms must be specified, and no borrowing occurs between them. `prior_surv_final` accepts the same specifications and defaults to `prior_surv`; priors may therefore differ by analysis stage, arm, and interval. For `method = "bayes-surv"`, `prior_surv_final` is used during interim calculations as well as at the actual final analysis:
 
 | Calculation | Prior used |
 |---|---|
@@ -218,7 +218,7 @@ where $\alpha_{0zj}$ is the shape and $\beta_{0zj}$ is the rate for arm $z$ and 
 | Impute missing outcomes at final analysis, if `imputed_final = TRUE` and `empty_interval != "prior"` | `prior_surv_final` |
 | Analyze the actual final data | `prior_surv_final` |
 
-An informative predictive prior can bring in external evidence while a separate weak analysis prior defines the success criterion. **Both must be specified explicitly for this separation: omitting `prior_surv_final` makes it equal to `prior_surv`, including when `prior_surv` is informative.** These roles also apply to `evaluate_interim()`, which performs the two interim calculations. See the [worked example](interim-data.html#using-separate-predictive-and-analysis-priors).
+An informative predictive prior can bring in external evidence while a separate weak analysis prior defines the success criterion. Both must be specified explicitly for this separation: omitting `prior_surv_final` makes it equal to `prior_surv`, including when `prior_surv` is informative. These roles also apply to `evaluate_interim()`, which performs the two interim calculations. See the [worked example](interim-data.html#using-separate-predictive-and-analysis-priors).
 
 The predictive prior can still influence the stopping decision and selected sample size. Calibrate the design with both priors fixed to their intended values. This table applies to Bayesian survival: Bayesian binary completed-data analyses use `prior_bin`, and frequentist completed-data tests have no analysis prior.
 
@@ -667,7 +667,7 @@ Interim prediction remains a different calculation: it averages $I\{\Pr(\Delta<h
 
 If `imputed_final = FALSE`, the final analysis uses observed right-censored data for methods that can handle censoring (`logrank`, `cox`, `rmst`, `km-wald`, and `bayes-surv`). For `riskdiff-wald`, `riskdiff-fm`, and `bayes-bin`, lost-to-follow-up subjects are excluded because these methods require complete binary outcomes and have no mechanism for right-censored observations. Rubin pooling applies to imputed Cox, RMST, and `riskdiff-wald` final analyses; it does not alter the interim posterior-predictive calculation, where each simulated completed trial is tested separately before the success indicators are averaged.
 
-The independent dropout mechanism in [Section 3.1](#independent-dropout-and-administrative-censoring) supports right-censored survival inference within each arm. It does **not** imply unbiased complete-case binary inference: early events can be ascertained before dropout, while later endpoint outcomes can be missing. Excluding the latter can overestimate the fixed-time event probability and distort treatment comparisons. Binary designs with dropout should assess final imputation under a suitable event-time model and sensitivity to that model. Designs where dropout depends on prognosis require sensitivity analyses outside the default independent mechanism.
+The independent dropout mechanism in [Section 3.1](#independent-dropout-and-administrative-censoring) supports right-censored survival inference within each arm. It does not imply unbiased complete-case binary inference: early events can be ascertained before dropout, while later endpoint outcomes can be missing. Excluding the latter can overestimate the fixed-time event probability and distort treatment comparisons. Binary designs with dropout should assess final imputation under a suitable event-time model and sensitivity to that model. Designs where dropout depends on prognosis require sensitivity analyses outside the default independent mechanism.
 
 ## 8. Operating characteristics
 

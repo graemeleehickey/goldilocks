@@ -80,9 +80,9 @@ digraph schedule {
 ", width = "100%", height = 920)
 ```
 
-**Figure 1. The prespecified 12-to-18-month schedule.** Only continued trials reach the next look. The endpoint change occurs at $N=400$, before evaluating that look, without using its results to choose the endpoint. Immediate-success stopping is disabled by `Qn = 1` in this example. Futility always predicts the final outcome at $N=500$ and 18 months, including at the earlier 12-month looks.
+**Figure 1.** The prespecified 12-to-18-month schedule. Only continued trials reach the next look. The endpoint change occurs at $N=400$, before evaluating that look, without using its results to choose the endpoint. Immediate-success stopping is disabled by `Qn = 1` in this example. Futility always predicts the final outcome at $N=500$ and 18 months, including at the earlier 12-month looks.
 
-> **Stopping for expected success fixes the endpoint.** If accrual stops at $N=300$, the final analysis uses those 300 participants at 12 months. A nonsignificant result is a final failure: the trial does not reopen at 18 months. Continued outcome collection through 18 months does not provide a second opportunity to declare success under this design.
+> Stopping for expected success fixes the endpoint. If accrual stops at $N=300$, the final analysis uses those 300 participants at 12 months. A nonsignificant result is a final failure: the trial does not reopen at 18 months. Continued outcome collection through 18 months does not provide a second opportunity to declare success under this design.
 
 ## Define the generating and analysis assumptions
 
@@ -142,7 +142,7 @@ plot_event_risk <- function(control_hazard, treatment_hazard, treatment_label) {
 plot_event_risk(control_hazard, treatment_hazard, "Treatment under the alternative")
 ```
 
-**Figure 2. Cumulative event risk under the main generating assumptions.** The curves show $1-S(t)$. Under the null, treatment follows the control curve. Under the alternative, treatment has lower event risk at both endpoints: 22% versus 30% at month 12, and 31.36% versus 40.5% at month 18. The dotted vertical line marks month 12.
+**Figure 2.** Cumulative event risk under the main generating assumptions. The curves show $1-S(t)$. Under the null, treatment follows the control curve. Under the alternative, treatment has lower event risk at both endpoints: 22% versus 30% at month 12, and 31.36% versus 40.5% at month 18. The dotted vertical line marks month 12.
 
 Participants are randomized equally in blocks of two and accrue at an average rate of 10 per month. There is no dropout in the main example. Predictive imputation uses independent Gamma(0.5, 20) shape-rate priors for each arm and hazard interval. These have mean hazard 0.025 per month, with prior contributions of 0.5 events and 20 participant-months in each interval. The second interval can be entirely prior-driven at early looks, so its prior is part of the design specification even while success is assessed at 12 months.
 
@@ -301,7 +301,7 @@ knitr::kable(early_benefit_risks, digits = 4, col.names = c(
 plot_event_risk(control_hazard, early_benefit_hazard, "Treatment with early benefit only")
 ```
 
-**Figure 3. Early benefit followed by equal event risks at 18 months.** The curves show $1-S(t)$, using the same scale as Figure 2. Treatment has lower risk at month 12, followed by a higher hazard than control between months 12 and 18, so both arms reach 40.5% risk at month 18. This scenario has a true treatment benefit at 12 months and a true equality null at 18 months.
+**Figure 3.** Early benefit followed by equal event risks at 18 months. The curves show $1-S(t)$, using the same scale as Figure 2. Treatment has lower risk at month 12, followed by a higher hazard than control between months 12 and 18, so both arms reach 40.5% risk at month 18. This scenario has a true treatment benefit at 12 months and a true equality null at 18 months.
 
 We simulate this scenario with the same enrollment, analysis settings, priors, endpoint schedule, and decision thresholds, using an independent seed. Each participant still has one event history spanning both endpoints.
 
@@ -348,7 +348,7 @@ knitr::kable(endpoint_summary, digits = 3, row.names = FALSE, col.names = c(
 ))
 ```
 
-All three probabilities use the same denominator: `r nrow(endpoint_sims)` evaluable trials from `r fixed_design$N_trials` requested trials. There were `r early_benefit_failure_count` failed path calculations and `r nrow(early_benefit_result$failures)` excluded trials. The intervals are exact 95% binomial Monte Carlo intervals. The endpoint-specific rows are **unconditional probabilities across all evaluable trials**, not probabilities conditional on stopping at that endpoint.
+All three probabilities use the same denominator: `r nrow(endpoint_sims)` evaluable trials from `r fixed_design$N_trials` requested trials. There were `r early_benefit_failure_count` failed path calculations and `r nrow(early_benefit_result$failures)` excluded trials. The intervals are exact 95% binomial Monte Carlo intervals. The endpoint-specific rows are unconditional probabilities across all evaluable trials, not probabilities conditional on stopping at that endpoint.
 
 Here, the second row is the probability of a false claim under the full adaptive procedure: the 18-month null is true, while the 12-month null is false. Adding both success rows gives overall success, but would incorrectly count genuine 12-month findings as type I errors. Conversely, a 12-month success cannot establish an 18-month benefit. In the original joint-null scenario, both endpoint nulls are true, so every success counts as a false positive.
 
@@ -449,7 +449,7 @@ knitr::kable(comparison[c(
 ))
 ```
 
-The table describes each schedule separately. To assess the effect of switching earlier, we also need the **difference between schedules** and the precision with which the simulations estimate that difference. Here, define the difference as the success probability with the switch at $N=300$ minus that with the switch at $N=400$. A positive value means higher power under the alternative, but a higher false-positive probability under the null.
+The table describes each schedule separately. To assess the effect of switching earlier, we also need the difference between schedules and the precision with which the simulations estimate that difference. Here, define the difference as the success probability with the switch at $N=300$ minus that with the switch at $N=400$. A positive value means higher power under the alternative, but a higher false-positive probability under the null.
 
 Both schedules are evaluated on the same simulated trials. To quantify Monte Carlo uncertainty in their difference in success probability, calculate the difference between the two success indicators within each trial, then summarize those differences across trials. The two estimated probabilities are correlated because they use the same simulated histories; treating them as estimates from independent simulation runs would ignore that correlation.
 
@@ -470,9 +470,9 @@ stopifnot(nrow(paired) == fixed_design$N_trials, !anyNA(paired))
 
 Subtracting the original schedule's success indicator from the earlier schedule's indicator gives one value per simulated trial:
 
-- **+1** if only the earlier-switch schedule succeeds;
-- **−1** if only the original schedule succeeds;
-- **0** if both succeed or both fail.
+- +1 if only the earlier-switch schedule succeeds;
+- −1 if only the original schedule succeeds;
+- 0 if both succeed or both fail.
 
 The mean of these values estimates the difference in power. Their standard deviation, divided by the square root of the number of simulated trials, is its Monte Carlo standard error (MCSE). This measures uncertainty from using a finite number of simulations under the stated assumptions. We multiply both quantities by 100 to express them in percentage points.
 

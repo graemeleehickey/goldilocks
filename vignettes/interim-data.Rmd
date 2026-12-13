@@ -106,7 +106,7 @@ No block size or future randomization sequence is needed. The design must have a
 
 ## Using separate predictive and analysis priors
 
-Suppose a sponsor wants external evidence to inform the prediction of future events, while the Bayesian survival success test uses a diffuse prior. Supply both `prior_surv` and `prior_surv_final`. **The latter is used now, inside each interim predictive replicate, as well as at the actual final analysis.**
+Suppose a sponsor wants external evidence to inform the prediction of future events, while the Bayesian survival success test uses a diffuse prior. Supply both `prior_surv` and `prior_surv_final`. The latter is used now, inside each interim predictive replicate, as well as at the actual final analysis.
 
 | Step in one interim predictive replicate | Prior used |
 |---|---|
@@ -151,14 +151,14 @@ knitr::kable(
     c("stage", "arm", "shape", "rate", "mean_hazard")
   ],
   digits = 3,
-  caption = "Gamma priors used in the two parts of this interim calculation."
+  caption = "**Table 1.** Gamma priors used in the two parts of this interim calculation."
 )
 bayes_prior_result$probabilities
 ```
 
 Here the rows labelled `final` describe the analysis prior already used to test the hypothetical completed datasets. `diagnostics$posterior` describes the predictive posterior based on the observed interim data.
 
-**Omitting `prior_surv_final` would also use `predictive_prior` in the success tests. The package does not automatically replace an informative predictive prior with a weak analysis prior.** The two priors need not be distinct; the default intentionally uses one prior for both roles.
+Omitting `prior_surv_final` would also use `predictive_prior` in the success tests. The package does not automatically replace an informative predictive prior with a weak analysis prior. The two priors need not be distinct; the default intentionally uses one prior for both roles.
 
 Use the same `prior_surv` and `prior_surv_final` in `sim_trial()` or `sim_trials()` when evaluating the design. At the final analysis, `prior_surv_final` also governs any imputation of missing outcomes. Informative predictive priors can affect stopping and sample size even when the analysis prior is weak.
 

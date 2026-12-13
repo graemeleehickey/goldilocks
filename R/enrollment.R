@@ -29,7 +29,7 @@
 #'   `lambda_time = c(0, t1, t2)` to `lambda_time = c(t1, t2)` for a piecewise
 #'   rate.
 #'
-#' `enrollment()` treats time zero as **first patient in**, matching the time
+#' `enrollment()` treats time zero as first patient in, matching the time
 #' origin used throughout `goldilocks`. The first returned enrollment time is
 #' therefore fixed at zero. The remaining `N_total - 1` arrivals form a
 #' continuous-time non-homogeneous Poisson process whose rate is constant

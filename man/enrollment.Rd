@@ -46,7 +46,7 @@ particularly when rates are low or a rate change is not an integer time;
 rate.
 }
 
-\code{enrollment()} treats time zero as \strong{first patient in}, matching the time
+\code{enrollment()} treats time zero as first patient in, matching the time
 origin used throughout \code{goldilocks}. The first returned enrollment time is
 therefore fixed at zero. The remaining \code{N_total - 1} arrivals form a
 continuous-time non-homogeneous Poisson process whose rate is constant
