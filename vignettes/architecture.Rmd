@@ -84,13 +84,13 @@ At look $\ell$, let $n_\ell$ be the number enrolled and let $N_{\max}$ be the ma
 
 $$P_{n_\ell}
   = \Pr(\text{final success after follow-up of the current cohort}
-    \mid \mathcal{D}^{\mathrm{obs}}_\ell)$$
+    \mid \mathbf{D}^{\mathrm{obs}}_\ell)$$
 
 and
 
 $$P_{\max,\ell}
   = \Pr(\text{final success after enrollment to } N_{\max}
-    \mid \mathcal{D}^{\mathrm{obs}}_\ell).$$
+    \mid \mathbf{D}^{\mathrm{obs}}_\ell).$$
 
 Each predictive replicate completes pending outcomes under a posterior draw of the event-time hazards and applies the prespecified completed-data analysis. The proportions of successful replicates estimate $P_{n_\ell}$ and $P_{\max,\ell}$.
 
@@ -125,7 +125,7 @@ $$\lambda_{aj} \sim
 
 Gamma-exponential conjugacy gives
 
-$$\lambda_{aj} \mid \mathcal{D}^{\mathrm{obs}}_\ell
+$$\lambda_{aj} \mid \mathbf{D}^{\mathrm{obs}}_\ell
   \sim \operatorname{Gamma}(
     \alpha_{0aj}+d_{aj},
     \beta_{0aj}+y_{aj}

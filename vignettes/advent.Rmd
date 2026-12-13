@@ -741,11 +741,11 @@ The target row sets the effectiveness `hazard_treatment` and `hazard_control` ve
 
 ## References
 
-Broglio KR, Connor JT, Berry SM. Not too big, not too small: a Goldilocks approach to sample size selection. *Journal of Biopharmaceutical Statistics*. 2014;24(3):685-705. doi:10.1080/10543406.2014.888569.
+Broglio KR, Connor JT, Berry SM. Not too big, not too small: a Goldilocks approach to sample size selection. *Journal of Biopharmaceutical Statistics*. 2014;24(3):685-705. [doi:10.1080/10543406.2014.888569](https://doi.org/10.1080/10543406.2014.888569).
 
-Reddy VY, Gerstenfeld EP, Natale A, et al. A randomized controlled trial of pulsed field ablation versus standard-of-care ablation for paroxysmal atrial fibrillation: The ADVENT trial rationale and design. *Heart Rhythm O2*. 2023;4(5):317-328. doi:10.1016/j.hroo.2023.03.001.
+Reddy VY, Gerstenfeld EP, Natale A, et al. A randomized controlled trial of pulsed field ablation versus standard-of-care ablation for paroxysmal atrial fibrillation: The ADVENT trial rationale and design. *Heart Rhythm O2*. 2023;4(5):317-328. [doi:10.1016/j.hroo.2023.03.001](https://doi.org/10.1016/j.hroo.2023.03.001).
 
-Reddy VY, Gerstenfeld EP, Natale A, et al. Pulsed field or conventional thermal ablation for paroxysmal atrial fibrillation. *New England Journal of Medicine*. 2023;389(18):1660-1671. doi:10.1056/NEJMoa2307291.
+Reddy VY, Gerstenfeld EP, Natale A, et al. Pulsed field or conventional thermal ablation for paroxysmal atrial fibrillation. *New England Journal of Medicine*. 2023;389(18):1660-1671. [doi:10.1056/NEJMoa2307291](https://doi.org/10.1056/NEJMoa2307291).
 
 ClinicalTrials.gov. A prospective randomized pivotal trial of the FARAPULSE pulsed field ablation system compared with standard of care ablation in patients with paroxysmal atrial fibrillation. NCT04612244.
 

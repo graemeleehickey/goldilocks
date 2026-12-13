@@ -37,9 +37,9 @@ $$p_{\text{treatment}} = \Pr(T^* \le \tau),$$
 
 where $T^*$ is the event time.
 
-The argument `h0` plays the role of a benchmark on this scale: a target failure probability (or, equivalently, $1 - h_0$ is a target survival probability) drawn from external evidence such as a published rate, registry, or historical cohort. In clinical-trial terminology this benchmark may be referred to as a performance goal (PG) or objective performance criterion (OPC). With `alternative = "less"` and `prob_ha`, the trial declares success when
+The argument `h0` plays the role of a benchmark on this scale: a target failure probability (or, equivalently, $1 - h_0$ is a target survival probability) drawn from external evidence such as a published rate, registry, or historical cohort. In clinical-trial terminology this benchmark may be referred to as a performance goal (PG) or objective performance criterion (OPC). With `alternative = "less"` and success threshold $c$ specified by `prob_ha`, the trial declares success when
 
-$$\Pr(p_{\text{treatment}} < h_0 \mid \text{data}) \;>\; \texttt{prob\_ha},$$
+$$\Pr(p_{\text{treatment}} < h_0 \mid \text{data}) \;>\; c,$$
 
 i.e. when the posterior assigns enough mass to "the experimental therapy has a lower failure rate than the benchmark". Choosing `alternative = "greater"` reverses the direction; `alternative = "two.sided"` is not allowed for `method = "bayes-surv"`.
 
@@ -49,7 +49,7 @@ The default `prior_surv_final = prior_surv` uses the same prior for prediction a
 
 ## Setting up the design
 
-The examples use `N_mcmc = 2000` to keep them quick to run. A final survival analysis needs more draws, particularly near `prob_ha`; see the [guidance on Monte Carlo precision](bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
+The examples use `N_mcmc = 2000` to keep them quick to run. For a final Bayesian survival analysis, assess precision near `prob_ha` using the [guidance on Monte Carlo precision](bayes-piecewise.html#final-analysis-with-incomplete-follow-up).
 
 Suppose the existing standard of care has a 30% event probability by 24 months, and we are testing a new agent that we hope will reduce this to 20%. We use an interim look at 50 of 80 enrolled subjects:
 
@@ -233,6 +233,6 @@ Interpretation depends on the benchmark `h0` being applicable to the enrolled po
 
 ## References
 
-Kaplan EL, Meier P. Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 1958; **53**: 457-481. doi:10.1080/01621459.1958.10501452.
+Kaplan EL, Meier P. Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 1958; **53**: 457-481. [doi:10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452).
 
-Klein JP, Moeschberger ML. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd ed. Springer, 2003. Sections 4.2-4.3. doi:10.1007/b97377.
+Klein JP, Moeschberger ML. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd ed. Springer, 2003. Sections 4.2-4.3. [doi:10.1007/b97377](https://doi.org/10.1007/b97377).

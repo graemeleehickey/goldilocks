@@ -29,7 +29,7 @@ knitr::opts_chunk$set(
 
 The goal of `goldilocks` is to implement the Goldilocks Bayesian adaptive design proposed by Broglio et al. (2014), for both one- and two-arm trials. Outcomes are generated from an underlying piecewise-exponential event-time model. Final analyses may retain the time-to-event outcome or reduce complete follow-up to event status at a fixed endpoint time.
 
-The method can be used for a confirmatory trial to select a trial's sample size based on accumulating data. During accrual, frequent sample size selection analyses are made and predictive probabilities are used to determine whether the current sample size is sufficient or whether continuing accrual would be futile. The algorithm explicitly accounts for complete follow-up of all patients before the primary analysis is conducted. Time-to-event final analyses include the log-rank test, Cox proportional hazards regression Wald test, restricted mean survival time (RMST) difference Wald test, single-arm Kaplan-Meier Wald test, and Bayesian piecewise-exponential inference. Fixed-time binary final analyses include frequentist risk-difference Wald and Farrington-Manning score tests, and Bayesian beta-binomial inference.
+At each interim look, predictive probabilities determine whether to continue enrollment, stop for futility, stop enrollment for expected success, or declare immediate success if the design allows it. After stopping enrollment for expected success, the enrolled cohort completes planned follow-up before the final analysis. Immediate success and binding futility settle the trial outcome at the interim look.
 
 Broglio et al. (2014) refer to this as a *Goldilocks trial design*, as it is constantly asking the question, "Is the sample size too big, too small, or just right?"
 
@@ -59,7 +59,7 @@ See the package vignettes for worked two-arm, single-arm, piecewise survival, RM
 
 For `method = "bayes-surv"`, `prior_surv` generates predictive outcomes, while `prior_surv_final` tests each hypothetical completed trial at the interim look and governs the actual final analysis. To incorporate external evidence only in prediction, supply both priors explicitly. Omitting `prior_surv_final` uses `prior_surv` for both roles. Bayesian binary success tests instead use `prior_bin`. See the [worked example of separate priors](https://graemeleehickey.github.io/goldilocks/articles/interim-data.html#using-separate-predictive-and-analysis-priors).
 
-For the final application of `method = "bayes-surv"` with `empty_interval = "prior"`, use substantially more than the default `N_mcmc = 1000`: 50,000 posterior draws is a starting point, with a larger prespecified budget, such as 500,000, near the success threshold. Both `imputed_final` flags use the same observed-data posterior, so `N_impute` does not improve final precision. Assess Monte Carlo uncertainty relative to `prob_ha`. `N_mcmc` also controls interim posterior sampling, so increasing it increases interim computation; assess operating characteristics with the intended settings. See the [final-analysis guidance](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up) and [runtime and precision benchmark](benchmarks/README.md#bayesian-survival-final-analysis).
+For `method = "bayes-surv"` with `empty_interval = "prior"`, choose `N_mcmc` by assessing Monte Carlo precision near `prob_ha` and computing time for the intended design. The default is 1,000 draws. Increasing `N_mcmc` also increases the cost of interim prediction. Both values of `imputed_final` use the same observed-data posterior, so `N_impute` does not improve precision for a fixed final dataset. See the [final-analysis guidance](https://graemeleehickey.github.io/goldilocks/articles/bayes-piecewise.html#final-analysis-with-incomplete-follow-up) and [runtime and precision benchmark](https://github.com/graemeleehickey/goldilocks/blob/main/benchmarks/README.md#bayesian-survival-final-analysis).
 
 ## Reuse simulations for threshold calibration
 
@@ -107,7 +107,7 @@ Broglio KR, Connor JT, Berry SM. Not too big, not too small: a Goldilocks approa
 
 ## Installation
 
-The development version extends `goldilocks` 1.1.0 with prespecified changes in endpoint timing and reusable paths for schedule calibration. See [NEWS.md](NEWS.md) for changes and migration guidance from 0.6.0.
+Version 1.1.0 adds reusable trial paths, prespecified changes in endpoint timing, and a single-arm Kaplan-Meier Wald test. See the [release notes](https://graemeleehickey.github.io/goldilocks/news/index.html) for changes since 1.0.0, including the new default for binary imputation.
 
 You can install the released version of `goldilocks` from CRAN with:
 
@@ -115,7 +115,7 @@ You can install the released version of `goldilocks` from CRAN with:
 install.packages("goldilocks")
 ```
 
-You can install the current source version from [GitHub](https://github.com/) with:
+You can install the current source version from [GitHub](https://github.com/graemeleehickey/goldilocks) with:
 
 ```{r eval=FALSE}
 # install.packages("devtools")

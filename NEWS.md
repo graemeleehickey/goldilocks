@@ -48,7 +48,7 @@ For changing endpoints, success prediction uses observed follow-up through the c
 * [Calibrating stopping rules from complete trial paths](https://graemeleehickey.github.io/goldilocks/articles/calibrating-stopping-rules.html) demonstrates null and alternative paths, candidate evaluation, decision traces, saving results, and failure handling. A reproducible benchmark compares repeated simulation with complete-path simulation and rule application.
 * [Technical details of prespecified endpoint horizons](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-technical.html) explains the separate data restrictions, predictive calculations, stopping sequence, and error interpretation, with flow charts and references.
 * [Extending an endpoint from 12 to 18 months](https://graemeleehickey.github.io/goldilocks/articles/endpoint-horizons-example.html) demonstrates the schedule, cumulative event-risk curves, operating characteristics, posterior diagnostics, and endpoint-specific margins. A scenario with early benefit but equal final risks illustrates which successes count as false positives.
-* Tests compare constant-horizon evidence and all stopping outcomes with the fixed-horizon procedure across all seven analysis methods, and verify Gamma updates when an endpoint falls inside an interval.
+* Tests compare constant-horizon results with the fixed-horizon procedure for all seven two-arm methods and check that single-arm Kaplan-Meier analyses use the specified performance goal at each horizon.
 * Vignettes write probability-to-hazard formulas explicitly as `-log(1 - p)` and use hyperlinks for cross-references.
 
 ## Bug fixes

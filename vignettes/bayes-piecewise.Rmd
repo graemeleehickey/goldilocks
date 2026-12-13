@@ -87,9 +87,9 @@ The decision rule is one-sided. The treatment effect is defined as
 
 $$\Delta = p_{\text{treatment}} - p_{\text{control}},$$
 
-i.e. the difference in failure (not survival) probabilities at `end_of_study`. On the survival scale this is equivalent to $S_{\text{control}} - S_{\text{treatment}}$, with a negative $\Delta$ corresponding to the treatment having higher survival. With `alternative = "less"` and a margin `h0` (default `0`), the trial declares success at the final analysis when
+i.e. the difference in failure (not survival) probabilities at `end_of_study`. On the survival scale this is equivalent to $S_{\text{control}} - S_{\text{treatment}}$, with a negative $\Delta$ corresponding to the treatment having higher survival. Let $c$ denote the success threshold `prob_ha`. With `alternative = "less"` and a margin `h0` (default `0`), the trial declares success at the final analysis when
 
-$\Pr(\Delta < h_0 \mid \text{data}) \;>\; \texttt{prob\_ha}.$
+$\Pr(\Delta < h_0 \mid \text{data}) \;>\; c.$
 
 Because a beneficial treatment has a *lower* failure probability, `alternative = "less"` is the appropriate choice here. (`method = "bayes-surv"` does not allow `alternative = "two.sided"` -- it raises an error.)
 
@@ -120,7 +120,7 @@ The direct final analysis uses `N_mcmc` independent posterior draws. `N_impute` 
 
 Choose `N_mcmc` by assessing Monte Carlo precision and computing time for the intended design; there is no generally recommended draw count. The default is 1000, and the example below uses 2000 for illustration. Despite its name, `N_mcmc` counts independent Gamma draws here. It also controls posterior sampling within every interim predictive completion, so increasing it can be costly. Compare results at feasible draw counts during design evaluation, paying attention to decisions near `prob_ha`. The [technical methods vignette](technical-methods.html#loss-to-follow-up-at-the-final-analysis) gives the Monte Carlo standard error calculation.
 
-Interim predictive calculations remain unchanged. They estimate the probability that a future completed dataset will pass the final success threshold, averaging indicators of $\Pr(\Delta<h_0\mid D,M)>\texttt{prob\_ha}$. That thresholded quantity cannot be replaced by the observed-data posterior probability. See [Loss to follow-up at the final analysis](technical-methods.html#loss-to-follow-up-at-the-final-analysis) for the general identity and its scope.
+Interim predictive calculations remain unchanged. They estimate the probability that a future completed dataset will pass the final success threshold, averaging indicators of $\Pr(\Delta<h_0\mid D,M)>c$. That thresholded quantity cannot be replaced by the observed-data posterior probability. See [Loss to follow-up at the final analysis](technical-methods.html#loss-to-follow-up-at-the-final-analysis) for the general identity and its scope.
 
 ## What a simulated trial dataset looks like
 
